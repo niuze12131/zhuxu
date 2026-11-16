@@ -4,9 +4,9 @@ services:
   app:
     build:
       context: ./platform
-    # 用 CI 推的镜像时：APP_IMAGE=ghcr.io/niuze12131/zhuxu:latest docker compose up -d --no-build
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
+    init: true
     ports:
       - "${APP_PORT:-3000}:3000"
     environment:
@@ -14,15 +14,14 @@ services:
       SESSION_SECRET: "${SESSION_SECRET:?请在 .env 中设置 SESSION_SECRET}"
       NODE_ENV: production
     volumes:
-      - ${DATA_DIR:-./platform/data}:/app/data
+      - data:/app/data
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 5
-      start_period: 60s
+      start_period: 90s
 
-  # 发件箱投递：每 60 秒一轮
   worker:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
@@ -35,9 +34,8 @@ services:
       OUTBOX_INTERVAL_MS: "${OUTBOX_INTERVAL_MS:-60000}"
     command: ["node", "scripts/outbox-worker.mjs"]
     volumes:
-      - ${DATA_DIR:-./platform/data}:/app/data
+      - data:/app/data
 
-  # 保留期清理：每天一次
   cleanup:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
@@ -50,9 +48,9 @@ services:
       RETENTION_DAYS: "${RETENTION_DAYS:-30}"
     command: ["sh", "-c", "while true; do node scripts/cleanup.mjs || true; sleep 86400; done"]
     volumes:
-      - ${DATA_DIR:-./platform/data}:/app/data
+      - data:/app/data
 
-  # 每日备份：VACUUM INTO 生成一致性快照，保留 14 天
+  # 备份写宿主机目录，方便拷走
   backup:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
@@ -64,5 +62,8 @@ services:
       BACKUP_KEEP_DAYS: "${BACKUP_KEEP_DAYS:-14}"
     command: ["sh", "-c", "while true; do node scripts/backup.mjs /backups || true; sleep 86400; done"]
     volumes:
-      - ${DATA_DIR:-./platform/data}:/app/data
+      - data:/app/data
       - ./platform/backups:/backups
+
+volumes:
+  data:
