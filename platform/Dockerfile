@@ -36,13 +36,14 @@ COPY --from=builder --chown=app:app /app/lib ./lib
 COPY --from=builder --chown=app:app /app/app ./app
 # worker / cleanup 脚本与种子需要留在镜像里
 COPY --from=builder --chown=app:app /app/scripts ./scripts
+COPY --chown=app:app docker-entrypoint.sh ./docker-entrypoint.sh
 COPY --from=builder --chown=app:app /app/tsconfig.json ./tsconfig.json
 
 USER app
 EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \
   CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-# 首次启动自动建表；数据目录挂载到宿主机持久化
-CMD ["sh", "-c", "npx prisma db push --skip-generate --accept-data-loss && node node_modules/next/dist/bin/next start -p ${PORT:-3000}"]
+# 首次启动自动建表；数据目录不可写时给出可操作的中文提示
+ENTRYPOINT ["./docker-entrypoint.sh"]

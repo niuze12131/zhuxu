@@ -98,6 +98,22 @@ APP_IMAGE=ghcr.io/niuze12131/zhuxu:latest docker compose up -d --no-build
 - Actions 运行页同时提供 `next-build-<sha>` 产物（`.next` 目录，保留 7 天），仅用于排查构建问题，不单独部署
 - 包可见性跟随仓库；在仓库 Packages 里可改成 public
 
+## 5.6 容器起不来怎么查
+
+```bash
+docker compose ps                 # 看状态与退出码
+docker compose logs app --tail=100  # 应用日志（含 entrypoint 的中文提示）
+```
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `数据目录不可写: /app/data` | 宿主机目录属主与容器用户（uid 1000）不一致 | `sudo chown -R 1000:1000 ./platform/data` |
+| `EADDRINUSE` | 宿主机 3000 被占用 | `.env` 里改 `APP_PORT=3001` |
+| `dependency app failed to start` | app 未通过健康检查（启动慢或已退出） | 先看 `logs app`；首次建库可能 30–60 秒 |
+| `Environment variable SESSION_SECRET is required` | 没有 `.env` | `cp .env.example .env` 并填值 |
+
+Windows / macOS 的 Docker Desktop 对 bind mount 权限做了映射，一般不会遇到属主问题；Linux 主机最常见。
+
 ## 6. 日常运维
 
 | 场景 | 做法 |
