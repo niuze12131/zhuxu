@@ -81,6 +81,23 @@ curl http://127.0.0.1:3000/api/health     # {"ok":true,"db":"up"}
 - 数据与备份挂载到宿主机 `platform/data`、`platform/backups`；备份用 `scripts/backup.mjs`（`VACUUM INTO`，WAL 下比 `cp` 安全），保留 14 天。
 - 前置 Nginx 负责 HTTPS 与域名，应用只监听 3000。
 
+## 5.5 用 CI 构建的镜像部署
+
+CI 在 `main` 分支推送时会构建镜像并推到 GitHub Container Registry：
+
+```bash
+# 1) 拉取（私有仓库需要先登录）
+echo $CR_PAT | docker login ghcr.io -u <github 用户名> --password-stdin
+docker pull ghcr.io/niuze12131/zhuxu:latest
+
+# 2) 用镜像启动（不本地构建）
+APP_IMAGE=ghcr.io/niuze12131/zhuxu:latest docker compose up -d --no-build
+```
+
+- 镜像标签：`latest` 与 7 位 commit sha
+- Actions 运行页同时提供 `next-build-<sha>` 产物（`.next` 目录，保留 7 天），仅用于排查构建问题，不单独部署
+- 包可见性跟随仓库；在仓库 Packages 里可改成 public
+
 ## 6. 日常运维
 
 | 场景 | 做法 |

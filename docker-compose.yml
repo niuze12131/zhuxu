@@ -4,7 +4,8 @@ services:
   app:
     build:
       context: ./platform
-    image: zhuxu-platform:latest
+    # 用 CI 推的镜像时：APP_IMAGE=ghcr.io/niuze12131/zhuxu:latest docker compose up -d --no-build
+    image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
     ports:
       - "${APP_PORT:-3000}:3000"
@@ -23,7 +24,7 @@ services:
 
   # 发件箱投递：每 60 秒一轮
   worker:
-    image: zhuxu-platform:latest
+    image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
     depends_on:
       app:
@@ -38,7 +39,7 @@ services:
 
   # 保留期清理：每天一次
   cleanup:
-    image: zhuxu-platform:latest
+    image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
     depends_on:
       app:
@@ -53,7 +54,7 @@ services:
 
   # 每日备份：VACUUM INTO 生成一致性快照，保留 14 天
   backup:
-    image: zhuxu-platform:latest
+    image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
     depends_on:
       app:
