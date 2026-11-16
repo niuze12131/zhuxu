@@ -7,7 +7,7 @@ const read = (p: string) => readFileSync(path.join(root, p), "utf-8");
 
 describe("CI 配置", () => {
   it("工作流存在，包含类型检查、单测、E2E 三步", () => {
-    const wf = read(".github/workflows/ci.yml");
+    const wf = read("../.github/workflows/ci.yml");
     expect(wf).toContain("npm run typecheck");
     expect(wf).toContain("npm test");
     expect(wf).toContain("npm run test:e2e");
@@ -65,7 +65,7 @@ describe("工程化脚本", () => {
   it("ESLint 配置忽略构建产物，CI 含 lint 步骤", () => {
     const cfg = JSON.parse(read(".eslintrc.json"));
     expect(cfg.ignorePatterns.join(",")).toContain(".next/");
-    expect(read(".github/workflows/ci.yml")).toContain("npm run lint");
+    expect(read("../.github/workflows/ci.yml")).toContain("npm run lint");
   });
 });
 

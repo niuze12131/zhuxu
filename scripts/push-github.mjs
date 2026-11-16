@@ -47,8 +47,8 @@ if (res.status === 404) {
 }
 
 // 空仓库不能直接建 blob（409）：先用 Contents API 落一个占位提交
-const info = await (await api(`/repos/${owner}/${name}`)).json();
-if (!info.size) {
+const headRef = await api(`/repos/${owner}/${name}/git/ref/heads/${branch}`);
+if (headRef.status === 404 || headRef.status === 409) {
   const init = await api(`/repos/${owner}/${name}/contents/README.md`, {
     method: "PUT",
     body: JSON.stringify({
@@ -78,10 +78,23 @@ const files = execSync("git -c core.quotepath=false ls-tree -r -z --full-tree HE
   })
   .filter((f) => f.type === "blob");
 
-console.log(`待上传 ${files.length} 个文件…`);
+// 拉取远端现有 tree，相同的 blob 直接复用，做到增量推送
+const remoteTreeRes = await api(`/repos/${owner}/${name}/git/trees/${branch}?recursive=1`);
+const remoteSha = new Map();
+if (remoteTreeRes.ok) {
+  const rt = await remoteTreeRes.json();
+  for (const t of rt.tree ?? []) if (t.type === "blob") remoteSha.set(t.path, t.sha);
+}
+
+const changed = files.filter((f) => remoteSha.get(f.path) !== f.sha);
+console.log(`共 ${files.length} 个文件，需上传 ${changed.length} 个…`);
 const entries = [];
-for (let i = 0; i < files.length; i++) {
-  const f = files[i];
+const changedSet = new Map(changed.map((f) => [f.path, f]));
+for (const f of files) {
+  if (!changedSet.has(f.path)) {
+    entries.push({ path: f.path, mode: f.mode === "100755" ? "100755" : "100644", type: "blob", sha: f.sha });
+    continue;
+  }
   const buf = execSync(`git cat-file blob ${f.sha}`, { maxBuffer: 512 * 1024 * 1024 });
   const r = await api(`/repos/${owner}/${name}/git/blobs`, {
     method: "POST",
@@ -92,7 +105,7 @@ for (let i = 0; i < files.length; i++) {
     process.exit(1);
   }
   entries.push({ path: f.path, mode: f.mode === "100755" ? "100755" : "100644", type: "blob", sha: (await r.json()).sha });
-  if ((i + 1) % 25 === 0) console.log(`  已上传 ${i + 1}/${files.length}`);
+  if (entries.length % 25 === 0) console.log(`  已处理 ${entries.length}/${files.length}`);
 }
 
 const treeRes = await api(`/repos/${owner}/${name}/git/trees`, { method: "POST", body: JSON.stringify({ tree: entries }) });
@@ -107,7 +120,9 @@ const headAuthor = execSync("git log -1 --pretty=%an", { encoding: "utf-8" }).tr
 const headEmail = execSync("git log -1 --pretty=%ae", { encoding: "utf-8" }).trim();
 
 const refRes = await api(`/repos/${owner}/${name}/git/ref/heads/${branch}`);
-const parents = refRes.ok ? [(await refRes.json()).object.sha] : [];
+// PUSH_PARENT 可指定父提交（用于丢弃中间的错误提交）
+const forcedParent = process.env.PUSH_PARENT?.trim();
+const parents = forcedParent ? [forcedParent] : refRes.ok ? [(await refRes.json()).object.sha] : [];
 
 const commitRes = await api(`/repos/${owner}/${name}/git/commits`, {
   method: "POST",
@@ -125,7 +140,7 @@ if (!commitRes.ok) {
 const commit = await commitRes.json();
 
 const update = refRes.ok
-  ? await api(`/repos/${owner}/${name}/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) })
+  ? await api(`/repos/${owner}/${name}/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: Boolean(forcedParent) }) })
   : await api(`/repos/${owner}/${name}/git/refs`, { method: "POST", body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: commit.sha }) });
 
 if (!update.ok) {
