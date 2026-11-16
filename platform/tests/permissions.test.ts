@@ -77,3 +77,24 @@ describe("出站消息前缀", () => {
     expect(formatOutbound("【筑序】测试")).toBe("【筑序】测试");
   });
 });
+
+import { shouldSecureCookie } from "@/lib/auth";
+
+describe("会话 Cookie 安全标记", () => {
+  it("纯 HTTP 不加 Secure（否则浏览器丢弃 Cookie，表现为登录无反应）", () => {
+    expect(shouldSecureCookie("http", undefined)).toBe(false);
+    expect(shouldSecureCookie(null, undefined)).toBe(false);
+    expect(shouldSecureCookie("http", "0")).toBe(false);
+  });
+
+  it("HTTPS 或反代标记为 https 时加 Secure", () => {
+    expect(shouldSecureCookie("https", undefined)).toBe(true);
+    expect(shouldSecureCookie("HTTPS", undefined)).toBe(true);
+    expect(shouldSecureCookie("http", "1")).toBe(true);
+  });
+
+  it("显式环境变量优先于协议判断", () => {
+    expect(shouldSecureCookie("https", "0")).toBe(false);
+    expect(shouldSecureCookie("http", "true")).toBe(true);
+  });
+});

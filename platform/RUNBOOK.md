@@ -112,6 +112,7 @@ docker compose logs app --tail=100  # 应用日志（含 entrypoint 的中文提
 |---|---|---|
 | `无法写入数据库文件: /app/data/zhuxu.sqlite` | `PUID/PGID` 与宿主机目录属主不一致 | `.env` 里设 `PUID=$(id -u)` `PGID=$(id -g)`，或 `sudo chown -R $(id -u):$(id -g) ./platform/data` |
 | `EADDRINUSE` | 宿主机 3000 被占用 | `.env` 里改 `APP_PORT=3001` |
+| 点登录没反应 / 刷新后又回登录页 | 用 HTTP 访问但 Cookie 带了 Secure（浏览器丢弃） | `.env` 里设 `COOKIE_SECURE=0`；上 HTTPS 后再改 1 |
 | `dependency app failed to start` | app 未通过健康检查（启动慢或已退出） | 先看 `logs app`；首次建库 + 灌种子可能需要 60–90 秒 |
 | `Environment variable SESSION_SECRET is required` | 没有 `.env` | `cp .env.example .env` 并填值 |
 

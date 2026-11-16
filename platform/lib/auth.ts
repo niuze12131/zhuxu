@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/db";
 
 export const SESSION_COOKIE = "zx_session";
@@ -12,14 +12,33 @@ export type SessionUser = {
   pxtheme: string;
 };
 
+/**
+ * 会话 Cookie 是否加 Secure：
+ * - COOKIE_SECURE=1/0 显式指定
+ * - 未指定时按请求协议判断：https（含反代 X-Forwarded-Proto）才加，http 不加
+ * 否则纯 HTTP 访问时浏览器会丢弃 Secure Cookie，表现为「点登录没反应」。
+ */
+export function shouldSecureCookie(proto: string | null | undefined, env = process.env.COOKIE_SECURE) {
+  if (env === "1" || env === "true") return true;
+  if (env === "0" || env === "false") return false;
+  return (proto ?? "http").toLowerCase().startsWith("https");
+}
+
 export async function createSession(userId: number, meta: { device: string; ip: string }) {
   const session = await prisma.userSession.create({
     data: { userId, device: meta.device, ip: meta.ip, lastActiveAt: new Date() },
   });
   const jar = await cookies();
+  const h = await headers();
+  const proto =
+    h.get("x-forwarded-proto") ??
+    (h.get("x-forwarded-ssl") === "on" ? "https" : null);
   jar.set(SESSION_COOKIE, String(session.id), {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
-    path: "/", maxAge: 60 * 60 * 24 * 7,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: shouldSecureCookie(proto),
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
   });
   return session;
 }
