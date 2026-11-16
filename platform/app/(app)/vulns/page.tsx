@@ -1,0 +1,68 @@
+export const dynamic = "force-dynamic";
+
+import Link from "next/link";
+import { currentProject } from "@/lib/data/work-packages";
+import { listVulns } from "@/lib/data/ledgers";
+import { VULN_LEVEL, VULN_STATUS } from "@/lib/domain/labels";
+import { fmtMD } from "@/lib/format";
+import { ExportMenu } from "@/components/export-menu";
+import { PrintButton } from "@/components/print-button";
+
+export default async function VulnsPage() {
+  const project = await currentProject();
+  if (!project) return null;
+  const rows = await listVulns(project.id);
+  const open = rows.filter((r) => !["closed", "accepted"].includes(r.status)).length;
+  const overdue = rows.filter((r) => new Date(r.dueAt) < new Date() && !["closed", "accepted"].includes(r.status)).length;
+
+  return (
+    <div>
+      <div className="page-head">
+        <div className="titles">
+          <h1 className="page-title">漏洞登记 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{rows.length} 条</span></h1>
+          <div className="page-sub">未关闭 {open} · 逾期 {overdue} · 关闭需复测结论（仅项目经理）</div>
+        </div>
+      </div>
+      <div className="page-actions"><PrintButton />
+          <ExportMenu type="vuln" /></div>
+      <div className="card">
+        <div className="card-body" style={{ padding: 0 }}>
+          <table className="data">
+            <thead>
+              <tr>
+                <th style={{ width: 80 }}>编号</th>
+                <th>漏洞</th>
+                <th style={{ width: 64 }}>等级</th>
+                <th style={{ width: 80 }}>状态</th>
+                <th style={{ width: 84 }}>发现</th>
+                <th style={{ width: 84 }}>期限</th>
+                <th className="col-num" style={{ width: 60 }}>CVSS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((v) => {
+                const lv = VULN_LEVEL[v.level] ?? { label: v.level, badge: "badge-gray" };
+                const st = VULN_STATUS[v.status] ?? { label: v.status, badge: "badge-gray" };
+                const late = new Date(v.dueAt) < new Date() && !["closed", "accepted"].includes(v.status);
+                return (
+                  <tr key={v.id}>
+                    <td className="mono"><Link href={`/vulns/${v.id}`}>{v.code}</Link></td>
+                    <td>
+                      <Link href={`/vulns/${v.id}`} className="strong">{v.title}</Link>
+                      <div className="tiny dim">{v.asset}</div>
+                    </td>
+                    <td><span className={`badge ${lv.badge}`}>{lv.label}</span></td>
+                    <td><span className={`badge ${st.badge}`}>{st.label}</span></td>
+                    <td className="sm dim">{fmtMD(v.foundAt)}</td>
+                    <td className="sm" style={late ? { color: "var(--red)", fontWeight: 600 } : undefined}>{fmtMD(v.dueAt)}</td>
+                    <td className="col-num sm mono">{v.cvss ?? "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

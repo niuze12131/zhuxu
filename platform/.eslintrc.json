@@ -1,0 +1,8 @@
+{
+  "extends": ["next/core-web-vitals"],
+  "rules": {
+    "@next/next/no-img-element": "off",
+    "react-hooks/exhaustive-deps": "warn"
+  },
+  "ignorePatterns": [".next/", "node_modules/", "data/", "test-results/", "screenshots/", "next-env.d.ts", "scripts/"]
+}

@@ -1,0 +1,275 @@
+<!-- page: id=warranty | nav=维保管理 | group=全部项目 | icon=i-wrench | order=18 | title=维保管理 | count=2 -->
+<section class="page" id="page-warranty" data-page="warranty" data-title="维保管理">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">维保管理 <span class="badge badge-outline" style="font-weight:500">6 个登记项目</span></h1>
+      <div class="page-sub">
+        在保 2 <span class="dim">·</span> 90 天内到期 2 <span class="dim">·</span> 已过保 1 <span class="dim">·</span> 未进入 1
+        <span class="dim">·</span>
+        基准日 2026-10-30 <span class="dim">·</span> 剩余天数按自然日计算
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出维保台账</button>
+      <button class="btn btn-primary btn-sm"><svg><use href="#i-plus"/></svg>登记工单</button>
+    </div>
+  </div>
+
+  <div class="grid-4 mb-3">
+    <div class="card kpi">
+      <div class="kpi-label">在保项目</div>
+      <div class="kpi-value"><b>2</b><span>个</span></div>
+      <div class="kpi-meta">门禁系统升级 · 安防运维外包</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">90 天内到期</div>
+      <div class="kpi-value"><b style="color:var(--amber)">2</b><span>个</span></div>
+      <div class="kpi-meta"><span style="color:var(--red);font-weight:600">最紧迫 31 天</span> 机房扩容</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">已过保</div>
+      <div class="kpi-value"><b style="color:var(--red)">1</b><span>个</span></div>
+      <div class="kpi-meta">智慧停车一期 · 过保 303 天</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">本年到期</div>
+      <div class="kpi-value"><b>2</b><span>个</span></div>
+      <div class="kpi-meta">2026 年内到期 · 均已进入 90 天预警</div>
+    </div>
+  </div>
+
+  <div class="warranty-alert">
+    <span class="warranty-alert-icon"><svg width="15" height="15"><use href="#i-alert"/></svg></span>
+    <div>
+      <div class="sm strong">数据中心机房扩容（HT-2025-214）将于 <b>2026-11-30</b> 到期，仅剩 <b>31 天</b></div>
+      <div class="tiny muted">建议本月启动续保评估：近 12 个月工单 3 条，其中一级故障 1 条；续保报价需在 11-15 前提交客户。</div>
+    </div>
+    <span style="flex:1"></span>
+    <button class="btn btn-ghost btn-sm">发起续保</button>
+  </div>
+
+  <div class="toolbar">
+    <label class="search" style="width:200px;background:#fff;border-color:var(--line)">
+      <svg><use href="#i-search"/></svg>
+      <input type="text" placeholder="搜索项目或合同编号…">
+    </label>
+    <button class="chip is-toggle is-on">全部 6</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-done-2)"></span>在保 2</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-milestone)"></span>临期 2</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-late-2)"></span>已过保 1</button>
+    <div class="grow"></div>
+    <span class="tiny dim">按到期日升序</span>
+  </div>
+
+  <div class="table-card">
+    <div class="table-scroll">
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:26%">项目</th>
+            <th style="width:104px">合同编号</th>
+            <th style="width:186px">质保 / 服务期</th>
+            <th style="width:88px" class="col-num">剩余</th>
+            <th style="width:82px">状态</th>
+            <th style="width:96px">维保负责人</th>
+            <th style="width:150px">SLA</th>
+            <th style="width:170px">最近工单</th>
+            <th class="col-actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-zx-kind="warranty" data-zx-id="PRJ-2025-032">
+            <td>
+              <div class="strong">数据中心机房扩容</div>
+              <div class="tiny dim mono">PRJ-2025-032 · 滨江科创集团</div>
+            </td>
+            <td class="mono muted">HT-2025-214</td>
+            <td class="mono">2026-03-18 → <span style="color:var(--amber);font-weight:600">2026-11-30</span></td>
+            <td class="col-num" style="color:var(--amber);font-weight:600">31 天</td>
+            <td><span class="badge badge-amber"><i class="badge-dot" style="background:var(--c-milestone)"></i>临期</span></td>
+            <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+            <td class="muted sm">一级 2 h 响应 / 24 h 恢复</td>
+            <td class="sm">10-29 精密空调高温告警</td>
+            <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+          </tr>
+          <tr data-zx-kind="warranty" data-zx-id="PRJ-2025-021">
+            <td>
+              <div class="strong">视频监控联网平台</div>
+              <div class="tiny dim mono">PRJ-2025-021 · 滨江市公安局滨江分局</div>
+            </td>
+            <td class="mono muted">HT-2025-166</td>
+            <td class="mono">2026-01-12 → 2027-01-11</td>
+            <td class="col-num">73 天</td>
+            <td><span class="badge badge-amber"><i class="badge-dot" style="background:var(--c-milestone)"></i>临期</span></td>
+            <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+            <td class="muted sm">一级 2 h 响应 / 24 h 恢复</td>
+            <td class="sm">10-28 3 号门摄像头离线</td>
+            <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+          </tr>
+          <tr data-zx-kind="warranty" data-zx-id="PRJ-2026-002">
+            <td>
+              <div class="strong">园区安防运维外包（年度）</div>
+              <div class="tiny dim mono">PRJ-2026-002 · 滨江市高新区管委会</div>
+            </td>
+            <td class="mono muted">HT-2026-031</td>
+            <td class="mono">2026-07-01 → 2027-06-30</td>
+            <td class="col-num">243 天</td>
+            <td><span class="badge badge-green"><i class="badge-dot" style="background:var(--c-done-2)"></i>在保</span></td>
+            <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-6">赵</span>赵一鸣</span></td>
+            <td class="muted sm">一级 2 h 响应 / 24 h 恢复</td>
+            <td class="sm">10-18 季度巡检完成</td>
+            <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+          </tr>
+          <tr data-zx-kind="warranty" data-zx-id="PRJ-2025-014">
+            <td>
+              <div class="strong">老园区门禁系统升级</div>
+              <div class="tiny dim mono">PRJ-2025-014 · 滨江科创集团</div>
+            </td>
+            <td class="mono muted">HT-2025-098</td>
+            <td class="mono">2025-09-30 → 2027-09-29</td>
+            <td class="col-num">334 天</td>
+            <td><span class="badge badge-green"><i class="badge-dot" style="background:var(--c-done-2)"></i>在保</span></td>
+            <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-2">林</span>林岚</span></td>
+            <td class="muted sm">二级 8 h 响应 / 72 h 恢复</td>
+            <td class="sm">10-24 门禁卡批量失效</td>
+            <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+          </tr>
+          <tr data-zx-kind="warranty" data-zx-id="PRJ-2024-009">
+            <td>
+              <div class="strong">智慧停车一期</div>
+              <div class="tiny dim mono">PRJ-2024-009 · 滨江城市运营公司</div>
+            </td>
+            <td class="mono muted">HT-2024-076</td>
+            <td class="mono">2025-06-20 → <span style="color:var(--red)">2025-12-31</span></td>
+            <td class="col-num" style="color:var(--red);font-weight:600">已过保 303 天</td>
+            <td><span class="badge badge-red"><i class="badge-dot" style="background:var(--c-late-2)"></i>已过保</span></td>
+            <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-4">苏</span>苏昊</span></td>
+            <td class="muted sm">按次收费（4 h 到场）</td>
+            <td class="sm">10-26 出口道闸无法抬杆</td>
+            <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+          </tr>
+          <tr data-zx-kind="warranty" data-zx-id="PRJ-2026-011">
+            <td>
+              <div class="strong">滨江智慧园区综合管理平台建设</div>
+              <div class="tiny dim mono">PRJ-2026-011 · 滨江市高新区管委会</div>
+            </td>
+            <td class="mono muted">HT-2026-088</td>
+            <td class="mono">验收通过后自动起算（预计 2026-12-26）</td>
+            <td class="col-num dim">—</td>
+            <td><span class="badge badge-gray"><i class="badge-dot" style="background:var(--c-muted)"></i>未进入</span></td>
+            <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-1">周</span>周维</span></td>
+            <td class="muted sm">一级 2 h 响应 / 24 h 恢复</td>
+            <td class="sm dim">—</td>
+            <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <span>共 6 条质保记录 · 在保 2 · 临期 2 · 已过保 1 · 未进入 1</span>
+      <span class="dim">·</span>
+      <span>点击任意行查看质保详情与工单</span>
+    </div>
+  </div>
+
+  <div class="grid-2 mt-3">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">最近维保工单</div>
+        <div class="right"><button class="btn btn-quiet btn-sm">全部工单<svg><use href="#i-chevron-right"/></svg></button></div>
+      </div>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th style="width:78px">时间</th><th style="width:30%">问题</th><th style="width:88px">响应</th><th style="width:74px">处理人</th><th style="width:72px">状态</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono dim">10-29</td>
+              <td><div class="sm">精密空调高温告警</div><div class="tiny dim">数据中心机房扩容</div></td>
+              <td>8 分钟</td>
+              <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+              <td><span class="badge badge-blue">处理中</span></td>
+            </tr>
+            <tr>
+              <td class="mono dim">10-28</td>
+              <td><div class="sm">3 号门摄像头离线</div><div class="tiny dim">视频监控联网平台</div></td>
+              <td>12 分钟</td>
+              <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+              <td><span class="badge badge-green">已闭环</span></td>
+            </tr>
+            <tr>
+              <td class="mono dim">10-26</td>
+              <td><div class="sm">出口道闸无法抬杆</div><div class="tiny dim">智慧停车一期 · 已过保按次</div></td>
+              <td>35 分钟</td>
+              <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-4">苏</span>苏昊</span></td>
+              <td><span class="badge badge-green">已闭环</span></td>
+            </tr>
+            <tr>
+              <td class="mono dim">10-24</td>
+              <td><div class="sm">门禁卡批量失效</div><div class="tiny dim">老园区门禁系统升级</div></td>
+              <td>6 分钟</td>
+              <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-2">林</span>林岚</span></td>
+              <td><span class="badge badge-green">已闭环</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span>近 30 天 4 条 · 一级 2 条 · 平均响应 15 分钟</span></div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div class="card-title">到期提醒</div><div class="right"><span class="badge badge-amber">2 条</span></div></div>
+        <div class="card-body" style="padding-top:6px;padding-bottom:8px">
+          <div class="stack" style="gap:0">
+            <div style="padding:9px 0;border-bottom:1px solid var(--line-2)">
+              <div class="row-between"><span class="sm strong">数据中心机房扩容</span><span class="badge badge-red">31 天</span></div>
+              <div class="tiny dim mt-2">2026-11-30 到期 · 陈默 · 已发起续保评估</div>
+            </div>
+            <div style="padding:9px 0">
+              <div class="row-between"><span class="sm strong">视频监控联网平台</span><span class="badge badge-amber">73 天</span></div>
+              <div class="tiny dim mt-2">2027-01-11 到期 · 陈默 · 待客户预算确认</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">SLA 与预警规则</div></div>
+        <div class="card-body tight">
+          <div class="stat-line"><span class="k">一级故障</span><span class="v">2 h 响应 / 24 h 恢复</span></div>
+          <div class="stat-line"><span class="k">二级故障</span><span class="v">8 h 响应 / 72 h 恢复</span></div>
+          <div class="stat-line"><span class="k">巡检</span><span class="v">每季度 1 次（约 4 次/年）</span></div>
+          <div class="stat-line"><span class="k">质保起算</span><span class="v">竣工验收单录入通过</span></div>
+          <div class="stat-line"><span class="k">临期预警</span><span class="v">到期前 90 天</span></div>
+          <div class="stat-line"><span class="k">过保处理</span><span class="v">按次收费 / 转年度运维</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    #page-warranty .warranty-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: var(--amber-50);
+      border: 1px solid var(--amber-line);
+      border-radius: var(--radius);
+    }
+    #page-warranty .warranty-alert-icon {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #f3e2c6;
+      color: var(--amber);
+      flex: none;
+      margin-top: 1px;
+    }
+    #page-warranty .warranty-alert .btn { align-self: center; }
+    #page-warranty table.data thead th { background: var(--paper-2); }
+  </style>
+</section>

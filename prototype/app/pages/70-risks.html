@@ -1,0 +1,358 @@
+<!-- page: id=risks | nav=风险登记 | group=当前项目 | icon=i-alert | order=60 | title=风险登记 | count=6 -->
+<section class="page" id="page-risks" data-page="risks" data-title="风险登记">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">风险登记</h1>
+      <div class="page-sub">
+        6 条 <span class="dim">·</span> 2 严重 <span class="dim">·</span> 2 高
+        <span class="dim">·</span>
+        1 条问题阻塞硬件部署
+        <span class="dim">·</span>
+        更新于 2026-10-30 09:12
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出登记册</button>
+      <button class="btn btn-primary btn-sm"><svg><use href="#i-plus"/></svg>新增风险</button>
+    </div>
+  </div>
+
+  <div class="grid-3 mb-3">
+    <div class="card kpi">
+      <div class="kpi-label">风险</div>
+      <div class="kpi-value"><b>4</b><span>条</span></div>
+      <div class="kpi-meta">
+        <span class="badge badge-red" style="height:18px">1 严重</span>
+        <span class="badge badge-amber" style="height:18px">2 高</span>
+        <span class="dim">1 中</span>
+      </div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">问题</div>
+      <div class="kpi-value"><b>2</b><span>条</span></div>
+      <div class="kpi-meta"><span style="color:var(--red);font-weight:600">I-01 阻塞硬件部署</span><span class="dim">· 10-31 到期</span></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">本月新增</div>
+      <div class="kpi-value"><b>1</b><span>条</span></div>
+      <div class="kpi-meta">I-02 · 10-26 登记 · 待甲方确认</div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="stack">
+      <div>
+        <div class="toolbar">
+          <button class="chip is-toggle is-on"><span class="chip-dot" style="background:var(--brand)"></span>仅显示未关闭<i class="x"><svg><use href="#i-close"/></svg></i></button>
+          <button class="chip is-toggle">类型：风险</button>
+          <button class="chip"><svg width="12" height="12"><use href="#i-filter"/></svg>负责人</button>
+          <div class="grow"></div>
+          <div class="legend">
+            <span><i style="background:#f2d5d0;box-shadow:inset 0 0 0 1px #e2b8b1"></i>严重</span>
+            <span><i style="background:#f8e6e2;box-shadow:inset 0 0 0 1px #eed3cd"></i>高</span>
+            <span><i style="background:#f6efdf;box-shadow:inset 0 0 0 1px #e7dcc2"></i>中</span>
+            <span><i style="background:#eef4f0;box-shadow:inset 0 0 0 1px #d8e5de"></i>低</span>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th style="width:54px">编号</th>
+                  <th class="reg-title">标题</th>
+                  <th style="width:42px">类型</th>
+                  <th style="width:46px">概率</th>
+                  <th style="width:46px">影响</th>
+                  <th style="width:62px">等级</th>
+                  <th style="width:72px">负责人</th>
+                  <th style="width:64px">状态</th>
+                  <th style="width:78px">应对截止</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-num mono">R-01</td>
+                  <td class="reg-title">
+                    <b>供应商硬件交付延迟</b>
+                    <span>应对 · 锁定备选供应商</span>
+                  </td>
+                  <td><span class="ttype">风险</span></td>
+                  <td><span class="row" style="gap:5px"><i class="prio-dot prio-high"></i>高</span></td>
+                  <td><span class="row" style="gap:5px"><i class="prio-dot prio-high"></i>高</span></td>
+                  <td><span class="badge badge-red">严重</span></td>
+                  <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-4">苏</span>苏昊</span></td>
+                  <td><span class="badge badge-blue">监控中</span></td>
+                  <td class="cell-num mono">11-06</td>
+                </tr>
+                <tr>
+                  <td class="cell-num mono">R-02</td>
+                  <td class="reg-title">
+                    <b>历史数据迁移质量不足</b>
+                    <span>应对 · 增加一次全量校验</span>
+                  </td>
+                  <td><span class="ttype">风险</span></td>
+                  <td><span class="row" style="gap:5px"><i class="prio-dot prio-mid"></i>中</span></td>
+                  <td><span class="row" style="gap:5px"><i class="prio-dot prio-high"></i>高</span></td>
+                  <td><span class="badge badge-amber">高</span></td>
+                  <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+                  <td><span class="badge badge-blue">监控中</span></td>
+                  <td class="cell-num mono">11-18</td>
+                </tr>
+                <tr>
+                  <td class="cell-num mono">R-03</td>
+                  <td class="reg-title">
+                    <b>现场施工与园区业务冲突</b>
+                    <span>应对 · 夜间施工窗口</span>
+                  </td>
+                  <td><span class="ttype">风险</span></td>
+                  <td><span class="row" style="gap:5px"><i class="prio-dot prio-mid"></i>中</span></td>
+                  <td><span class="row" style="gap:5px"><i class="prio-dot prio-mid"></i>中</span></td>
+                  <td><span class="badge badge-gray">中</span></td>
+                  <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+                  <td><span class="badge badge-green">已缓解</span></td>
+                  <td class="cell-num mono">12-05</td>
+                </tr>
+                <tr>
+                  <td class="cell-num mono">R-04</td>
+                  <td class="reg-title">
+                    <b>甲方审批流程较长</b>
+                    <span>应对 · 提前提交审批材料</span>
+                  </td>
+                  <td><span class="ttype">风险</span></td>
+                  <td><span class="row" style="gap:5px"><i class="prio-dot prio-high"></i>高</span></td>
+                  <td><span class="row" style="gap:5px"><i class="prio-dot prio-mid"></i>中</span></td>
+                  <td><span class="badge badge-amber">高</span></td>
+                  <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-1">周</span>周维</span></td>
+                  <td><span class="badge badge-blue">监控中</span></td>
+                  <td class="cell-num mono">11-10</td>
+                </tr>
+                <tr>
+                  <td class="cell-num mono">I-01</td>
+                  <td class="reg-title">
+                    <b>机房承重评估报告未齐</b>
+                    <span>应对 · 阻塞硬件部署</span>
+                  </td>
+                  <td><span class="ttype is-issue">问题</span></td>
+                  <td class="dim">—</td>
+                  <td class="dim">—</td>
+                  <td><span class="badge badge-red">严重</span></td>
+                  <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+                  <td><span class="badge badge-amber">处理中</span></td>
+                  <td class="cell-num mono">10-31</td>
+                </tr>
+                <tr>
+                  <td class="cell-num mono">I-02</td>
+                  <td class="reg-title">
+                    <b>网络分区策略待甲方确认</b>
+                    <span>应对 · 影响联调启动</span>
+                  </td>
+                  <td><span class="ttype is-issue">问题</span></td>
+                  <td class="dim">—</td>
+                  <td class="dim">—</td>
+                  <td><span class="badge badge-gray">中</span></td>
+                  <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-1">周</span>周维</span></td>
+                  <td><span class="badge badge-gray">待确认</span></td>
+                  <td class="cell-num mono">11-05</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span>共 6 条 · 风险 4 · 问题 2</span>
+            <span class="dim">·</span>
+            <span>2 条严重事项需在 11-06 前闭环</span>
+            <span class="dim" style="margin-left:auto">按应对截止升序 · 点击任意行查看详情</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rules">
+        <div class="card-head" style="padding:10px 14px">
+          <div class="card-title">判定与升级规则</div>
+          <div class="right"><span class="tiny dim">作用于全部项目</span></div>
+        </div>
+        <div class="card-body" style="padding:9px 14px 11px">
+          <div class="rules-txt">
+            等级 = 概率 × 影响，按 3×3 矩阵取「低 / 中 / 高 / 严重」四档；问题无概率，按影响定级。
+            风险连续两周未缓解自动升级一档并进入周例会议程；关闭前需填写闭环说明，由项目经理确认。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">概率 × 影响</div>
+          <div class="right"><span class="tiny dim">6 条落位</span></div>
+        </div>
+        <div class="card-body" style="padding:10px 14px 8px">
+          <div class="mx">
+            <div class="mx-y">概率</div>
+            <div class="mx-in">
+              <div class="matrix">
+                <div class="matrix-axis"></div>
+                <div class="matrix-axis">低</div>
+                <div class="matrix-axis">中</div>
+                <div class="matrix-axis">高</div>
+
+                <div class="matrix-axis">高</div>
+                <div class="matrix-cell lv-3"></div>
+                <div class="matrix-cell lv-4"><span class="pin">R-04</span></div>
+                <div class="matrix-cell lv-5"><span class="pin">R-01</span><span class="pin is-issue">I-01</span></div>
+
+                <div class="matrix-axis">中</div>
+                <div class="matrix-cell lv-2"></div>
+                <div class="matrix-cell lv-3"><span class="pin">R-03</span><span class="pin is-issue">I-02</span></div>
+                <div class="matrix-cell lv-4"><span class="pin">R-02</span></div>
+
+                <div class="matrix-axis">低</div>
+                <div class="matrix-cell lv-1"></div>
+                <div class="matrix-cell lv-2"></div>
+                <div class="matrix-cell lv-3"></div>
+              </div>
+              <div class="mx-x">影响</div>
+            </div>
+          </div>
+          <div class="legend mt-2" style="gap:10px">
+            <span><i style="background:#eef4f0;box-shadow:inset 0 0 0 1px #d8e5de"></i>低</span>
+            <span><i style="background:#e6efe9;box-shadow:inset 0 0 0 1px #cfe0d6"></i>中</span>
+            <span><i style="background:#f6efdf;box-shadow:inset 0 0 0 1px #e7dcc2"></i>高</span>
+            <span><i style="background:#f2d5d0;box-shadow:inset 0 0 0 1px #e2b8b1"></i>严重</span>
+          </div>
+          <div class="tiny dim mt-2">○ 虚线为问题：无概率，按影响定级落位</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">风险趋势</div>
+          <div class="right"><span class="tiny dim">近 6 周</span></div>
+        </div>
+        <div class="card-body" style="padding:10px 14px 7px">
+          <div class="trendbars">
+            <div class="tb-col"><div class="tb-pair"><i class="tb-new" style="height:100%"></i><i class="tb-cls" style="height:2px"></i></div><span class="tb-l">09-21</span></div>
+            <div class="tb-col"><div class="tb-pair"><i class="tb-new" style="height:50%"></i><i class="tb-cls" style="height:2px"></i></div><span class="tb-l">09-28</span></div>
+            <div class="tb-col"><div class="tb-pair"><i class="tb-new" style="height:2px"></i><i class="tb-cls" style="height:50%"></i></div><span class="tb-l">10-05</span></div>
+            <div class="tb-col"><div class="tb-pair"><i class="tb-new" style="height:2px"></i><i class="tb-cls" style="height:2px"></i></div><span class="tb-l">10-12</span></div>
+            <div class="tb-col"><div class="tb-pair"><i class="tb-new" style="height:2px"></i><i class="tb-cls" style="height:2px"></i></div><span class="tb-l">10-19</span></div>
+            <div class="tb-col"><div class="tb-pair"><i class="tb-new" style="height:50%"></i><i class="tb-cls" style="height:2px"></i></div><span class="tb-l">10-26</span></div>
+          </div>
+          <div class="row-between mt-2">
+            <div class="legend" style="gap:10px">
+              <span><i style="background:var(--c-late)"></i>新增</span>
+              <span><i style="background:var(--c-done-2)"></i>关闭</span>
+            </div>
+            <span class="tiny dim">新增 4 · 关闭 1 · 未关闭 6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">处理建议</div>
+          <div class="right"><span class="badge badge-outline">3 条</span></div>
+        </div>
+        <div class="card-body" style="padding:2px 14px 4px">
+          <div class="advice">
+            <div class="adv-item">
+              <span class="adv-n">01</span>
+              <div>
+                <p>R-01 需在本周例会上定备选供应商</p>
+                <div class="tiny dim">苏昊 · 11-06 前 · 关联 WP-0131</div>
+              </div>
+            </div>
+            <div class="adv-item">
+              <span class="adv-n">02</span>
+              <div>
+                <p>I-01 承重评估报告未齐，10-31 前需甲方盖章回传</p>
+                <div class="tiny dim">陈默 · 明天到期 · 阻塞硬件安装</div>
+              </div>
+            </div>
+            <div class="adv-item">
+              <span class="adv-n">03</span>
+              <div>
+                <p>R-04 审批材料按提前 3 个工作日提交</p>
+                <div class="tiny dim">周维 · 11-10 截止 · 甲方对接 王珂</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    #page-risks .grid-3 .kpi { padding: 12px 15px 11px; }
+    #page-risks .kpi-value { margin-top: 4px; }
+    #page-risks .kpi-value b { font-size: 24px; }
+    #page-risks .kpi-meta { margin-top: 6px; }
+
+    #page-risks .reg-title { white-space: normal; min-width: 0; }
+    #page-risks .reg-title b { display: block; font-weight: 550; line-height: 1.45; }
+    #page-risks .reg-title > span { display: block; font-size: 11px; color: var(--text-3); line-height: 1.45; }
+    #page-risks .ttype { font-size: 12px; color: var(--text-2); }
+    #page-risks .ttype.is-issue { color: var(--amber); font-weight: 600; }
+
+    #page-risks .mx { display: grid; grid-template-columns: 13px minmax(0, 1fr); gap: 6px; }
+    #page-risks .mx-y {
+      writing-mode: vertical-rl;
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: var(--text-3);
+    }
+    #page-risks .matrix { grid-template-columns: 30px repeat(3, minmax(0, 1fr)); gap: 4px; }
+    #page-risks .matrix-axis { font-size: 10px; }
+    #page-risks .matrix-cell {
+      min-height: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 3px;
+    }
+    #page-risks .matrix-cell .pin {
+      width: auto;
+      min-width: 29px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 10px;
+      font-size: 9px;
+      letter-spacing: 0;
+    }
+    #page-risks .matrix-cell .pin.is-issue {
+      background: #fbf1e1;
+      border: 1px dashed #cfa963;
+      color: #84500c;
+    }
+    #page-risks .mx-x {
+      margin-top: 3px;
+      text-align: center;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: var(--text-3);
+    }
+
+    #page-risks .trendbars { display: flex; align-items: flex-end; gap: 5px; height: 42px; }
+    #page-risks .tb-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+    #page-risks .tb-pair { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 3px; }
+    #page-risks .tb-pair i { display: block; width: 7px; border-radius: 2px 2px 0 0; }
+    #page-risks .tb-new { background: var(--c-late); }
+    #page-risks .tb-cls { background: var(--c-done-2); }
+    #page-risks .tb-l { margin-top: 5px; text-align: center; font-size: 9.5px; color: var(--text-4); }
+
+    #page-risks .advice { display: flex; flex-direction: column; }
+    #page-risks .adv-item { display: flex; gap: 9px; padding: 5px 0; border-bottom: 1px solid var(--line-2); }
+    #page-risks .adv-item:last-child { border-bottom: 0; padding-bottom: 3px; }
+    #page-risks .adv-n { flex: none; width: 15px; margin-top: 2px; font-size: 10px; font-weight: 650; color: var(--text-4); }
+    #page-risks .adv-item p { font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+    #page-risks .rules-txt { font-size: 11.5px; line-height: 1.7; color: var(--text-3); }
+    #page-risks .split > .stack { gap: 12px; }
+    #page-risks .mt-2 { margin-top: 6px; }
+  </style>
+</section>

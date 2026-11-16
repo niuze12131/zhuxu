@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
+
+test.describe("页面守卫", () => {
+  test("成员访问团队负载被弹回工作台", async ({ page }) => {
+    await login(page, "member");
+    await page.goto("/workload");
+    await expect(page).toHaveURL(/\/dashboard\?denied=workload/);
+  });
+
+  test("非管理员访问平台设置被弹回工作台", async ({ page }) => {
+    await login(page, "member");
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/dashboard\?denied=admin/);
+  });
+
+  test("管理员可进入平台设置", async ({ page }) => {
+    await login(page, "pm");
+    await page.goto("/admin");
+    await expect(page.locator(".page-title")).toContainText("平台设置");
+    await expect(page.locator("tbody").first()).toContainText("zhou.wei@zhuxu.cn");
+  });
+
+  test("项目经理可进入团队负载", async ({ page }) => {
+    await login(page, "pm");
+    await page.goto("/workload");
+    await expect(page.locator(".page-title")).toContainText("团队负载");
+  });
+});

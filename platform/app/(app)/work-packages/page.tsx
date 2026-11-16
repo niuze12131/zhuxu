@@ -1,0 +1,156 @@
+export const dynamic = "force-dynamic";
+
+import Link from "next/link";
+import { currentProject, listWorkPackages } from "@/lib/data/work-packages";
+import { fmtMD } from "@/lib/format";
+import { WorkPackageFilters } from "./filters";
+import { ViewsMenu } from "./views-menu";
+import { BulkBar } from "./bulk-bar";
+import { ColumnSettings } from "./columns";
+import { PeekDrawer } from "./peek";
+import { restoreWorkPackage } from "./[id]/collab-actions";
+import { ExportMenu } from "@/components/export-menu";
+import Link2 from "next/link";
+import { readColumns } from "./columns-action";
+import { listSavedViews, BUILTIN_VIEWS } from "@/lib/data/views";
+import { getSessionUser } from "@/lib/auth";
+
+export default async function WorkPackagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; assignee?: string; q?: string; page?: string; size?: string; peek?: string; deleted?: string }>;
+}) {
+  const sp = await searchParams;
+  const project = await currentProject();
+  if (!project) return <div className="empty-state"><h3>还没有项目</h3></div>;
+
+  const user = await getSessionUser();
+  const saved = user ? await listSavedViews(user.id) : [];
+  const hiddenCols = user ? await readColumns(user.id) : [];
+  const data = await listWorkPackages({
+    projectId: project.id,
+    status: sp.status || undefined,
+    assignee: sp.assignee ? Number(sp.assignee) : undefined,
+    q: sp.q || undefined,
+    page: sp.page ? Number(sp.page) : 1,
+    pageSize: sp.size ? Number(sp.size) : undefined,
+  });
+
+  const qs = new URLSearchParams(
+    Object.entries({ status: sp.status, assignee: sp.assignee, q: sp.q, size: sp.size }).filter(([, v]) => v) as [string, string][],
+  );
+  const peekId = sp.peek ? Number(sp.peek) : null;
+
+  return (
+    <div>
+      <div className="page-head">
+        <div className="titles">
+          <h1 className="page-title">
+            工作包 <span className="badge badge-outline" style={{ fontWeight: 500 }}>共 {data.total} 条</span>
+          </h1>
+          <div className="page-sub">{project.name} · 服务端分页 · 每页 {data.size} · 最多 500（浏览器层虚拟化）</div>
+        </div>
+        <div className="page-actions">
+          <ViewsMenu
+            saved={saved.map((v) => ({ id: v.id, name: v.name, filters: v.filters }))}
+            builtin={BUILTIN_VIEWS.map((v) => ({ key: v.key, name: v.name }))}
+            current={{ status: sp.status, assignee: sp.assignee, q: sp.q }}
+          />
+          <ColumnSettings hidden={hiddenCols} />
+          <ExportMenu type="wp" />
+          <Link2 className="btn btn-ghost btn-sm" href="/work-packages/import">导入</Link2>
+          <button className="btn btn-primary btn-sm">新建工作包</button>
+        </div>
+      </div>
+
+      <WorkPackageFilters
+        statuses={data.statuses.map((s) => ({ code: s.code, name: s.name }))}
+        members={data.members.map((m) => ({ id: m.id, name: m.user.name }))}
+        current={{ status: sp.status, assignee: sp.assignee, q: sp.q, size: sp.size }}
+      />
+
+      <BulkBar />
+
+      <div className="table-card">
+        <table className="data">
+          <thead>
+            <tr>
+              <th style={{ width: 34 }}></th>
+              <th style={{ width: 90 }}>编号</th>
+              <th>工作包</th>
+              <th style={{ width: 64, display: hiddenCols.includes("type") ? "none" : undefined }}>类型</th>
+              <th style={{ width: 84 }}>状态</th>
+              <th style={{ width: 84, display: hiddenCols.includes("assignee") ? "none" : undefined }}>负责人</th>
+              <th style={{ width: 84, display: hiddenCols.includes("start") ? "none" : undefined }}>开始</th>
+              <th style={{ width: 84, display: hiddenCols.includes("due") ? "none" : undefined }}>截止</th>
+              <th style={{ width: 120, display: hiddenCols.includes("progress") ? "none" : undefined }}>进度</th>
+              <th style={{ width: 64, display: hiddenCols.includes("estimate") ? "none" : undefined }} className="col-num">预估</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.rows.map((w) => {
+              const overdue = w.dueDate < new Date() && w.status.code !== "done";
+              return (
+                <tr key={w.id}>
+                  <td><span className="row-check" data-row-check={w.id} role="checkbox" aria-checked={false} aria-label={`选择 ${w.code}`} tabIndex={0} /></td>
+                  <td className="mono">
+                    <Link href={`/work-packages?${new URLSearchParams({ ...Object.fromEntries(qs), peek: String(w.id) }).toString()}`}>{w.code}</Link>
+                  </td>
+                  <td>
+                    <Link href={`/work-packages?${new URLSearchParams({ ...Object.fromEntries(qs), peek: String(w.id) }).toString()}`} className="strong">{w.subject}</Link>
+                  </td>
+                  <td><span className="badge badge-outline">{w.type.name}</span></td>
+                  <td><span className={`badge ${w.status.code === "done" ? "badge-green" : w.status.code === "blocked" ? "badge-red" : "badge-blue"}`}>{w.status.name}</span></td>
+                  <td className="sm">{w.assignee?.user.name ?? "—"}</td>
+                  <td className="sm dim">{fmtMD(w.startDate)}</td>
+                  <td className={`sm ${overdue ? "" : "dim"}`} style={overdue ? { color: "var(--red)", fontWeight: 600 } : undefined}>
+                    {fmtMD(w.dueDate)}
+                  </td>
+                  <td>
+                    <div className="progress"><i style={{ width: `${w.progress}%` }} /></div>
+                  </td>
+                  <td className="col-num sm dim">{w.estimatedHours ?? "—"}</td>
+                </tr>
+              );
+            })}
+            {data.rows.length === 0 ? (
+              <tr><td colSpan={10}>
+                <div className="empty-state">
+                  <h3>没有匹配的工作包</h3>
+                  <p>当前筛选条件下没有结果，清空筛选试试。</p>
+                  <Link className="btn btn-ghost btn-sm" href="/work-packages">清空筛选</Link>
+                </div>
+              </td></tr>
+            ) : null}
+          </tbody>
+        </table>
+        <div className="table-foot">
+          <span>共 {data.total} 条 · 第 {data.page} / {data.pageCount} 页</span>
+          <div className="pager" style={{ marginLeft: "auto" }}>
+            {Array.from({ length: data.pageCount }).map((_, i) => {
+              const p = i + 1;
+              const params = new URLSearchParams(qs);
+              if (p > 1) params.set("page", String(p));
+              return (
+                <Link key={p} className={`pager-btn${p === data.page ? " is-on" : ""}`} href={`/work-packages${params.toString() ? "?" + params.toString() : ""}`}>
+                  {p}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {sp.deleted ? (
+        <div className="state-error" style={{ background: "var(--brand-50)", borderColor: "var(--brand-line)", color: "var(--brand-700)", display: "flex", alignItems: "center", gap: 10 }}>
+          <span>工作包已删除。</span>
+          <form action={restoreWorkPackage}>
+            <input type="hidden" name="wpId" value={sp.deleted} />
+            <button className="btn btn-ghost btn-sm" type="submit">撤销</button>
+          </form>
+        </div>
+      ) : null}
+
+      {peekId ? <PeekDrawer id={peekId} closeHref={`/work-packages${qs.toString() ? "?" + qs.toString() : ""}`} /> : null}
+    </div>
+  );
+}

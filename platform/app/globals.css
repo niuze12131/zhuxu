@@ -1,0 +1,6 @@
+@import "../styles/app.css";
+@import "../styles/skins.css";
+
+:root { color-scheme: light; }
+html[data-skin="neon"], html[data-skin="hud"] { color-scheme: dark; }
+body { background: var(--canvas); }

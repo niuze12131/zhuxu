@@ -1,0 +1,83 @@
+export const dynamic = "force-dynamic";
+
+import Link from "next/link";
+import { portfolio } from "@/lib/data/portfolio";
+import { fmtYMD } from "@/lib/format";
+
+const STATUS: Record<string, { label: string; badge: string }> = {
+  planning: { label: "规划中", badge: "badge-gray" },
+  active: { label: "进行中", badge: "badge-blue" },
+  delivered: { label: "已交付", badge: "badge-green" },
+  paused: { label: "暂停", badge: "badge-amber" },
+};
+const HEALTH: Record<string, { label: string; badge: string }> = {
+  normal: { label: "正常", badge: "badge-green" },
+  at_risk: { label: "有风险", badge: "badge-amber" },
+  critical: { label: "严重", badge: "badge-red" },
+};
+
+export default async function PortfolioPage() {
+  const rows = await portfolio();
+  const active = rows.filter((r) => r.status === "active").length;
+  const atRisk = rows.filter((r) => r.health !== "normal").length;
+  const expiring = rows.filter((r) => r.warranty.key === "expiring" || r.warranty.key === "expired").length;
+
+  return (
+    <div>
+      <div className="page-head">
+        <div className="titles">
+          <h1 className="page-title">项目总览 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{rows.length} 个项目</span></h1>
+          <div className="page-sub">跨项目组合视图 · 进行中 {active} · 有风险 {atRisk} · 质保临期/过保 {expiring}</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-body" style={{ padding: 0 }}>
+          <table className="data">
+            <thead>
+              <tr>
+                <th style={{ width: 110 }}>编号</th>
+                <th>项目</th>
+                <th style={{ width: 64 }}>状态</th>
+                <th style={{ width: 68 }}>健康度</th>
+                <th style={{ width: 64 }}>经理</th>
+                <th style={{ width: 64 }} className="col-num">工作包</th>
+                <th style={{ width: 56 }} className="col-num">风险</th>
+                <th style={{ width: 56 }} className="col-num">漏洞</th>
+                <th style={{ width: 90 }} className="col-num">计划完成</th>
+                <th style={{ width: 110 }}>质保</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((p) => {
+                const st = STATUS[p.status] ?? { label: p.status, badge: "badge-gray" };
+                const he = HEALTH[p.health] ?? { label: p.health, badge: "badge-gray" };
+                return (
+                  <tr key={p.id}>
+                    <td className="mono">{p.code}</td>
+                    <td>
+                      <Link className="strong" href="/overview">{p.name}</Link>
+                      <div className="tiny dim">{p.client}</div>
+                    </td>
+                    <td><span className={`badge ${st.badge}`}>{st.label}</span></td>
+                    <td><span className={`badge ${he.badge}`}>{he.label}</span></td>
+                    <td className="sm">{p.manager}</td>
+                    <td className="col-num sm">{p.wps || "—"}</td>
+                    <td className="col-num sm">{p.risks || "—"}</td>
+                    <td className="col-num sm">{p.vulns || "—"}</td>
+                    <td className="col-num sm dim">{fmtYMD(p.dueDate)}</td>
+                    <td><span className={`badge ${p.warranty.badge}`}>{p.warranty.label}</span></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="table-foot">
+          <span>共 {rows.length} 个项目</span>
+          <span className="dim" style={{ marginLeft: "auto" }}>质保状态由 `warrantyEnd` 推导，不落库</span>
+        </div>
+      </div>
+    </div>
+  );
+}

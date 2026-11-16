@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { MATRIX, MATRIX_SIZE, can, type Action } from "@/lib/domain/permissions";
+
+describe("04 · 权限矩阵", () => {
+  it("覆盖 36 行", () => {
+    expect(MATRIX_SIZE).toBe(36);
+  });
+
+  it("每个角色的取值都合法", () => {
+    for (const [action, row] of Object.entries(MATRIX)) {
+      expect(row, action).toHaveLength(3);
+      for (const level of row) expect(["y", "own", "draft", "n"]).toContain(level);
+    }
+  });
+
+  it("只读观察者不能写任何东西", () => {
+    const writes: Action[] = ["wp.create", "wp.edit", "wp.changeStatus", "comment.create", "vuln.manage", "reqbug.manage", "baseline.manage"];
+    for (const a of writes) expect(can("viewer", a, { isOwner: true }), a).toBe(false);
+  });
+
+  it("成员只能改自己负责的工作包", () => {
+    expect(can("member", "wp.changeStatus")).toBe(false);
+    expect(can("member", "wp.changeStatus", { isOwner: true })).toBe(true);
+  });
+
+  it("关闭漏洞 / 关闭需求只属于项目经理", () => {
+    expect(can("pm", "vuln.close")).toBe(true);
+    expect(can("member", "vuln.close", { isOwner: true })).toBe(false);
+    expect(can("member", "reqbug.close")).toBe(false);
+  });
+
+  it("平台设置只认 isAdmin，与项目角色无关", () => {
+    expect(can("pm", "admin.manage")).toBe(false);
+    expect(can("pm", "admin.manage", { isAdmin: true })).toBe(true);
+  });
+
+  it("周报生成：成员只有草稿权限", () => {
+    expect(can("pm", "weekly.generate")).toBe(true);
+    expect(can("member", "weekly.generate")).toBe(true);
+    expect(can("member", "acceptance.record")).toBe(false);
+  });
+});
+
+import { decryptSecret, encryptSecret } from "@/lib/integrations";
+
+describe("通道密钥加密", () => {
+  it("AES-256-GCM 往返一致", () => {
+    const plain = "re_live_abcdef123456";
+    const enc = encryptSecret(plain);
+    expect(enc).not.toContain(plain);
+    expect(decryptSecret(enc)).toBe(plain);
+  });
+
+  it("密文被篡改时解密失败且不抛错", () => {
+    const enc = encryptSecret("secret");
+    const [iv, data, tag] = enc.split(".");
+    const broken = [iv, data, tag.slice(0, -4) + "AAAA"].join(".");
+    expect(decryptSecret(broken)).toBeNull();
+  });
+
+  it("空值返回 null", () => {
+    expect(decryptSecret(null)).toBeNull();
+    expect(decryptSecret("")).toBeNull();
+  });
+});
+
+import { formatOutbound, NOTIFY_KEYWORD } from "@/lib/notify/format";
+
+describe("出站消息前缀", () => {
+  it("关键词是「筑序」，消息统一以【筑序】开头", () => {
+    expect(NOTIFY_KEYWORD).toBe("筑序");
+    expect(formatOutbound("漏洞已关闭：VUL-03")).toBe("【筑序】漏洞已关闭：VUL-03");
+    expect(formatOutbound("漏洞已关闭", "复测通过")).toBe("【筑序】漏洞已关闭\n复测通过");
+  });
+
+  it("已带前缀时不重复拼接", () => {
+    expect(formatOutbound("【筑序】测试")).toBe("【筑序】测试");
+  });
+});

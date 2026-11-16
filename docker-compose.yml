@@ -1,0 +1,67 @@
+name: zhuxu-pm
+
+services:
+  app:
+    build:
+      context: ./platform
+    image: zhuxu-platform:latest
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: "file:/app/data/zhuxu.sqlite"
+      SESSION_SECRET: "${SESSION_SECRET:?请在 .env 中设置 SESSION_SECRET}"
+      NODE_ENV: production
+    volumes:
+      - ${DATA_DIR:-./platform/data}:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # 发件箱投递：每 60 秒一轮
+  worker:
+    image: zhuxu-platform:latest
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "file:/app/data/zhuxu.sqlite"
+      SESSION_SECRET: "${SESSION_SECRET:?请在 .env 中设置 SESSION_SECRET}"
+      OUTBOX_INTERVAL_MS: "${OUTBOX_INTERVAL_MS:-60000}"
+    command: ["node", "scripts/outbox-worker.mjs"]
+    volumes:
+      - ${DATA_DIR:-./platform/data}:/app/data
+
+  # 保留期清理：每天一次
+  cleanup:
+    image: zhuxu-platform:latest
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "file:/app/data/zhuxu.sqlite"
+      SESSION_SECRET: "${SESSION_SECRET:?请在 .env 中设置 SESSION_SECRET}"
+      RETENTION_DAYS: "${RETENTION_DAYS:-30}"
+    command: ["sh", "-c", "while true; do node scripts/cleanup.mjs || true; sleep 86400; done"]
+    volumes:
+      - ${DATA_DIR:-./platform/data}:/app/data
+
+  # 每日备份：VACUUM INTO 生成一致性快照，保留 14 天
+  backup:
+    image: zhuxu-platform:latest
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "file:/app/data/zhuxu.sqlite"
+      BACKUP_KEEP_DAYS: "${BACKUP_KEEP_DAYS:-14}"
+    command: ["sh", "-c", "while true; do node scripts/backup.mjs /backups || true; sleep 86400; done"]
+    volumes:
+      - ${DATA_DIR:-./platform/data}:/app/data
+      - ./platform/backups:/backups

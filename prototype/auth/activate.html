@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="pixel" data-pxtheme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设置密码 · 筑序</title>
+<link rel="stylesheet" href="../app/styles.css">
+<link rel="stylesheet" href="../app/skins.css">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<div class="auth-bg"></div>
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <span class="brand-mark" style="width:30px;height:30px;font-size:15px">筑</span>
+    <div class="brand-text"><strong>筑序</strong><span>ZHUXU · PM</span></div>
+  </div>
+
+  <div class="auth-card">
+    <h1>设置你的登录密码</h1>
+    <div class="auth-sub">
+      <span class="auth-badge">首次登录</span>
+      <span style="margin-left:6px">周维 邀请你加入「滨江智慧园区综合管理平台建设」· 角色：成员</span>
+    </div>
+
+    <form class="auth-form" onsubmit="return demoActivate(event)">
+      <label class="auth-field">
+        <span class="auth-label">邮箱（已确认）</span>
+        <input class="input" value="chen.mo@zhuxu.cn" disabled>
+      </label>
+      <label class="auth-field">
+        <span class="auth-label">新密码</span>
+        <input class="input" id="pwd" type="password" placeholder="至少 10 位，含字母与数字" oninput="check(this.value)">
+        <span class="auth-strength" id="bar"><i></i><i></i><i></i></span>
+        <span class="auth-err" id="err"></span>
+      </label>
+      <label class="auth-field">
+        <span class="auth-label">确认密码</span>
+        <input class="input" id="pwd2" type="password" placeholder="再输入一次">
+      </label>
+      <label class="auth-check" style="font-size:11.5px;color:var(--text-2)">
+        <input type="checkbox" id="agree"> 我已阅读并同意《内部系统使用规范》
+      </label>
+      <button class="auth-btn" type="submit">完成设置并登录</button>
+    </form>
+
+    <div class="auth-note">
+      邀请链接 <b>7 天内有效</b>；设置密码后账号立即生效，无需管理员再次审批。<br>
+      密码要求：≥ 10 位、含字母与数字，不能与邮箱相同。
+    </div>
+  </div>
+
+  <div class="auth-foot">这条链接已失效？<a href="forgot.html">重新申请</a></div>
+</div>
+<div class="auth-toast" id="toast"></div>
+<script>
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('is-on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('is-on'),1800);}
+function score(v){let s=0;if(v.length>=10)s++;if(/[a-z]/i.test(v)&&/\d/.test(v))s++;if(/[^a-z0-9]/i.test(v)||v.length>=14)s++;return s;}
+function check(v){
+  const s=score(v), bar=document.getElementById('bar').children;
+  for(let i=0;i<3;i++){bar[i].className='';if(i<s)bar[i].className=s<2?'warn':'on';}
+  document.getElementById('err').textContent = v && s<2 ? '密码强度不足：至少 10 位，且包含字母与数字' : '';
+}
+function demoActivate(e){
+  e.preventDefault();
+  const p=document.getElementById('pwd').value, p2=document.getElementById('pwd2').value;
+  const err=document.getElementById('err');
+  if(score(p)<2){err.textContent='密码强度不足：至少 10 位，且包含字母与数字';return false;}
+  if(p!==p2){err.textContent='两次输入的密码不一致';return false;}
+  if(!document.getElementById('agree').checked){err.textContent='请先勾选《内部系统使用规范》';return false;}
+  err.textContent='';
+  toast('密码已设置，正在进入项目…');
+  setTimeout(()=>location.href='../index.html#dashboard',900);
+  return false;
+}
+</script>
+</body>
+</html>

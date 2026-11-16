@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="pixel" data-pxtheme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重置密码 · 筑序</title>
+<link rel="stylesheet" href="../app/styles.css">
+<link rel="stylesheet" href="../app/skins.css">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<div class="auth-bg"></div>
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <span class="brand-mark" style="width:30px;height:30px;font-size:15px">筑</span>
+    <div class="brand-text"><strong>筑序</strong><span>ZHUXU · PM</span></div>
+  </div>
+
+  <div class="auth-card" id="form">
+    <h1>重置密码</h1>
+    <div class="auth-sub">
+      <span class="auth-badge">链接有效 27 分钟</span>
+      <span style="margin-left:6px">账号：chen.mo@zhuxu.cn</span>
+    </div>
+    <form class="auth-form" onsubmit="return reset(event)">
+      <label class="auth-field">
+        <span class="auth-label">新密码</span>
+        <input class="input" id="p1" type="password" placeholder="至少 10 位，含字母与数字" oninput="check(this.value)">
+        <span class="auth-strength" id="bar"><i></i><i></i><i></i></span>
+      </label>
+      <label class="auth-field">
+        <span class="auth-label">确认新密码</span>
+        <input class="input" id="p2" type="password" placeholder="再输入一次">
+      </label>
+      <span class="auth-err" id="err"></span>
+      <button class="auth-btn" type="submit">重置并重新登录</button>
+    </form>
+    <div class="auth-note">
+      重置成功后<b>所有设备退出登录</b>（包括当前设备），需要用新密码重新登录。
+    </div>
+  </div>
+
+  <div class="auth-card" id="done" style="display:none">
+    <h1>密码已重置</h1>
+    <div class="auth-sub">请用新密码重新登录。如果这不是你本人的操作，立即联系平台管理员。</div>
+    <div class="auth-form"><a class="auth-btn" style="display:grid;place-items:center;text-decoration:none" href="login.html">去登录</a></div>
+  </div>
+
+  <div class="auth-foot" style="margin-top:14px"><a href="login.html">返回登录</a></div>
+</div>
+<div class="auth-toast" id="toast"></div>
+<script>
+function score(v){let s=0;if(v.length>=10)s++;if(/[a-z]/i.test(v)&&/\d/.test(v))s++;if(/[^a-z0-9]/i.test(v)||v.length>=14)s++;return s;}
+function check(v){const s=score(v),bar=document.getElementById('bar').children;for(let i=0;i<3;i++){bar[i].className='';if(i<s)bar[i].className=s<2?'warn':'on';}}
+function reset(e){
+  e.preventDefault();
+  const a=document.getElementById('p1').value,b=document.getElementById('p2').value,err=document.getElementById('err');
+  if(score(a)<2){err.textContent='密码强度不足：至少 10 位，且包含字母与数字';return false;}
+  if(a!==b){err.textContent='两次输入的密码不一致';return false;}
+  document.getElementById('form').style.display='none';
+  document.getElementById('done').style.display='';
+  return false;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="pixel" data-pxtheme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>找回密码 · 筑序</title>
+<link rel="stylesheet" href="../app/styles.css">
+<link rel="stylesheet" href="../app/skins.css">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<div class="auth-bg"></div>
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <span class="brand-mark" style="width:30px;height:30px;font-size:15px">筑</span>
+    <div class="brand-text"><strong>筑序</strong><span>ZHUXU · PM</span></div>
+  </div>
+
+  <div class="auth-card" id="step1">
+    <h1>找回密码</h1>
+    <div class="auth-sub">输入账号邮箱，我们会发一封重置邮件。为防撞库，无论邮箱是否存在都提示「已发送」。</div>
+    <form class="auth-form" onsubmit="return send(event)">
+      <label class="auth-field">
+        <span class="auth-label">邮箱</span>
+        <input class="input" type="email" placeholder="you@zhuxu.cn">
+      </label>
+      <button class="auth-btn" type="submit">发送重置邮件</button>
+      <a class="auth-btn ghost" style="display:grid;place-items:center;text-decoration:none" href="login.html">返回登录</a>
+    </form>
+    <div class="auth-note">
+      重置链接 <b>30 分钟内有效</b>，只能使用一次；点开后需重新设置密码，设置成功后所有设备退出登录。
+    </div>
+  </div>
+
+  <div class="auth-card" id="step2" style="display:none">
+    <h1>邮件已发送</h1>
+    <div class="auth-sub">如果 <b id="mail">该邮箱</b> 已注册，你会收到一封重置邮件。没收到可以检查垃圾邮件，或 60 秒后重发。</div>
+    <div class="auth-form">
+      <button class="auth-btn ghost" id="resend" disabled onclick="resend()">60 秒后可重发</button>
+      <a class="auth-btn" style="display:grid;place-items:center;text-decoration:none" href="reset.html">（演示）打开重置链接</a>
+    </div>
+    <div class="auth-foot"><a href="login.html">返回登录</a></div>
+  </div>
+
+  <div class="auth-foot" style="margin-top:14px">邮箱已停用或不属于本组织？联系平台管理员</div>
+</div>
+<div class="auth-toast" id="toast"></div>
+<script>
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('is-on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('is-on'),1800);}
+function send(e){
+  e.preventDefault();
+  const mail=document.querySelector('#step1 input').value.trim();
+  document.getElementById('mail').textContent = mail || '该邮箱';
+  document.getElementById('step1').style.display='none';
+  document.getElementById('step2').style.display='';
+  let n=60; const b=document.getElementById('resend');
+  b.disabled=true;
+  const t=setInterval(()=>{n--;b.textContent=n+' 秒后可重发';if(n<=0){clearInterval(t);b.disabled=false;b.textContent='重新发送邮件';}},1000);
+  return false;
+}
+function resend(){toast('已重新发送（演示）');}
+</script>
+</body>
+</html>

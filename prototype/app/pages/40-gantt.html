@@ -1,0 +1,586 @@
+<!-- page: id=gantt | nav=时间线 | group=当前项目 | icon=i-timeline | order=40 | title=时间线 -->
+<section class="page" id="page-gantt" data-page="gantt" data-title="时间线" data-scope="wp">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">时间线
+        <span class="badge badge-outline" style="font-weight:500">19 条工作包</span>
+        <span class="badge badge-green" title="基线 v1 建立于 2026-08-03，仅项目经理可重建">基线 v1 · 2026-08-03</span>
+      </h1>
+      <div class="page-sub">
+        <span class="mono dim">PRJ-2026-011</span>
+        <span class="dim">·</span>
+        2026-08-03 → 2026-12-31
+        <span class="dim">·</span>
+        今天 2026-10-30，剩余 <b style="color:var(--text);font-weight:600">62</b> 天
+        <span class="dim">·</span>
+        <span style="color:var(--red);font-weight:600">1 项逾期</span>
+        <span class="dim">·</span>
+        <span>基线偏差 <b style="color:var(--red);font-weight:600">7 条延期</b>，最大 +14 天</span>
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出</button>
+      <div class="segmented" data-gantt-scope-group title="显示范围">
+        <button class="is-on" data-gantt-scope="wp">工作包</button>
+        <button data-gantt-scope="reg">登记事项</button>
+      </div>
+      <div class="segmented" title="缩放：日 / 周 / 月">
+        <button>日</button>
+        <button class="is-on">周</button>
+        <button>月</button>
+      </div>
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-calendar"/></svg>今天</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="legend">
+      <span><i style="background:var(--c-done)"></i>已完成</span>
+      <span><i style="background:var(--c-doing)"></i>进行中</span>
+      <span><i style="background:var(--c-todo-bg);box-shadow:inset 0 0 0 1px var(--c-todo-line)"></i>未开始</span>
+      <span><i style="width:12px;height:3px;background:var(--c-phase)"></i>阶段汇总</span>
+      <span><i class="dot-i" style="background:var(--c-milestone)"></i>里程碑</span>
+      <span><i style="background:var(--c-late)"></i>逾期</span>
+      <span><i style="width:12px;height:4px;background:var(--c-baseline);border-radius:2px"></i>基线计划</span>
+    </div>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button class="chip is-toggle is-on" data-baseline-toggle><svg><use href="#i-layers"/></svg>显示基线</button>
+    <button class="chip is-toggle is-on"><svg><use href="#i-link"/></svg>显示依赖</button>
+    <button class="chip is-toggle"><svg><use href="#i-layers"/></svg>仅显示阶段</button>
+    <div class="grow"></div>
+    <span class="tiny dim">周刻度 · 竖线每 7 天 · 时间轴 153 天（2026-08-01 → 12-31）</span>
+  </div>
+
+  <div class="card gantt-card">
+    <div class="gantt-head">
+      <div class="tree-head"><span>工作包</span><span>负责人</span></div>
+      <div class="gantt-months">
+        <span class="gantt-month" style="left:0;width:20.261%">8月</span>
+        <span class="gantt-month" style="left:20.261%;width:19.608%">9月</span>
+        <span class="gantt-month is-now" style="left:39.869%;width:20.261%">10月</span>
+        <span class="gantt-month" style="left:60.131%;width:19.608%">11月</span>
+        <span class="gantt-month" style="left:79.739%;width:20.261%">12月</span>
+        <i class="g-now" style="left:calc(90.5 / 153 * 100%)"><b>今天</b></i>
+      </div>
+    </div>
+
+    <div class="gantt-body" style="--days:153">
+      <div class="g-row is-group">
+        <div class="g-tree">
+          <span class="twist"><svg><use href="#i-chevron-down"/></svg></span>
+          <span class="g-kicker">阶段 1</span>
+          <span class="name">立项与调研</span>
+          <span class="g-pct">100%</span>
+          <span class="owner"><span class="avatar avatar-sm a-1">周</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 2–42" style="--s:2;--e:42;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-phase is-done" title="WP-0100 立项与调研 · 08-03 → 09-12" style="--s:2;--e:42;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">现场调研与需求访谈</span>
+          <span class="g-date">08-03 → 08-21</span>
+          <span class="owner"><span class="avatar avatar-sm a-1">周</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 2–20" style="--s:2;--e:20;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-done" title="WP-0101 现场调研与需求访谈 · 100%" style="--s:2;--e:20;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">需求规格说明书</span>
+          <span class="g-date">08-22 → 09-08</span>
+          <span class="owner"><span class="avatar avatar-sm a-2">林</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 21–38" style="--s:21;--e:38;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-done" title="WP-0102 需求规格说明书 · 100%" style="--s:21;--e:38;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-milestone)"><svg><use href="#i-milestone"/></svg></span>
+          <span class="name is-milestone">需求确认评审</span>
+          <span class="g-date">09-12</span>
+          <span class="owner"><span class="avatar avatar-sm a-1">周</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="milestone is-done" title="WP-0103 需求确认评审 · 09-12 已完成" style="--s:42;--e:42;left:calc((var(--s) + 0.5) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-group">
+        <div class="g-tree">
+          <span class="twist"><svg><use href="#i-chevron-down"/></svg></span>
+          <span class="g-kicker">阶段 2</span>
+          <span class="name">方案设计</span>
+          <span class="g-pct">62%</span>
+          <span class="g-dev" title="相对基线延期 14 天">+14 天</span>
+          <span class="owner"><span class="avatar avatar-sm a-2">林</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 31–76" style="--s:31;--e:76;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-phase" title="WP-0110 方案设计 · 09-01 → 10-30 · 62%" style="--s:31;--e:90;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"><i style="width:62%"></i></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">总体架构与接口方案</span>
+          <span class="g-date">09-01 → 09-25</span>
+          <span class="owner"><span class="avatar avatar-sm a-2">林</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 31–55" style="--s:31;--e:55;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-done" title="WP-0111 总体架构与接口方案 · 100%" style="--s:31;--e:55;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">子系统详细设计</span>
+          <span class="g-date" style="color:var(--red);font-weight:600">09-26 → 10-18</span>
+          <span class="g-dev" title="相对基线延期 7 天">+7 天</span>
+          <span class="owner"><span class="avatar avatar-sm a-2">林</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 56–71" style="--s:56;--e:71;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-late" title="WP-0112 子系统详细设计 · 超期 12 天 · 70%" style="--s:56;--e:78;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"><i style="width:70%"></i></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-milestone)"><svg><use href="#i-milestone"/></svg></span>
+          <span class="name is-milestone">方案冻结评审</span>
+          <span class="g-date" style="color:var(--c-milestone);font-weight:600">今天 09:30</span>
+          <span class="g-dev" title="相对基线延期 14 天">+14 天</span>
+          <span class="owner"><span class="avatar avatar-sm a-1">周</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="milestone is-baseline" title="基线计划 v1 · 10-16" style="--s:76;--e:76;left:calc((var(--s) + 0.5) / 153 * 100%)"></span>
+          <span class="milestone is-now" title="WP-0113 方案冻结评审 · 2026-10-30 今天" style="--s:90;--e:90;left:calc((var(--s) + 0.5) / 153 * 100%)"></span>
+          <span class="g-note" style="left:calc(94 / 153 * 100%)">进行中 · 会议室 A</span>
+        </div>
+      </div>
+
+      <div class="g-row is-group">
+        <div class="g-tree">
+          <span class="twist"><svg><use href="#i-chevron-down"/></svg></span>
+          <span class="g-kicker">阶段 3</span>
+          <span class="name">采购与合同</span>
+          <span class="g-pct">100%</span>
+          <span class="owner"><span class="avatar avatar-sm a-4">苏</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 45–88" style="--s:45;--e:88;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-phase is-done" title="WP-0120 采购与合同 · 09-15 → 10-28" style="--s:45;--e:88;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">供应商比选</span>
+          <span class="g-date">09-15 → 10-09</span>
+          <span class="owner"><span class="avatar avatar-sm a-4">苏</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 45–69" style="--s:45;--e:69;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-done" title="WP-0121 供应商比选 · 100%" style="--s:45;--e:69;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">合同签订与备案</span>
+          <span class="g-date">10-10 → 10-28</span>
+          <span class="owner"><span class="avatar avatar-sm a-4">苏</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 70–88" style="--s:70;--e:88;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-done" title="WP-0122 合同签订与备案 · 100%" style="--s:70;--e:88;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-group">
+        <div class="g-tree">
+          <span class="twist"><svg><use href="#i-chevron-down"/></svg></span>
+          <span class="g-kicker">阶段 4</span>
+          <span class="name">实施与集成</span>
+          <span class="g-pct">18%</span>
+          <span class="g-dev" title="相对基线延期 7 天">+7 天</span>
+          <span class="owner"><span class="avatar avatar-sm a-3">陈</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 79–119" style="--s:79;--e:119;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-phase" title="WP-0130 实施与集成 · 10-19 → 12-05 · 18%" style="--s:79;--e:126;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"><i style="width:18%"></i></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">硬件到货与部署</span>
+          <span class="g-date">10-19 → 11-13</span>
+          <span class="g-tag" title="阻塞于 I-01 机房承重评估">阻塞</span>
+          <span class="g-dev" title="相对基线延期 7 天">+7 天</span>
+          <span class="owner"><span class="avatar avatar-sm a-3">陈</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 79–97" style="--s:79;--e:97;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar" title="WP-0131 硬件到货与部署 · 35% · 阻塞于 I-01" style="--s:79;--e:104;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"><i style="width:35%"></i></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">平台部署与数据迁移</span>
+          <span class="g-date">11-02 → 11-20</span>
+          <span class="g-dev" title="相对基线延期 4 天">+4 天</span>
+          <span class="owner"><span class="avatar avatar-sm a-3">陈</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 93–107" style="--s:93;--e:107;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-todo" title="WP-0132 平台部署与数据迁移 · 未开始" style="--s:93;--e:111;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">集成联调</span>
+          <span class="g-date">11-09 → 11-27</span>
+          <span class="g-dev" title="相对基线延期 7 天">+7 天</span>
+          <span class="owner"><span class="avatar avatar-sm a-3">陈</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 100–111" style="--s:100;--e:111;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-todo" title="WP-0133 集成联调 · 未开始" style="--s:100;--e:118;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-group">
+        <div class="g-tree">
+          <span class="twist"><svg><use href="#i-chevron-down"/></svg></span>
+          <span class="g-kicker">阶段 5</span>
+          <span class="name">试运行与验收</span>
+          <span class="g-pct">0%</span>
+          <span class="owner"><span class="avatar avatar-sm a-5">何</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 114–152" style="--s:114;--e:152;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-phase is-todo" title="WP-0140 试运行与验收 · 11-23 → 12-31 · 未开始" style="--s:114;--e:152;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">用户培训</span>
+          <span class="g-date">11-23 → 11-27</span>
+          <span class="owner"><span class="avatar avatar-sm a-5">何</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 114–118" style="--s:114;--e:118;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-todo" title="WP-0141 用户培训 · 未开始" style="--s:114;--e:118;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type"><svg><use href="#i-task"/></svg></span>
+          <span class="name">试运行</span>
+          <span class="g-date">11-30 → 12-18</span>
+          <span class="owner"><span class="avatar avatar-sm a-5">何</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-baseline" title="基线计划 v1 · 121–139" style="--s:121;--e:139;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+          <span class="bar is-todo" title="WP-0142 试运行 · 未开始" style="--s:121;--e:139;left:calc(var(--s) / 153 * 100%);width:calc((var(--e) - var(--s) + 1) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="g-row">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-milestone)"><svg><use href="#i-milestone"/></svg></span>
+          <span class="name is-milestone">竣工验收</span>
+          <span class="g-date">12-26</span>
+          <span class="owner"><span class="avatar avatar-sm a-1">周</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="milestone" title="WP-0143 竣工验收 · 12-26 未开始" style="--s:147;--e:147;left:calc((var(--s) + 0.5) / 153 * 100%)"></span>
+        </div>
+      </div>
+
+      <div class="gantt-marks" aria-hidden="true">
+        <i class="g-today" style="--s:90;left:calc(90.5 / 153 * 100%)"></i>
+        <svg class="dep" viewBox="0 0 822 608" preserveAspectRatio="none" style="left:0;top:0;width:100%;height:100%">
+          <defs>
+            <marker id="gantt-dep-arrow" markerWidth="7" markerHeight="7" refX="6.9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M0.6 0.9 L6.4 3.5 L0.6 6.1" fill="none" stroke="var(--c-todo-line)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <g fill="none" stroke="var(--c-todo-line)" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#gantt-dep-arrow)">
+            <path d="M209.53 80 H230.82 V99.49"/>
+            <path d="M300.86 176 V197"/>
+            <path d="M424.43 208 H488.7 V227.49"/>
+            <path d="M376.08 304 V325"/>
+            <path d="M639.33 528 h4 V560 H650.08"/>
+            <path d="M752.16 560 H794.94 V579.49"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+      <div class="g-row is-group is-registries">
+        <div class="g-tree">
+          <span class="twist"><svg><use href="#i-chevron-down"/></svg></span>
+          <span class="g-kicker">登记</span>
+          <span class="name">风险 / 漏洞 / 需求 到期日</span>
+          <span class="g-pct">8 条</span>
+        </div>
+        <div class="g-lane"></div>
+      </div>
+
+      <div class="g-row is-registry">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-milestone)"><svg><use href="#i-alert"/></svg></span>
+          <span class="name">R-01 供应商硬件交付延迟</span>
+          <span class="g-date">10-20 → 11-06</span><span class="owner"><span class="avatar avatar-sm a-4">苏</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-registry" data-zx-kind="risk" data-zx-id="R-01" title="R-01 2026-10-20 → 2026-11-06" style="--s:81;--e:98;left:calc(81 / 153 * 100%);width:calc((98 - 81 + 1) / 153 * 100%);background:var(--c-milestone)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-registry">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-milestone)"><svg><use href="#i-alert"/></svg></span>
+          <span class="name">R-04 甲方审批流程较长</span>
+          <span class="g-date">10-10 → 11-10</span><span class="owner"><span class="avatar avatar-sm a-1">周</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-registry" data-zx-kind="risk" data-zx-id="R-04" title="R-04 2026-10-10 → 2026-11-10" style="--s:71;--e:102;left:calc(71 / 153 * 100%);width:calc((102 - 71 + 1) / 153 * 100%);background:var(--c-milestone)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-registry">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+          <span class="name">VUL-01 登录接口 SQL 注入</span>
+          <span class="g-date">10-12 → 10-26</span><span class="owner"><span class="avatar avatar-sm a-3">陈</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-registry" data-zx-kind="vuln" data-zx-id="VUL-01" title="VUL-01 2026-10-12 → 2026-10-26" style="--s:73;--e:87;left:calc(73 / 153 * 100%);width:calc((87 - 73 + 1) / 153 * 100%);background:var(--c-late)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-registry">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+          <span class="name">VUL-03 运维账号弱口令</span>
+          <span class="g-date">10-20 → 11-05</span><span class="owner"><span class="avatar avatar-sm a-3">陈</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-registry" data-zx-kind="vuln" data-zx-id="VUL-03" title="VUL-03 2026-10-20 → 2026-11-05" style="--s:81;--e:97;left:calc(81 / 153 * 100%);width:calc((97 - 81 + 1) / 153 * 100%);background:var(--c-late)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-registry">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+          <span class="name">VUL-06 视频网关 HTTP 明文传输</span>
+          <span class="g-date">10-22 → 11-08</span><span class="owner"><span class="avatar avatar-sm a-2">林</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-registry" data-zx-kind="vuln" data-zx-id="VUL-06" title="VUL-06 2026-10-22 → 2026-11-08" style="--s:83;--e:100;left:calc(83 / 153 * 100%);width:calc((100 - 83 + 1) / 153 * 100%);background:var(--c-late)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-registry">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+          <span class="name">REQ-09 大屏首页增加 Logo 与标语</span>
+          <span class="g-date">10-27 → 10-29</span><span class="owner"><span class="avatar avatar-sm a-1">周</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-registry" data-zx-kind="reqbug" data-zx-id="REQ-09" title="REQ-09 2026-10-27 → 2026-10-29" style="--s:88;--e:90;left:calc(88 / 153 * 100%);width:calc((90 - 88 + 1) / 153 * 100%);background:var(--c-info)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-registry">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+          <span class="name">REQ-05 能耗报表支持自定义时间范围</span>
+          <span class="g-date">10-20 → 11-04</span><span class="owner"><span class="avatar avatar-sm a-5">何</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-registry" data-zx-kind="reqbug" data-zx-id="REQ-05" title="REQ-05 2026-10-20 → 2026-11-04" style="--s:81;--e:96;left:calc(81 / 153 * 100%);width:calc((96 - 81 + 1) / 153 * 100%);background:var(--c-info)"></span>
+        </div>
+      </div>
+
+      <div class="g-row is-registry">
+        <div class="g-tree is-sub">
+          <span class="type" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+          <span class="name">REQ-01 大屏驾驶舱能耗同比分析</span>
+          <span class="g-date">10-22 → 11-15</span><span class="owner"><span class="avatar avatar-sm a-1">周</span></span>
+        </div>
+        <div class="g-lane">
+          <span class="bar is-registry" data-zx-kind="reqbug" data-zx-id="REQ-01" title="REQ-01 2026-10-22 → 2026-11-15" style="--s:83;--e:107;left:calc(83 / 153 * 100%);width:calc((107 - 83 + 1) / 153 * 100%);background:var(--c-info)"></span>
+        </div>
+      </div>
+
+    <div class="table-foot">
+      <span>共 19 条</span>
+      <span class="dim">·</span>
+      <span>5 阶段 / 11 任务 / 3 里程碑</span>
+      <span class="dim">·</span>
+      <span style="color:var(--red);font-weight:600">1 项逾期</span>
+      <span class="dim">·</span>
+      <span>基线偏差 7 条 · 关键路径累计 +21 天</span>
+      <span class="dim" style="margin-left:auto">依赖 6 条已连线 · 2 条重叠排期未连线（0131→0132、0132→0133）</span>
+
+
+    </div>
+  </div>
+
+  <style>
+    #page-gantt .bar.is-registry {
+      top: 8px; height: 10px; border-radius: 3px;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 40%, transparent);
+      opacity: 0.92;
+      cursor: pointer;
+    }
+    #page-gantt .bar.is-registry:hover { opacity: 1; }
+    #page-gantt .g-row.is-registry .g-tree { padding-left: 24px; }
+    #page-gantt .g-row.is-registry .name { font-size: 11.5px; }
+    #page-gantt .g-row.is-registries .g-tree { background: transparent; }
+    /* 40 · 时间线（甘特）页面级样式 · 全部限定在 #page-gantt 内 */
+    #page-gantt .g-row { height: 32px; min-height: 32px; }
+    #page-gantt .g-lane {
+      height: auto;
+      background-image:
+        repeating-linear-gradient(to right, rgba(17, 19, 25, 0.055) 0 1px, transparent 1px calc(700% / 153)),
+        linear-gradient(to right,
+          transparent 0 20.26%, color-mix(in srgb, var(--c-todo-line) 60%, transparent) 20.26% calc(20.26% + 1px),
+          transparent calc(20.26% + 1px) 39.86%, color-mix(in srgb, var(--c-todo-line) 60%, transparent) 39.86% calc(39.86% + 1px),
+          transparent calc(39.86% + 1px) 60.13%, color-mix(in srgb, var(--c-todo-line) 60%, transparent) 60.13% calc(60.13% + 1px),
+          transparent calc(60.13% + 1px) 79.73%, color-mix(in srgb, var(--c-todo-line) 60%, transparent) 79.73% calc(79.73% + 1px),
+          transparent calc(79.73% + 1px) 100%);
+    }
+    #page-gantt .tb-sep { width: 1px; height: 16px; background: var(--line); margin: 0 2px; flex: none; }
+    #page-gantt .bar { top: 7px; height: 15px; z-index: 2; }
+    #page-gantt .bar.is-phase { top: 6px; height: 8px; }
+    #page-gantt .milestone.is-baseline {
+      width: 11px;
+      height: 11px;
+      top: 11px;
+      background: transparent;
+      border: 1px dashed var(--c-todo-line);
+      box-shadow: none;
+      z-index: 1;
+    }
+    #page-gantt.hide-baseline .milestone.is-baseline { display: none; }
+    #page-gantt .bar.is-baseline {
+      top: 26px;
+      height: 5px;
+      background: var(--c-baseline);
+      border-radius: 3px;
+      box-shadow: none;
+      z-index: 1;
+    }
+    #page-gantt .bar.is-baseline::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 3px;
+      background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--paper) 88%, transparent) 0 4px, transparent 4px 8px);
+    }
+    #page-gantt.hide-baseline .bar.is-baseline { display: none; }
+    #page-gantt .g-dev {
+      flex: none;
+      font-size: 9px;
+      line-height: 1.5;
+      padding: 0 4px;
+      color: var(--red);
+      background: var(--red-50);
+      border: 1px solid var(--red-line);
+      border-radius: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    #page-gantt .g-row { grid-template-columns: 372px minmax(0, 1fr); }
+    #page-gantt .gantt-head { grid-template-columns: 372px minmax(0, 1fr); }
+    #page-gantt .g-tree { padding: 0 10px; gap: 6px; }
+    #page-gantt .g-tree.is-sub { padding-left: 24px; }
+    #page-gantt .g-tree .name { font-size: 11.5px; }
+    #page-gantt .g-row.is-group .g-tree .name { font-size: 12px; }
+    #page-gantt .g-tree .type {
+      display: grid; place-items: center; width: 13px; height: 13px;
+      flex: none; color: var(--text-4);
+    }
+    #page-gantt .g-tree .type svg { width: 12px; height: 12px; }
+    #page-gantt .g-kicker { flex: none; font-size: 9.5px; color: var(--text-4); letter-spacing: 0.02em; }
+    #page-gantt .g-pct {
+      margin-left: auto; flex: none; font-size: 10px; color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    #page-gantt .g-date {
+      margin-left: auto; flex: none; font-size: 9.5px; color: var(--text-4);
+      font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+    }
+    #page-gantt .g-tree .owner { margin-left: 0; }
+    #page-gantt .g-tag {
+      flex: none; font-size: 9px; line-height: 1.5; padding: 0 3px;
+      color: var(--amber); background: var(--amber-50);
+      border: 1px solid var(--amber-line); border-radius: 3px;
+    }
+    #page-gantt .tree-head { display: flex; align-items: center; justify-content: space-between; }
+    #page-gantt .bar.is-phase {
+      top: 12px; height: 8px; border-radius: 3px;
+      background: color-mix(in srgb, var(--c-phase) 22%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-phase) 25%, transparent);
+      overflow: hidden;
+    }
+    #page-gantt .bar.is-phase > i { background: var(--c-phase-2); border-radius: 2px 0 0 2px; }
+    #page-gantt .bar.is-phase.is-done { background: var(--c-phase); }
+    #page-gantt .bar.is-phase.is-todo { background: var(--c-todo-bg); box-shadow: inset 0 0 0 1px var(--c-todo-line); }
+    #page-gantt .bar.is-todo { background: var(--c-todo-bg); box-shadow: inset 0 0 0 1px var(--c-todo-line); }
+    #page-gantt .gantt-month.is-now { color: var(--red); font-weight: 600; background: #fdf7f6; }
+    #page-gantt .g-now {
+      position: absolute; top: 2px; bottom: 0; width: 1px;
+      background: var(--c-late); z-index: 5;
+    }
+    #page-gantt .g-now > b {
+      position: absolute; top: 7px; right: 4px;
+      background: var(--c-late); color: #fff; font-size: 9.5px; font-weight: 600;
+      line-height: 15px; padding: 0 6px; border-radius: 3px;
+      white-space: nowrap; box-shadow: 0 1px 2px rgba(172, 44, 34, 0.28);
+    }
+    #page-gantt .gantt-marks {
+      position: absolute; top: 0; bottom: 0; left: 340px; right: 0;
+      pointer-events: none; z-index: 2;
+    }
+    #page-gantt .g-today { top: 0; bottom: 0; }
+    #page-gantt .g-today::before { display: none; }
+    #page-gantt .milestone { top: 13px; }
+    #page-gantt .milestone.is-now { border-color: var(--c-late); box-shadow: 0 0 0 3px rgba(194, 86, 74, 0.16); }
+    #page-gantt .g-note {
+      position: absolute; top: 10px; font-size: 9.5px; color: var(--text-3);
+      white-space: nowrap;
+    }
+    #page-gantt .dep { overflow: visible; }
+    #page-gantt .chip svg { width: 12px; height: 12px; }
+    #page-gantt .gantt-card .table-foot { font-size: 11px; }
+  </style>
+</section>

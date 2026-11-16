@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="pixel" data-pxtheme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计规范 · 筑序</title>
+<link rel="stylesheet" href="app/styles.css">
+<link rel="stylesheet" href="app/skins.css">
+<style>
+  body { background: var(--canvas); padding: 0 0 60px; }
+  .sg-head {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 24px;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .sg-head h1 { font-size: 16px; font-weight: 650; }
+  .sg-head .dim { font-size: 11.5px; color: var(--text-3); }
+  .sg-nav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+  .sg-nav a {
+    font-size: 11.5px; color: var(--text-2); text-decoration: none;
+    padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .sg-nav a:hover { color: var(--brand); border-color: var(--brand-line); }
+  .sg { max-width: 1180px; margin: 0 auto; padding: 22px 24px; }
+  .sg-sec { margin-bottom: 34px; scroll-margin-top: 70px; }
+  .sg-sec > h2 {
+    font-size: 13px; font-weight: 650; letter-spacing: .02em;
+    display: flex; align-items: center; gap: 8px;
+    padding-bottom: 8px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sg-sec > h2 .tag { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 3px; background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-line); }
+  .sg-grid { display: grid; gap: 12px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .demo { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .demo-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 10px; }
+  .swatch { display: flex; flex-direction: column; gap: 6px; }
+  .swatch .chip-c { height: 42px; border-radius: 6px; border: 1px solid var(--line-2); }
+  .swatch b { font-size: 11px; font-weight: 600; }
+  .swatch span { font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+  .scale-row { display: flex; align-items: baseline; gap: 12px; padding: 4px 0; }
+  .scale-row .k { width: 110px; font-size: 10.5px; color: var(--text-3); font-family: var(--mono); }
+  table.spec { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.spec th, table.spec td { padding: 7px 9px; border-bottom: 1px solid var(--line-2); text-align: left; }
+  table.spec th { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .kv { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 11.5px; }
+  .kv span { color: var(--text-3); }
+  .note { font-size: 11px; line-height: 1.7; color: var(--text-3); margin-top: 10px; }
+  @media (max-width: 1100px) {
+    .sg-grid.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .sg-grid.g2, .sg-grid.g3, .sg-grid.g4 { grid-template-columns: minmax(0, 1fr); }
+    .sg-head { flex-wrap: wrap; padding: 10px 14px; }
+    .sg-nav { width: 100%; }
+    .sg { padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9.2" r="5.4"/><path d="M8.6 13.9 7 21l5-2.6 5 2.6-1.6-7.1"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-report" viewBox="0 0 24 24"><path d="M13.6 3.4H7.2c-1 0-1.8.8-1.8 1.8v13.6c0 1 .8 1.8 1.8 1.8h9.6c1 0 1.8-.8 1.8-1.8V8.4z"/><path d="M13.6 3.4v5h5"/><path d="M8.6 12.6h6.8M8.6 15.8h6.8M8.6 9.4h2.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-briefcase" viewBox="0 0 24 24"><rect x="3.4" y="7.2" width="17.2" height="12.2" rx="2"/><path d="M9 7.2V5.6c0-1 .8-1.8 1.8-1.8h2.4c1 0 1.8.8 1.8 1.8v1.6"/><path d="M3.4 12.4h17.2"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.6 12 3.6l8.5 7M5.5 9.4V20h13V9.4"/><path d="M10 20v-5.2h4V20"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-grid" viewBox="0 0 24 24"><rect x="3.8" y="3.8" width="7" height="7" rx="1.6"/><rect x="13.2" y="3.8" width="7" height="7" rx="1.6"/><rect x="3.8" y="13.2" width="7" height="7" rx="1.6"/><rect x="13.2" y="13.2" width="7" height="7" rx="1.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.2L12 11.9 3.5 7.7z"/><path d="m3.5 12 8.5 4.2 8.5-4.2"/><path d="m3.5 16.4 8.5 4.1 8.5-4.1"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-timeline" viewBox="0 0 24 24"><path d="M3 6h8M3 12h5M3 18h11"/><rect x="12.5" y="4.2" width="7" height="3.6" rx="1"/><rect x="14" y="16.2" width="6.5" height="3.6" rx="1"/><path d="M9 10.2v5.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="5" height="15" rx="1.4"/><rect x="9.8" y="4.5" width="5" height="9.5" rx="1.4"/><rect x="16.1" y="4.5" width="5" height="12.5" rx="1.4"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-users" viewBox="0 0 24 24"><circle cx="9.2" cy="8.4" r="3.1"/><path d="M3.6 19.2c.5-3 2.7-4.6 5.6-4.6s5.1 1.6 5.6 4.6"/><path d="M16.2 8.6a2.8 2.8 0 0 1 0 5.4"/><path d="M17.6 19.2c-.2-2-.8-3.4-1.9-4.3"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2 21 19.6H3z"/><path d="M12 9.8v4.1"/><circle cx="12" cy="16.8" r=".5" fill="currentColor" stroke="none"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6v4.9l3.2 1.9"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-folder" viewBox="0 0 24 24"><path d="M3.6 7.4c0-1 .8-1.8 1.8-1.8h3.9l2 2.2h7.3c1 0 1.8.8 1.8 1.8v8.6c0 1-.8 1.8-1.8 1.8H5.4c-1 0-1.8-.8-1.8-1.8z"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-mic" viewBox="0 0 24 24"><rect x="9.2" y="3.2" width="5.6" height="10" rx="2.8"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4v3.2M9.4 20.6h5.2"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-vuln" viewBox="0 0 24 24"><path d="M8.2 8.6a4.4 4.4 0 0 1 7.6 3.1v2.1a3.8 3.8 0 0 1-7.6 0z"/><path d="M12 8.2V5.6M12 5.6 10.6 4M12 5.6 13.4 4"/><path d="M8.2 11H5.4M18.6 11h-2.8M8.4 15.4l-2.3 1.4M15.6 15.4l2.3 1.4M9 6.4 7.4 5.2M15 6.4l1.6-1.2"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-shield" viewBox="0 0 24 24"><path d="M12 3.4 19.4 6v5.8c0 4.2-2.9 7.6-7.4 9-4.5-1.4-7.4-4.8-7.4-9V6z"/><path d="m9.2 11.9 2 2 3.6-3.9"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-org" viewBox="0 0 24 24"><path d="M4 20V7.5L12 4l8 3.5V20"/><path d="M4 20h16"/><path d="M9 20v-5.5h6V20"/><path d="M9 10.5h.01M15 10.5h.01M12 10.5h.01"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.2 4.2"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-chevron-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6.5-5.5 5.5 5.5 5.5"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-filter" viewBox="0 0 24 24"><path d="M3.6 5.4h16.8l-6.6 7.6v6.1l-3.6 1.8v-7.9z"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="18.6" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.4 4.4L19 6.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-bell" viewBox="0 0 24 24"><path d="M6.4 9.8a5.6 5.6 0 0 1 11.2 0c0 4 1.4 5.4 1.4 5.4H5s1.4-1.4 1.4-5.4"/><path d="M10.2 18.6a2 2 0 0 0 3.6 0"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-file" viewBox="0 0 24 24"><path d="M13.6 3.4H7.2c-1 0-1.8.8-1.8 1.8v13.6c0 1 .8 1.8 1.8 1.8h9.6c1 0 1.8-.8 1.8-1.8V8.4z"/><path d="M13.6 3.4v5h5"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.6 10.8 12 15.2l4.4-4.4M5 19.6h14"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-trend-up" viewBox="0 0 24 24"><path d="M4 16.4 9.8 10l3.4 3.4L20 6.6"/><path d="M15.4 6.6H20v4.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-trend-down" viewBox="0 0 24 24"><path d="M4 7.6 9.8 14l3.4-3.4L20 17.4"/><path d="M15.4 17.4H20v-4.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-close" viewBox="0 0 24 24"><path d="m6.4 6.4 11.2 11.2M17.6 6.4 6.4 17.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l2.6-2.6a3.6 3.6 0 0 0-5.1-5.1l-1.3 1.3"/><path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-2.6 2.6a3.6 3.6 0 0 0 5.1 5.1l1.3-1.3"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.4" width="16" height="14.6" rx="2"/><path d="M4 9.8h16M8.4 3.4v3.6M15.6 3.4v3.6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-message" viewBox="0 0 24 24"><path d="M20 12.4c0 3.6-3.6 6.5-8 6.5-1 0-2-.2-2.9-.5L4.4 20l1-3.3A6.2 6.2 0 0 1 4 12.4c0-3.6 3.6-6.5 8-6.5s8 2.9 8 6.5"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-task" viewBox="0 0 24 24"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.2"/><path d="m7.8 12 2.4 2.4 5-5.2"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-milestone" viewBox="0 0 24 24"><path d="M12 3.4 20.6 12 12 20.6 3.4 12z"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-phase" viewBox="0 0 24 24"><path d="M4 6.6h16M4 12h10M4 17.4h13"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-logout" viewBox="0 0 24 24"><path d="M14 4.6H6.6c-1 0-1.8.8-1.8 1.8v11.2c0 1 .8 1.8 1.8 1.8H14"/><path d="M17.4 12H9.8M14.6 8.6 18 12l-3.4 3.4"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.2 2.6c-.7.4-1 .9-1 1.7v.4"/><circle cx="12" cy="17" r=".5" fill="currentColor" stroke="none"/></symbol>
+  </defs>
+</svg>
+
+<div class="sg-head">
+  <h1>设计规范</h1>
+  <span class="dim">v1.0 · 冻结后进开发</span>
+  <nav class="sg-nav">
+    <a href="#tokens">Token</a>
+    <a href="#type">字体</a>
+    <a href="#states">三态</a>
+    <a href="#form">表单</a>
+    <a href="#components">组件</a>
+    <a href="#layout">布局</a>
+    <a href="#a11y">无障碍</a>
+  </nav>
+</div>
+
+<div class="sg">
+
+  <!-- Token -->
+  <section class="sg-sec" id="tokens">
+    <h2>色彩 Token <span class="tag">皮肤只改这一层</span></h2>
+    <div class="sg-grid g4">
+      <div class="demo"><div class="demo-label">主色 / 状态</div>
+        <div class="sg-grid g2">
+          <div class="swatch"><div class="chip-c" style="background:var(--brand)"></div><b>品牌</b><span>--brand</span></div>
+          <div class="swatch"><div class="chip-c" style="background:var(--c-done)"></div><b>已完成</b><span>--c-done</span></div>
+          <div class="swatch"><div class="chip-c" style="background:var(--c-milestone)"></div><b>里程碑</b><span>--c-milestone</span></div>
+          <div class="swatch"><div class="chip-c" style="background:var(--c-late)"></div><b>逾期</b><span>--c-late</span></div>
+        </div>
+      </div>
+      <div class="demo"><div class="demo-label">表面</div>
+        <div class="sg-grid g2">
+          <div class="swatch"><div class="chip-c" style="background:var(--paper)"></div><b>卡片</b><span>--paper</span></div>
+          <div class="swatch"><div class="chip-c" style="background:var(--canvas)"></div><b>画布</b><span>--canvas</span></div>
+          <div class="swatch"><div class="chip-c" style="background:var(--paper-2)"></div><b>次级</b><span>--paper-2</span></div>
+          <div class="swatch"><div class="chip-c" style="background:var(--line)"></div><b>描边</b><span>--line</span></div>
+        </div>
+      </div>
+      <div class="demo"><div class="demo-label">文字</div>
+        <div class="swatch" style="gap:8px">
+          <div style="color:var(--text);font-size:12px">主文字 --text</div>
+          <div style="color:var(--text-2);font-size:12px">次文字 --text-2</div>
+          <div style="color:var(--text-3);font-size:12px">辅助 --text-3</div>
+          <div style="color:var(--text-4);font-size:12px">四级 --text-4（仅装饰）</div>
+        </div>
+      </div>
+      <div class="demo"><div class="demo-label">外壳（侧栏/顶栏）</div>
+        <div class="swatch" style="gap:8px">
+          <div class="swatch"><div class="chip-c" style="background:var(--shell-bg)"></div><b>侧栏底色</b><span>--shell-bg</span></div>
+          <div class="swatch"><div class="chip-c" style="background:var(--shell-active-bg)"></div><b>激活项</b><span>--shell-active-bg</span></div>
+          <div class="swatch"><div class="chip-c" style="background:var(--topbar-bg)"></div><b>顶栏</b><span>--topbar-bg</span></div>
+        </div>
+      </div>
+      <div class="demo"><div class="demo-label">语义</div>
+        <div class="swatch" style="gap:8px;align-items:flex-start">
+          <span class="badge badge-green">已完成</span>
+          <span class="badge badge-amber">有风险</span>
+          <span class="badge badge-red">逾期</span>
+          <span class="badge badge-blue">进行中</span>
+          <span class="badge badge-gray">未开始</span>
+        </div>
+      </div>
+    </div>
+    <div class="note">规则：组件不写硬编码色；状态色只取 <code>--c-*</code>；表面深浅用 <code>color-mix(..., var(--paper))</code>，深色皮肤自动成立。</div>
+  </section>
+
+  <!-- 字体 -->
+  <section class="sg-sec" id="type">
+    <h2>字号与间距 <span class="tag">统一刻度</span></h2>
+    <div class="sg-grid g2">
+      <div class="demo"><div class="demo-label">字号</div>
+        <div class="scale-row"><span class="k">page-title</span><span style="font-size:22px;font-weight:650">项目总览</span></div>
+        <div class="scale-row"><span class="k">section</span><span style="font-size:14px;font-weight:650">我的待办</span></div>
+        <div class="scale-row"><span class="k">body</span><span style="font-size:12.5px">工作包名称与说明文字</span></div>
+        <div class="scale-row"><span class="k">caption</span><span style="font-size:11px;color:var(--text-3)">辅助说明 / 元信息</span></div>
+        <div class="scale-row"><span class="k">micro</span><span style="font-size:10px;color:var(--text-3);letter-spacing:.08em">TAG · 表头</span></div>
+      </div>
+      <div class="demo"><div class="demo-label">间距（4px 栅格）</div>
+        <div class="kv"><span>卡片内边距</span><b>14 / 16 px</b></div>
+        <div class="kv"><span>卡片间距</span><b>12 px</b></div>
+        <div class="kv"><span>段落间距</span><b>8 px</b></div>
+        <div class="kv"><span>表格行高</span><b>36 / 40 px</b></div>
+        <div class="kv"><span>圆角</span><b>5 / 7 / 10 / 14 px</b></div>
+        <div class="kv"><span>控件高度</span><b>28（sm）/ 32 / 36 px</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三态 -->
+  <section class="sg-sec" id="states">
+    <h2>状态三件套 <span class="tag">每个列表都要有</span></h2>
+    <div class="sg-grid g3">
+      <div class="demo"><div class="demo-label">加载中</div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-line w-60"></div>
+      </div>
+      <div class="demo"><div class="demo-label">空（首次）</div>
+        <div class="empty-state">
+          <span class="ring"><svg><use href="#i-layers"/></svg></span>
+          <h3>还没有工作包</h3>
+          <p>把交付内容拆成阶段、任务与里程碑，先从一个阶段开始。</p>
+          <div class="actions"><button class="btn btn-primary btn-sm">新建工作包</button></div>
+        </div>
+      </div>
+      <div class="demo"><div class="demo-label">空（筛选无结果）</div>
+        <div class="empty-state">
+          <span class="ring"><svg><use href="#i-search"/></svg></span>
+          <h3>没有匹配的结果</h3>
+          <p>当前筛选「状态：已驳回 · 负责人：林岚」没有工作包，试试清空筛选。</p>
+          <div class="actions"><button class="btn btn-ghost btn-sm">清空筛选</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="sg-grid g2" style="margin-top:12px">
+      <div class="demo"><div class="demo-label">请求失败</div>
+        <div class="state-error">
+          <svg><use href="#i-alert"/></svg>
+          <span>加载失败：网络超时（ERR_TIMEOUT）。已自动重试 2 次。</span>
+          <button class="btn btn-ghost btn-sm retry">重试</button>
+        </div>
+      </div>
+      <div class="demo"><div class="demo-label">无权限</div>
+        <div class="empty-state" style="padding:26px 12px">
+          <span class="ring"><svg><use href="#i-shield"/></svg></span>
+          <h3>仅项目经理可见</h3>
+          <p>团队负载包含成员工作量，只对项目经理开放。需要查看请申请权限。</p>
+        </div>
+      </div>
+    </div>
+    <div class="note">三类空态文案必须不同：首次为空要给「下一步动作」，筛选为空要给「清空入口」，无权限要给「申请方式」。加载态用骨架，不用遮罩 spinner。</div>
+  </section>
+
+  <!-- 表单 -->
+  <section class="sg-sec" id="form">
+    <h2>表单与校验 <span class="tag">必须有错误态</span></h2>
+    <div class="sg-grid g2">
+      <div class="demo"><div class="demo-label">默认 / 聚焦 / 错误 / 禁用</div>
+        <div class="form-grid" style="grid-template-columns:1fr">
+          <label class="field"><span class="field-label">项目名称<span class="req">*</span></span><input class="input" value="滨江智慧园区"></label>
+          <label class="field"><span class="field-label">项目名称（聚焦）</span><input class="input" value="滨江智慧园区" style="border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-50)"></label>
+          <label class="field is-invalid"><span class="field-label">计划结束<span class="req">*</span></span><input class="input is-invalid" value="2026-13-31"><span class="field-err">日期格式无效，请用 YYYY-MM-DD</span></label>
+          <label class="field is-disabled"><span class="field-label">项目编号（不可改）</span><input class="input" value="PRJ-2026-011" disabled></label>
+          <label class="field"><span class="field-label">备注</span><span class="field-hint">最多 500 字，会同步到周报摘要</span></label>
+        </div>
+      </div>
+      <div class="demo"><div class="demo-label">校验规则</div>
+        <table class="spec">
+          <thead><tr><th>场景</th><th>反馈</th></tr></thead>
+          <tbody>
+            <tr><td>失焦时校验</td><td>单字段错误，字段下方红字</td></tr>
+            <tr><td>提交时校验</td><td>定位到第一个错误字段并聚焦</td></tr>
+            <tr><td>保存失败（服务端）</td><td>顶部条 + 字段级错误并存</td></tr>
+            <tr><td>有未保存改动离开</td><td>确认弹窗「放弃 / 继续编辑」</td></tr>
+            <tr><td>只读角色</td><td>控件禁用 + 按钮灰显 + 原因提示</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 组件 -->
+  <section class="sg-sec" id="components">
+    <h2>组件 <span class="tag">开发按此实现</span></h2>
+    <div class="sg-grid g2">
+      <div class="demo"><div class="demo-label">按钮层级</div>
+        <div class="row" style="flex-wrap:wrap;gap:8px">
+          <button class="btn btn-primary btn-sm">主操作</button>
+          <button class="btn btn-ghost btn-sm">次操作</button>
+          <button class="btn btn-quiet btn-sm">静默</button>
+          <button class="btn btn-ghost btn-sm" disabled style="opacity:.5;cursor:not-allowed">禁用</button>
+          <button class="btn btn-primary btn-sm" style="background:var(--red);border-color:var(--red)">危险</button>
+        </div>
+        <div class="note">一个区域只放一个主按钮；危险操作永远单独放右侧或用红色。</div>
+      </div>
+      <div class="demo"><div class="demo-label">分页</div>
+        <div class="pager">
+          <button disabled>‹</button><button class="is-on">1</button><button>2</button><button>3</button><button>›</button>
+          <span style="margin-left:6px">共 19 条 · 每页 10</span>
+        </div>
+        <div class="note">超过 1 页才显示；页码 ≤ 7 个，更多用省略号。</div>
+      </div>
+      <div class="demo"><div class="demo-label">确认弹窗</div>
+        <div class="modal is-danger" style="position:static;width:100%;box-shadow:none">
+          <h3>删除项目「智慧停车一期」？</h3>
+          <p>项目下的 19 个工作包、10 项交付物与全部文档会一并软删除，30 天内可在回收站恢复。</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost btn-sm">取消</button>
+            <button class="btn btn-primary btn-sm btn-confirm" style="background:var(--red);border-color:var(--red)">确认删除</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo"><div class="demo-label">通知面板</div>
+        <div class="notify-panel" style="position:static;width:100%;max-height:220px">
+          <div class="np-head"><span>通知</span><span class="tiny dim">全部标为已读</span></div>
+          <div class="notify-item"><span class="dot"></span><div><p>陈默 录入了「承重评估报告」验收结果</p><div class="t">今天 09:40</div></div></div>
+          <div class="notify-item"><span class="dot"></span><div><p>VUL-01 逾期 4 天未整改，等保报告会受影响</p><div class="t">昨天 18:00</div></div></div>
+          <div class="notify-item is-read"><span class="dot"></span><div><p>你被加入项目「办公园区网络改造」</p><div class="t">10-28</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 布局 -->
+  <section class="sg-sec" id="layout">
+    <h2>布局与断点 <span class="tag">响应式</span></h2>
+    <div class="sg-grid g2">
+      <div class="demo"><div class="demo-label">断点</div>
+        <table class="spec">
+          <thead><tr><th>宽度</th><th>行为</th></tr></thead>
+          <tbody>
+            <tr><td>≥ 1440</td><td>完整布局，两栏（主 + 320–360 右栏）</td></tr>
+            <tr><td>1200–1439</td><td>右栏收窄到 300，表格列可隐藏次要列</td></tr>
+            <tr><td>1024–1199</td><td>右栏并入主列（下方堆叠），表格保留横向滚动</td></tr>
+            <tr><td>768–1023</td><td>侧栏收成 56px 图标栏，悬停展开</td></tr>
+            <tr><td>&lt; 768</td><td>抽屉全屏，表格 → 卡片列表（每行一张卡）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="demo"><div class="demo-label">表格窄屏</div>
+        <div class="note" style="margin:0">
+          1024 以下：保留首列（编号/名称）与末列（操作），中间列收进「展开详情」；用 <code>position: sticky</code> 固定首列，横向滚动带渐隐边缘提示。<br>
+          768 以下：表格整体替换为卡片列表，一张卡=一行，字段用「键：值」两列排布。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 无障碍 -->
+  <section class="sg-sec" id="a11y">
+    <h2>无障碍与可达性 <span class="tag">验收项</span></h2>
+    <table class="spec">
+      <thead><tr><th style="width:26%">项</th><th>要求</th></tr></thead>
+      <tbody>
+        <tr><td>键盘</td><td>所有操作可 Tab 到达；抽屉/弹窗打开后 focus trap，Tab 循环在容器内；Esc 关闭</td></tr>
+        <tr><td>焦点可见</td><td>统一 <code>:focus-visible</code> 2px 外发光，不用 outline:none</td></tr>
+        <tr><td>触控目标</td><td>可点区域 ≥ 44×44（行内图标按钮用 32px 视觉 + 44px 热区）</td></tr>
+        <tr><td>对比度</td><td>正文 ≥ 4.5:1；10–11px 小字 ≥ 4.5:1，禁止用 --text-4 承载信息</td></tr>
+        <tr><td>语义</td><td>表格用 th scope、表单 label 关联、图标按钮有 aria-label、状态不只靠颜色</td></tr>
+        <tr><td>动效</td><td>尊重 <code>prefers-reduced-motion</code>，关掉位移/骨架闪光</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+<script>
+document.querySelectorAll('input[disabled]').forEach((i) => { i.tabIndex = -1; });
+</script>
+</body>
+</html>

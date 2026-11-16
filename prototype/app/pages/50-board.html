@@ -1,0 +1,721 @@
+<!-- page: id=board | nav=看板 | group=当前项目 | icon=i-board | order=50 | title=看板 -->
+<section class="page" id="page-board" data-page="board" data-title="看板">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">看板</h1>
+      <div class="page-sub">
+        14 张卡片 <span class="dim">·</span> 按状态流转
+        <span class="dim">·</span>
+        5 未开始 / 2 进行中 / 1 阻塞 / 6 已完成
+        <span class="dim">·</span>
+        更新于 2026-10-30 14:00
+      </div>
+    </div>
+    <div class="page-actions">
+      <div class="segmented" data-board-view title="看板内容">
+        <button class="is-on" data-view="wp">工作包</button>
+        <button data-view="reg">登记事项</button>
+      </div>
+      <span class="tiny dim">泳道</span>
+      <div class="segmented" title="泳道分组">
+        <button class="is-on">无</button>
+        <button>按负责人</button>
+        <button>按阶段</button>
+      </div>
+      <button class="btn btn-primary btn-sm"><svg><use href="#i-plus"/></svg>新建卡片</button>
+    </div>
+  </div>
+
+  <div class="board" id="board-wp">
+    <!-- 未开始 -->
+    <div class="board-col">
+      <div class="board-col-head">
+        <i class="st-dot" style="background:var(--c-muted)"></i>
+        <span class="name">未开始</span>
+        <span class="n">5</span>
+        <button class="plus" title="在「未开始」新建卡片" aria-label="新建卡片"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="board-cards">
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="bcard-id mono">WP-0132</span>
+          </div>
+          <div class="bcard-title">平台部署与数据迁移</div>
+          <div class="bcard-foot">
+            <span class="due"><svg><use href="#i-calendar"/></svg>11-20</span>
+            <div class="right"><span class="tiny dim">180 h</span><span class="avatar avatar-sm a-3">陈</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="bcard-id mono">WP-0133</span>
+          </div>
+          <div class="bcard-title">集成联调</div>
+          <div class="bcard-foot">
+            <span class="due"><svg><use href="#i-calendar"/></svg>11-27</span>
+            <div class="right"><span class="tiny dim">140 h</span><span class="avatar avatar-sm a-3">陈</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-low" title="低优先级"></i>
+            <span class="bcard-id mono">WP-0141</span>
+          </div>
+          <div class="bcard-title">用户培训</div>
+          <div class="bcard-foot">
+            <span class="due"><svg><use href="#i-calendar"/></svg>11-27</span>
+            <div class="right"><span class="tiny dim">48 h</span><span class="avatar avatar-sm a-5">何</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-mid" title="中优先级"></i>
+            <span class="bcard-id mono">WP-0142</span>
+          </div>
+          <div class="bcard-title">试运行</div>
+          <div class="bcard-foot">
+            <span class="due"><svg><use href="#i-calendar"/></svg>12-18</span>
+            <div class="right"><span class="tiny dim">80 h</span><span class="avatar avatar-sm a-5">何</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-milestone"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="bcard-id mono">WP-0143</span>
+          </div>
+          <div class="bcard-title">竣工验收</div>
+          <div class="bcard-foot">
+            <span class="due"><svg><use href="#i-calendar"/></svg>12-26</span>
+            <div class="right"><span class="avatar avatar-sm a-1">周</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- 进行中 -->
+    <div class="board-col">
+      <div class="board-col-head">
+        <i class="st-dot" style="background:var(--c-info)"></i>
+        <span class="name">进行中</span>
+        <span class="n">2</span>
+        <button class="plus" title="在「进行中」新建卡片" aria-label="新建卡片"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="board-cards">
+        <article class="bcard is-dragging">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="bcard-id mono">WP-0112</span>
+          </div>
+          <div class="bcard-title">子系统详细设计</div>
+          <div class="progress red"><i style="width:70%"></i></div>
+          <div class="bcard-foot">
+            <span class="due" style="color:var(--red);font-weight:600"><svg><use href="#i-calendar"/></svg>10-18 · 超期 12 天</span>
+            <div class="right"><span class="tiny dim">120 h</span><span class="avatar avatar-sm a-2">林</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-milestone"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="badge badge-red" style="height:17px">今天</span>
+            <span class="bcard-id mono">WP-0113</span>
+          </div>
+          <div class="bcard-title">方案冻结评审</div>
+          <div class="bcard-foot">
+            <span class="due"><svg><use href="#i-clock"/></svg>09:30 · 会议室 A</span>
+            <div class="right"><span class="avatar avatar-sm a-1">周</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- 阻塞 -->
+    <div class="board-col">
+      <div class="board-col-head">
+        <i class="st-dot" style="background:var(--c-milestone)"></i>
+        <span class="name">阻塞</span>
+        <span class="n">1</span>
+        <button class="plus" title="在「阻塞」新建卡片" aria-label="新建卡片"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="wip-warn" title="阻塞列建议上限 0 张，请优先解除阻塞">
+        <svg><use href="#i-alert"/></svg>超出建议上限 1
+      </div>
+      <div class="board-cards">
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="bcard-id mono">WP-0131</span>
+          </div>
+          <div class="bcard-title">硬件到货与部署</div>
+          <div class="bcard-block"><svg><use href="#i-alert"/></svg>等待 I-01 承重评估</div>
+          <div class="progress amber"><i style="width:35%"></i></div>
+          <div class="bcard-foot">
+            <span class="due"><svg><use href="#i-calendar"/></svg>11-13</span>
+            <div class="right"><span class="tiny dim">160 h</span><span class="avatar avatar-sm a-3">陈</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- 已完成 -->
+    <div class="board-col">
+      <div class="board-col-head">
+        <i class="st-dot" style="background:var(--c-done-2)"></i>
+        <span class="name">已完成</span>
+        <span class="n">6</span>
+        <button class="plus" title="在「已完成」新建卡片" aria-label="新建卡片"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="board-cards">
+        <div class="bcard-ghost">松手后流转到「已完成」</div>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-mid" title="中优先级"></i>
+            <span class="bcard-id mono">WP-0101</span>
+          </div>
+          <div class="bcard-title">现场调研与需求访谈</div>
+          <div class="bcard-foot">
+            <span class="due" style="color:var(--brand)"><svg><use href="#i-check"/></svg>08-21</span>
+            <div class="right"><span class="tiny dim">96 h</span><span class="avatar avatar-sm a-1">周</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="bcard-id mono">WP-0102</span>
+          </div>
+          <div class="bcard-title">需求规格说明书</div>
+          <div class="bcard-foot">
+            <span class="due" style="color:var(--brand)"><svg><use href="#i-check"/></svg>09-08</span>
+            <div class="right"><span class="tiny dim">64 h</span><span class="avatar avatar-sm a-2">林</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-milestone"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="bcard-id mono">WP-0103</span>
+          </div>
+          <div class="bcard-title">需求确认评审</div>
+          <div class="bcard-foot">
+            <span class="due" style="color:var(--brand)"><svg><use href="#i-check"/></svg>09-12</span>
+            <div class="right"><span class="avatar avatar-sm a-1">周</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-high" title="高优先级"></i>
+            <span class="bcard-id mono">WP-0111</span>
+          </div>
+          <div class="bcard-title">总体架构与接口方案</div>
+          <div class="bcard-foot">
+            <span class="due" style="color:var(--brand)"><svg><use href="#i-check"/></svg>09-25</span>
+            <div class="right"><span class="tiny dim">88 h</span><span class="avatar avatar-sm a-2">林</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-mid" title="中优先级"></i>
+            <span class="bcard-id mono">WP-0121</span>
+          </div>
+          <div class="bcard-title">供应商比选</div>
+          <div class="bcard-foot">
+            <span class="due" style="color:var(--brand)"><svg><use href="#i-check"/></svg>10-09</span>
+            <div class="right"><span class="tiny dim">40 h</span><span class="avatar avatar-sm a-4">苏</span></div>
+          </div>
+        </article>
+        <article class="bcard">
+          <div class="bcard-top">
+            <span class="wp-type-icon"><svg><use href="#i-task"/></svg></span>
+            <i class="prio-dot prio-mid" title="中优先级"></i>
+            <span class="bcard-id mono">WP-0122</span>
+          </div>
+          <div class="bcard-title">合同签订与备案</div>
+          <div class="bcard-foot">
+            <span class="due" style="color:var(--brand)"><svg><use href="#i-check"/></svg>10-28</span>
+            <div class="right"><span class="tiny dim">24 h</span><span class="avatar avatar-sm a-4">苏</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-between mt-2">
+    <div class="tiny dim">拖拽卡片可流转状态（静态示意） · 点击卡片查看详情</div>
+    <div class="legend">
+      <span><i class="prio-dot prio-high" style="display:inline-block;margin-right:5px"></i>高</span>
+      <span><i class="prio-dot prio-mid" style="display:inline-block;margin-right:5px"></i>中</span>
+      <span><i class="prio-dot prio-low" style="display:inline-block;margin-right:5px"></i>低</span>
+    </div>
+  </div>
+
+  <div class="board" id="board-reg" style="display:none">
+    <div class="board-col">
+      <div class="board-col-head">
+        <i class="st-dot" style="background:var(--c-milestone)"></i>
+        <span class="name">待处理</span>
+        <span class="n">9</span>
+      </div>
+      <div class="board-cards">
+        <article class="bcard is-reg" data-zx-kind="risk" data-zx-id="I-02">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-alert"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-milestone)"></i>
+            <span class="bcard-id mono">I-02</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">风险</span>
+          </div>
+          <div class="bcard-title">网络分区策略待甲方确认</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-05</span>
+            <span class="badge badge-gray" style="height:18px">待确认</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="vuln" data-zx-id="VUL-05">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-late)"></i>
+            <span class="bcard-id mono">VUL-05</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">漏洞</span>
+          </div>
+          <div class="bcard-title">工单详情越权查看</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-10</span>
+            <span class="badge badge-gray" style="height:18px">待确认</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="vuln" data-zx-id="VUL-07">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-late)"></i>
+            <span class="bcard-id mono">VUL-07</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">漏洞</span>
+          </div>
+          <div class="bcard-title">日志留存不足 6 个月</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-20</span>
+            <span class="badge badge-gray" style="height:18px">待确认</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-01">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-01</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">大屏驾驶舱能耗同比分析</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-15</span>
+            <span class="badge badge-gray" style="height:18px">已确认</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-05">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-05</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">能耗报表支持自定义时间范围</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-04</span>
+            <span class="badge badge-gray" style="height:18px">已确认</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-09">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-09</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">大屏首页增加 Logo 与标语</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-29</span>
+            <span class="badge badge-gray" style="height:18px">已确认</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-03">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-03</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">移动端支持工单拍照上传</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> —</span>
+            <span class="badge badge-gray" style="height:18px">待评估</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-04">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-04</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">访客预约增加审批流</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> —</span>
+            <span class="badge badge-gray" style="height:18px">待评估</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="BUG-04">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-violet)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-violet)"></i>
+            <span class="bcard-id mono">BUG-04</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">缺陷</span>
+          </div>
+          <div class="bcard-title">视频回放偶发黑屏 2 秒</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-05</span>
+            <span class="badge badge-gray" style="height:18px">待确认</span>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="board-col">
+      <div class="board-col-head">
+        <i class="st-dot" style="background:var(--c-milestone)"></i>
+        <span class="name">进行中</span>
+        <span class="n">11</span>
+      </div>
+      <div class="board-cards">
+        <article class="bcard is-reg" data-zx-kind="risk" data-zx-id="R-01">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-alert"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-milestone)"></i>
+            <span class="bcard-id mono">R-01</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">风险</span>
+          </div>
+          <div class="bcard-title">供应商硬件交付延迟</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-06</span>
+            <span class="badge badge-gray" style="height:18px">监控中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="risk" data-zx-id="R-04">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-alert"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-milestone)"></i>
+            <span class="bcard-id mono">R-04</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">风险</span>
+          </div>
+          <div class="bcard-title">甲方审批流程较长</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-31</span>
+            <span class="badge badge-gray" style="height:18px">监控中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="risk" data-zx-id="R-02">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-alert"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-milestone)"></i>
+            <span class="bcard-id mono">R-02</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">风险</span>
+          </div>
+          <div class="bcard-title">历史数据迁移质量不足</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-18</span>
+            <span class="badge badge-gray" style="height:18px">监控中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="risk" data-zx-id="I-01">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-alert"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-milestone)"></i>
+            <span class="bcard-id mono">I-01</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">风险</span>
+          </div>
+          <div class="bcard-title">机房承重评估报告未齐</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-31</span>
+            <span class="badge badge-gray" style="height:18px">处理中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="vuln" data-zx-id="VUL-01">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-late)"></i>
+            <span class="bcard-id mono">VUL-01</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">漏洞</span>
+          </div>
+          <div class="bcard-title">登录接口 SQL 注入</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-26</span>
+            <span class="badge badge-gray" style="height:18px">整改中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="vuln" data-zx-id="VUL-03">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-late)"></i>
+            <span class="bcard-id mono">VUL-03</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">漏洞</span>
+          </div>
+          <div class="bcard-title">运维账号弱口令</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-05</span>
+            <span class="badge badge-gray" style="height:18px">整改中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="vuln" data-zx-id="VUL-06">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-late)"></i>
+            <span class="bcard-id mono">VUL-06</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">漏洞</span>
+          </div>
+          <div class="bcard-title">视频网关 HTTP 明文传输</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-08</span>
+            <span class="badge badge-gray" style="height:18px">整改中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-02">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-02</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">门禁记录支持按楼栋导出</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-20</span>
+            <span class="badge badge-gray" style="height:18px">开发中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-08">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-08</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">支持第三方系统单点登录</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 12-20</span>
+            <span class="badge badge-gray" style="height:18px">开发中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="BUG-01">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-violet)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-violet)"></i>
+            <span class="bcard-id mono">BUG-01</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">缺陷</span>
+          </div>
+          <div class="bcard-title">能耗看板加载超过 8 秒</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-31</span>
+            <span class="badge badge-gray" style="height:18px">修复中</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="BUG-03">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-violet)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-violet)"></i>
+            <span class="bcard-id mono">BUG-03</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">缺陷</span>
+          </div>
+          <div class="bcard-title">工单审批后列表状态未刷新</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-30</span>
+            <span class="badge badge-gray" style="height:18px">修复中</span>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="board-col">
+      <div class="board-col-head">
+        <i class="st-dot" style="background:var(--c-late)"></i>
+        <span class="name">待验证</span>
+        <span class="n">2</span>
+      </div>
+      <div class="board-cards">
+        <article class="bcard is-reg" data-zx-kind="vuln" data-zx-id="VUL-02">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-late)"></i>
+            <span class="bcard-id mono">VUL-02</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">漏洞</span>
+          </div>
+          <div class="bcard-title">设备接口未授权访问</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-22</span>
+            <span class="badge badge-gray" style="height:18px">待复测</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="BUG-02">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-violet)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-violet)"></i>
+            <span class="bcard-id mono">BUG-02</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">缺陷</span>
+          </div>
+          <div class="bcard-title">门禁记录导出缺少楼栋列</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 11-02</span>
+            <span class="badge badge-gray" style="height:18px">待验证</span>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="board-col">
+      <div class="board-col-head">
+        <i class="st-dot" style="background:var(--c-milestone)"></i>
+        <span class="name">已关闭</span>
+        <span class="n">7</span>
+      </div>
+      <div class="board-cards">
+        <article class="bcard is-reg" data-zx-kind="risk" data-zx-id="R-03">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-alert"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-milestone)"></i>
+            <span class="bcard-id mono">R-03</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">风险</span>
+          </div>
+          <div class="bcard-title">现场施工与园区业务冲突</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 12-05</span>
+            <span class="badge badge-gray" style="height:18px">已缓解</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="vuln" data-zx-id="VUL-04">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-late)"></i>
+            <span class="bcard-id mono">VUL-04</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">漏洞</span>
+          </div>
+          <div class="bcard-title">Log4j 组件版本漏洞</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-12</span>
+            <span class="badge badge-gray" style="height:18px">已关闭</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="vuln" data-zx-id="VUL-08">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-late)"><svg><use href="#i-vuln"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-late)"></i>
+            <span class="bcard-id mono">VUL-08</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">漏洞</span>
+          </div>
+          <div class="bcard-title">错误页泄露堆栈信息</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-15</span>
+            <span class="badge badge-gray" style="height:18px">已关闭</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-06">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-06</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">视频巡检增加截图留存</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 09-30</span>
+            <span class="badge badge-gray" style="height:18px">已上线</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="REQ-07">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-info)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-info)"></i>
+            <span class="bcard-id mono">REQ-07</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">需求</span>
+          </div>
+          <div class="bcard-title">短信通知模板可配置</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> —</span>
+            <span class="badge badge-gray" style="height:18px">已拒绝</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="BUG-05">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-violet)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-violet)"></i>
+            <span class="bcard-id mono">BUG-05</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">缺陷</span>
+          </div>
+          <div class="bcard-title">登录页 Safari 16 样式错位</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-28</span>
+            <span class="badge badge-gray" style="height:18px">已关闭</span>
+          </div>
+        </article>
+        <article class="bcard is-reg" data-zx-kind="reqbug" data-zx-id="BUG-06">
+          <div class="bcard-top">
+            <span class="wp-type-icon" style="color:var(--c-violet)"><svg><use href="#i-bug"/></svg></span>
+            <i class="prio-dot" style="background:var(--c-violet)"></i>
+            <span class="bcard-id mono">BUG-06</span>
+            <span class="badge badge-outline" style="margin-left:auto;height:18px">缺陷</span>
+          </div>
+          <div class="bcard-title">导出 CSV 中文乱码</div>
+          <div class="bcard-foot">
+            <span class="tiny dim"><svg width="11" height="11"><use href="#i-calendar"/></svg> 10-24</span>
+            <span class="badge badge-gray" style="height:18px">已关闭</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* 50 · 看板页面级样式 · 全部限定在 #page-board 内 */
+    #page-board .board-col { max-height: calc(100vh - 176px); }
+    #page-board .st-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+    #page-board .board-col-head .plus svg { width: 13px; height: 13px; }
+    #page-board .bcard { padding: 9px 10px; }
+    #page-board .bcard-top { margin-bottom: 5px; }
+    #page-board .bcard-top .wp-type-icon { width: 15px; height: 15px; }
+    #page-board .bcard-top .wp-type-icon svg { width: 13px; height: 13px; }
+    #page-board .bcard-title { margin-bottom: 8px; }
+    #page-board .bcard .progress { margin: 2px 0 9px; }
+    #page-board .bcard-foot .right .tiny { font-size: 10px; }
+    #page-board .wip-warn {
+      display: flex; align-items: center; gap: 4px;
+      margin: 0 8px 6px; padding: 3px 7px;
+      font-size: 10.5px; line-height: 1.5;
+      color: var(--amber); background: var(--amber-50);
+      border: 1px solid var(--amber-line); border-radius: 5px;
+    }
+    #page-board .wip-warn svg { width: 11px; height: 11px; flex: none; }
+    #page-board .bcard-block {
+      display: flex; align-items: center; gap: 5px;
+      margin-bottom: 8px; padding: 4px 7px;
+      font-size: 10.5px; line-height: 1.45;
+      color: var(--amber); background: var(--amber-50);
+      border: 1px solid var(--amber-line); border-radius: 5px;
+    }
+    #page-board .bcard-block svg { width: 11px; height: 11px; flex: none; }
+    #page-board .bcard.is-dragging {
+      border-style: dashed; border-color: var(--brand);
+      background: #fff;
+      box-shadow: 0 12px 26px -12px rgba(17, 19, 25, 0.38), 0 3px 8px -4px rgba(17, 19, 25, 0.16);
+      transform: rotate(-1.2deg);
+    }
+    #page-board .bcard-ghost {
+      height: 62px; display: grid; place-items: center;
+      border: 1px dashed var(--brand-line); border-radius: var(--radius-sm);
+      background: rgba(30, 92, 76, 0.05);
+      color: #6f9187; font-size: 10.5px;
+    }
+  </style>
+</section>

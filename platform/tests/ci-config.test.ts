@@ -1,0 +1,80 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const root = process.cwd();
+const read = (p: string) => readFileSync(path.join(root, p), "utf-8");
+
+describe("CI 配置", () => {
+  it("工作流存在，包含类型检查、单测、E2E 三步", () => {
+    const wf = read(".github/workflows/ci.yml");
+    expect(wf).toContain("npm run typecheck");
+    expect(wf).toContain("npm test");
+    expect(wf).toContain("npm run test:e2e");
+    expect(wf).toContain("playwright install");
+  });
+
+  it("package.json 暴露 typecheck 与 ci 脚本", () => {
+    const pkg = JSON.parse(read("package.json"));
+    expect(pkg.scripts.typecheck).toBe("tsc --noEmit");
+    expect(pkg.scripts.ci).toContain("typecheck");
+  });
+
+  it("Playwright 配置不写死机器路径（CI 用工作目录推导测试库）", () => {
+    const cfg = read("playwright.config.ts");
+    expect(cfg).toContain("process.cwd()");
+    expect(cfg).toContain("CHROME_PATH");
+    expect(cfg).not.toContain("/workspace/项目管理");
+  });
+
+  it("迁移脚本与种子就位，CI 才能建库", () => {
+    expect(existsSync(path.join(root, "prisma/schema.prisma"))).toBe(true);
+    expect(existsSync(path.join(root, "prisma/seed.ts"))).toBe(true);
+  });
+});
+
+describe("XLSX 读写对称", () => {
+  it("写出再读回内容一致（含中文与空单元格）", async () => {
+    const { buildXlsx } = await import("../lib/xlsx");
+    const { readXlsx } = await import("../lib/xlsx-read");
+    const buf = buildXlsx("测试", [["主题", "负责人", "日期"], ["立项与调研", "周维", "2026-11-02"], ["验收", "", "2026-12-31"]]);
+    const rows = readXlsx(buf);
+    expect(rows[0]).toEqual(["主题", "负责人", "日期"]);
+    expect(rows[1]).toEqual(["立项与调研", "周维", "2026-11-02"]);
+    expect(rows[2][1]).toBe("");
+  });
+
+  it("Excel 日期序列号可还原", async () => {
+    const { excelSerialToDate } = await import("../lib/xlsx-read");
+    expect(excelSerialToDate(46318)).toBe("2026-10-23");
+    expect(excelSerialToDate(0)).toBeNull();
+  });
+});
+
+describe("工程化脚本", () => {
+  it("demo:reset 与 lint 脚本存在，且 reset 会清附件目录", () => {
+    const pkg = JSON.parse(read("package.json"));
+    expect(pkg.scripts["demo:reset"]).toContain("demo-reset");
+    expect(pkg.scripts.lint).toContain("eslint");
+    const script = read("scripts/demo-reset.mjs");
+    expect(script).toContain("uploads");
+    expect(script).toContain("prisma db push");
+    expect(script).toContain("prisma/seed.ts");
+  });
+
+  it("ESLint 配置忽略构建产物，CI 含 lint 步骤", () => {
+    const cfg = JSON.parse(read(".eslintrc.json"));
+    expect(cfg.ignorePatterns.join(",")).toContain(".next/");
+    expect(read(".github/workflows/ci.yml")).toContain("npm run lint");
+  });
+});
+
+describe("数据保留", () => {
+  it("清理脚本与 npm 命令存在，保留天数可配置", () => {
+    const pkg = JSON.parse(read("package.json"));
+    expect(pkg.scripts.cleanup).toContain("cleanup.mjs");
+    const script = read("scripts/cleanup.mjs");
+    expect(script).toContain("RETENTION_DAYS");
+    expect(script).toContain("uploads");
+  });
+});

@@ -1,0 +1,435 @@
+<!-- page: id=reminders | nav=到期提醒 | group=全部项目 | icon=i-bell | order=17 | title=到期提醒 | count=3 -->
+<section class="page" id="page-reminders" data-page="reminders" data-title="到期提醒">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">到期提醒 <span class="badge badge-outline" style="font-weight:500">共 21 条</span></h1>
+      <div class="page-sub">
+        分桶 逾期 4 / 今天 1 / 7 天 5 / 30 天 5 / 90 天 4 / 更晚 2
+        <span class="dim">·</span>
+        每天 08:30 汇总
+        <span class="dim">·</span>
+        基准日 2026-10-30
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出提醒清单</button>
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-settings"/></svg>提醒设置</button>
+      <button class="btn btn-primary btn-sm"><svg><use href="#i-check"/></svg>全部标为已读</button>
+    </div>
+  </div>
+
+  <div class="grid-4 mb-3">
+    <div class="card kpi">
+      <div class="kpi-label">已逾期</div>
+      <div class="kpi-value"><b style="color:var(--red)">4</b><span>条</span></div>
+      <div class="kpi-meta">WP-0112 超期 12 天 · VUL-01 逾期 4 天 · REQ-09 逾期 1 天</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">今天到期</div>
+      <div class="kpi-value"><b style="color:var(--amber)">1</b><span>条</span></div>
+      <div class="kpi-meta">方案冻结评审 · 今天 09:30</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">7 天内</div>
+      <div class="kpi-value"><b>5</b><span>条</span></div>
+      <div class="kpi-meta">1 条问题催办 · 2 条风险应对</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">30 天内</div>
+      <div class="kpi-value"><b>5</b><span>条</span></div>
+      <div class="kpi-meta">2 条工作包截止 · 2 条风险</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <label class="search" style="width:220px;background:#fff;border-color:var(--line)">
+      <svg><use href="#i-search"/></svg>
+      <input type="text" placeholder="搜索事项、项目或负责人…">
+    </label>
+    <button class="chip is-toggle is-on">全部 21</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-violet)"></span>里程碑 2</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-info)"></span>工作包 5</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-done-2)"></span>质保 4</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:#ac2c22"></span>风险 2</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-milestone)"></span>问题 2</button>
+    <button class="chip is-toggle"><span class="chip-dot" style="background:#6b7280"></span>合同 1</button>
+          <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-info)"></span>需求 2</button>
+          <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-late)"></span>漏洞 3</button>
+    <div class="grow"></div>
+    <div class="segmented">
+      <button class="is-on">待处理</button>
+      <button>已处理</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="stack">
+      <div class="card">
+        <div class="rem-bucket is-overdue">
+          <span class="rem-bucket-name">已逾期</span>
+          <span class="badge badge-red">4</span>
+          <span class="rem-bucket-note">先处理这些，否则会影响后续节点</span>
+        </div>
+        <div class="rem-row" data-zx-kind="wp" data-zx-id="WP-0112">
+          <div class="rem-date is-red">
+            <b>10-18</b>
+            <span>逾期 12 天</span>
+          </div>
+          <span class="badge badge-blue">工作包</span>
+          <div class="rem-main">
+            <div class="sm strong">子系统详细设计 截止</div>
+            <div class="tiny dim">WP-0112 · 滨江智慧园区 · <span style="color:var(--red)">严重</span></div>
+          </div>
+          <span class="avatar avatar-sm a-2">林</span>
+          <button class="btn btn-ghost btn-sm">改期</button>
+        </div>
+        <div class="rem-row" data-zx-kind="warranty" data-zx-id="PRJ-2024-009">
+          <div class="rem-date is-red">
+            <b>2025-12-31</b>
+            <span>过保 303 天</span>
+          </div>
+          <span class="badge badge-green">质保</span>
+          <div class="rem-main">
+            <div class="sm strong">智慧停车一期 质保已到期</div>
+            <div class="tiny dim">PRJ-2024-009 · 智慧停车一期 · <span style="color:var(--red)">严重</span></div>
+          </div>
+          <span class="avatar avatar-sm a-4">苏</span>
+          <button class="btn btn-ghost btn-sm">发起续保</button>
+        </div>
+
+        <div class="rem-row" data-zx-kind="reqbug" data-zx-id="REQ-09">
+          <div class="rem-date is-red">
+            <b>10-29</b>
+            <span>逾期 1 天</span>
+          </div>
+          <span class="badge badge-blue">需求</span>
+          <div class="rem-main">
+            <div class="sm strong">大屏首页增加项目 Logo 与标语 期望上线</div>
+            <div class="tiny dim">REQ-09 · 滨江智慧园区 · <span style="color:var(--amber)">中</span> · V1.2</div>
+          </div>
+          <span class="avatar avatar-sm a-1">周</span>
+          <button class="btn btn-ghost btn-sm">催办</button>
+        </div>
+        <div class="rem-row" data-zx-kind="vuln" data-zx-id="VUL-01">
+          <div class="rem-date is-red">
+            <b>10-26</b>
+            <span>逾期 4 天</span>
+          </div>
+          <span class="badge badge-violet">漏洞</span>
+          <div class="rem-main">
+            <div class="sm strong">登录接口 SQL 注入 整改期限</div>
+            <div class="tiny dim">VUL-01 · 滨江智慧园区 · <span style="color:var(--red)">严重</span> · 等保测评</div>
+          </div>
+          <span class="avatar avatar-sm a-3">陈</span>
+          <button class="btn btn-ghost btn-sm">催办</button>
+        </div>
+        <div class="rem-bucket is-today">
+          <span class="rem-bucket-name">今天</span>
+          <span class="badge badge-amber">1</span>
+          <span class="rem-bucket-note">2026-10-30 · 周五</span>
+        </div>
+        <div class="rem-row" data-zx-kind="wp" data-zx-id="WP-0113">
+          <div class="rem-date is-amber">
+            <b>10-30</b>
+            <span>今天 09:30</span>
+          </div>
+          <span class="badge badge-violet">里程碑</span>
+          <div class="rem-main">
+            <div class="sm strong">方案冻结评审</div>
+            <div class="tiny dim">WP-0113 · 滨江智慧园区 · <span style="color:var(--red)">严重</span></div>
+          </div>
+          <span class="avatar avatar-sm a-1">周</span>
+          <button class="btn btn-ghost btn-sm">查看</button>
+        </div>
+
+        <div class="rem-bucket">
+          <span class="rem-bucket-name">7 天内</span>
+          <span class="badge badge-outline">5</span>
+          <span class="rem-bucket-note">10-31 → 11-06</span>
+        </div>
+        <div class="rem-row" data-zx-kind="vuln" data-zx-id="VUL-03">
+          <div class="rem-date"><b>11-05</b><span>6 天后</span></div>
+          <span class="badge badge-violet">漏洞</span>
+          <div class="rem-main">
+            <div class="sm strong">运维账号弱口令 整改期限</div>
+            <div class="tiny dim">VUL-03 · 滨江智慧园区 · 高 · 日常巡检</div>
+          </div>
+          <span class="avatar avatar-sm a-3">陈</span>
+          <button class="btn btn-ghost btn-sm">催办</button>
+        </div>
+        <div class="rem-row" data-zx-kind="reqbug" data-zx-id="REQ-05">
+          <div class="rem-date"><b>11-04</b><span>5 天后</span></div>
+          <span class="badge badge-blue">需求</span>
+          <div class="rem-main">
+            <div class="sm strong">能耗报表支持自定义时间范围 期望上线</div>
+            <div class="tiny dim">REQ-05 · 滨江智慧园区 · 低 · V1.3</div>
+          </div>
+          <span class="avatar avatar-sm a-5">何</span>
+          <button class="btn btn-ghost btn-sm">查看</button>
+        </div>
+        <div class="rem-row" data-zx-kind="risk" data-zx-id="I-01">
+          <div class="rem-date"><b>10-31</b><span>1 天后</span></div>
+          <span class="badge badge-amber">问题</span>
+          <div class="rem-main">
+            <div class="sm strong">承重评估报告回传</div>
+            <div class="tiny dim">I-01 · 滨江智慧园区 · <span style="color:var(--red)">严重</span></div>
+          </div>
+          <span class="avatar avatar-sm a-3">陈</span>
+          <button class="btn btn-ghost btn-sm">催办</button>
+        </div>
+        <div class="rem-row" data-zx-kind="risk" data-zx-id="I-02">
+          <div class="rem-date"><b>11-05</b><span>6 天后</span></div>
+          <span class="badge badge-amber">问题</span>
+          <div class="rem-main">
+            <div class="sm strong">网络分区策略确认</div>
+            <div class="tiny dim">I-02 · 滨江智慧园区 · 高</div>
+          </div>
+          <span class="avatar avatar-sm a-1">周</span>
+          <button class="btn btn-ghost btn-sm">催办</button>
+        </div>
+        <div class="rem-row" data-zx-kind="risk" data-zx-id="R-01">
+          <div class="rem-date"><b>11-06</b><span>7 天后</span></div>
+          <span class="badge badge-red">风险</span>
+          <div class="rem-main">
+            <div class="sm strong">备选供应商方案截止</div>
+            <div class="tiny dim">R-01 · 滨江智慧园区 · <span style="color:var(--red)">严重</span></div>
+          </div>
+          <span class="avatar avatar-sm a-4">苏</span>
+          <button class="btn btn-ghost btn-sm">跟进</button>
+        </div>
+
+        <div class="rem-bucket">
+          <span class="rem-bucket-name">30 天内</span>
+          <span class="badge badge-outline">5</span>
+          <span class="rem-bucket-note">11-07 → 11-27</span>
+                <div class="rem-row" data-zx-kind="vuln" data-zx-id="VUL-06">
+          <div class="rem-date"><b>11-08</b><span>9 天后</span></div>
+          <span class="badge badge-violet">漏洞</span>
+          <div class="rem-main">
+            <div class="sm strong">视频网关 HTTP 明文传输 整改期限</div>
+            <div class="tiny dim">VUL-06 · 滨江智慧园区 · 中 · 等保测评</div>
+          </div>
+          <span class="avatar avatar-sm a-2">林</span>
+          <button class="btn btn-ghost btn-sm">催办</button>
+        </div>
+</div>
+        <div class="rem-row" data-zx-kind="risk" data-zx-id="R-04">
+          <div class="rem-date"><b>11-10</b><span>11 天后</span></div>
+          <span class="badge badge-red">风险</span>
+          <div class="rem-main">
+            <div class="sm strong">审批材料提交</div>
+            <div class="tiny dim">R-04 · 滨江智慧园区 · 高</div>
+          </div>
+          <span class="avatar avatar-sm a-1">周</span>
+          <button class="btn btn-ghost btn-sm">跟进</button>
+        </div>
+        <div class="rem-row" data-zx-kind="wp" data-zx-id="WP-0131">
+          <div class="rem-date"><b>11-13</b><span>14 天后</span></div>
+          <span class="badge badge-blue">工作包</span>
+          <div class="rem-main">
+            <div class="sm strong">硬件到货与部署 截止</div>
+            <div class="tiny dim">WP-0131 · 滨江智慧园区 · 高</div>
+          </div>
+          <span class="avatar avatar-sm a-3">陈</span>
+          <button class="btn btn-ghost btn-sm">查看</button>
+        </div>
+        <div class="rem-row" data-zx-kind="project" data-zx-id="PRJ-2026-004">
+          <div class="rem-date"><b>11-20</b><span>21 天后</span></div>
+          <span class="badge badge-blue">工作包</span>
+          <div class="rem-main">
+            <div class="sm strong">办公园区网络改造 交付</div>
+            <div class="tiny dim">PRJ-2026-004 · 办公园区网络改造 · 中</div>
+          </div>
+          <span class="avatar avatar-sm a-4">苏</span>
+          <button class="btn btn-ghost btn-sm">查看</button>
+        </div>
+        <div class="rem-row" data-zx-kind="wp" data-zx-id="WP-0133">
+          <div class="rem-date"><b>11-27</b><span>28 天后</span></div>
+          <span class="badge badge-blue">工作包</span>
+          <div class="rem-main">
+            <div class="sm strong">集成联调 截止</div>
+            <div class="tiny dim">WP-0133 · 滨江智慧园区 · 高</div>
+          </div>
+          <span class="avatar avatar-sm a-3">陈</span>
+          <button class="btn btn-ghost btn-sm">查看</button>
+        </div>
+
+        <div class="rem-bucket">
+          <span class="rem-bucket-name">90 天内</span>
+          <span class="badge badge-outline">4</span>
+          <span class="rem-bucket-note">11-30 → 2027-01-11</span>
+        </div>
+        <div class="rem-row" data-zx-kind="warranty" data-zx-id="PRJ-2025-032">
+          <div class="rem-date"><b>11-30</b><span>31 天后</span></div>
+          <span class="badge badge-green">质保</span>
+          <div class="rem-main">
+            <div class="sm strong">数据中心机房扩容 质保到期</div>
+            <div class="tiny dim">PRJ-2025-032 · 数据中心机房扩容 · <span style="color:var(--red)">严重</span></div>
+          </div>
+          <span class="avatar avatar-sm a-3">陈</span>
+          <button class="btn btn-ghost btn-sm">续保</button>
+        </div>
+        <div class="rem-row" data-zx-kind="wp" data-zx-id="WP-0142">
+          <div class="rem-date"><b>12-18</b><span>49 天后</span></div>
+          <span class="badge badge-blue">工作包</span>
+          <div class="rem-main">
+            <div class="sm strong">试运行 截止</div>
+            <div class="tiny dim">WP-0142 · 滨江智慧园区 · 中</div>
+          </div>
+          <span class="avatar avatar-sm a-5">何</span>
+          <button class="btn btn-ghost btn-sm">查看</button>
+        </div>
+        <div class="rem-row" data-zx-kind="wp" data-zx-id="WP-0143">
+          <div class="rem-date"><b>12-26</b><span>57 天后</span></div>
+          <span class="badge badge-violet">里程碑</span>
+          <div class="rem-main">
+            <div class="sm strong">竣工验收</div>
+            <div class="tiny dim">WP-0143 · 滨江智慧园区 · 高</div>
+          </div>
+          <span class="avatar avatar-sm a-1">周</span>
+          <button class="btn btn-ghost btn-sm">查看</button>
+        </div>
+        <div class="rem-row" data-zx-kind="warranty" data-zx-id="PRJ-2025-021">
+          <div class="rem-date"><b>2027-01-11</b><span>73 天后</span></div>
+          <span class="badge badge-green">质保</span>
+          <div class="rem-main">
+            <div class="sm strong">视频监控联网平台 质保到期</div>
+            <div class="tiny dim">PRJ-2025-021 · 视频监控联网平台 · 高</div>
+          </div>
+          <span class="avatar avatar-sm a-3">陈</span>
+          <button class="btn btn-ghost btn-sm">续保</button>
+        </div>
+
+        <div class="rem-bucket">
+          <span class="rem-bucket-name">更晚</span>
+          <span class="badge badge-outline">2</span>
+          <span class="rem-bucket-note">2027 年内</span>
+        </div>
+        <div class="rem-row" data-zx-kind="warranty" data-zx-id="PRJ-2026-002">
+          <div class="rem-date"><b>2027-06-30</b><span>243 天后</span></div>
+          <span class="badge badge-outline">合同</span>
+          <div class="rem-main">
+            <div class="sm strong">园区安防运维外包 服务期到期</div>
+            <div class="tiny dim">PRJ-2026-002 · 园区安防运维外包 · 中</div>
+          </div>
+          <span class="avatar avatar-sm a-6">赵</span>
+          <button class="btn btn-ghost btn-sm">续签</button>
+        </div>
+        <div class="rem-row" data-zx-kind="warranty" data-zx-id="PRJ-2025-014">
+          <div class="rem-date"><b>2027-09-29</b><span>334 天后</span></div>
+          <span class="badge badge-green">质保</span>
+          <div class="rem-main">
+            <div class="sm strong">老园区门禁系统升级 质保到期</div>
+            <div class="tiny dim">PRJ-2025-014 · 老园区门禁系统升级 · 低</div>
+          </div>
+          <span class="avatar avatar-sm a-2">林</span>
+          <button class="btn btn-ghost btn-sm">查看</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div class="card-title">提醒规则</div><div class="right"><span class="tiny dim">默认阈值</span></div></div>
+        <div class="card-body tight">
+          <div class="stat-line"><span class="k">里程碑</span><span class="v">提前 14 天</span></div>
+          <div class="stat-line"><span class="k">工作包截止</span><span class="v">提前 3 天</span></div>
+          <div class="stat-line"><span class="k">质保到期</span><span class="v">提前 90 天</span></div>
+          <div class="stat-line"><span class="k">风险 / 问题应对</span><span class="v">提前 7 天</span></div>
+            <div class="stat-line"><span class="k">需求期望上线</span><span class="v">提前 7 天</span></div>
+            <div class="stat-line"><span class="k">漏洞整改期限</span><span class="v">提前 7 天</span></div>
+          <div class="stat-line"><span class="k">合同 / 服务期</span><span class="v">提前 30 天</span></div>
+          <div class="stat-line"><span class="k">会议</span><span class="v">提前 1 天</span></div>
+          <div class="divider" style="margin:10px 0"></div>
+          <div class="tiny dim">阈值按项目可覆盖；改动只影响新生成的提醒，不追溯已处理记录。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">通知与订阅</div><div class="right"><span class="tiny dim">仅影响我</span></div></div>
+        <div class="card-body">
+          <div class="stack" style="gap:0">
+            <label class="row-between" style="padding:9px 0;border-bottom:1px solid var(--line-2)">
+              <span class="sm">站内提醒</span><span class="row-check is-checked"></span>
+            </label>
+            <label class="row-between" style="padding:9px 0;border-bottom:1px solid var(--line-2)">
+              <span class="sm">每日邮件汇总 08:30</span><span class="row-check is-checked"></span>
+            </label>
+            <label class="row-between" style="padding:9px 0;border-bottom:1px solid var(--line-2)">
+              <span class="sm">仅我负责的</span><span class="row-check"></span>
+            </label>
+            <label class="row-between" style="padding:9px 0">
+              <span class="sm">包含已过保项目</span><span class="row-check is-checked"></span>
+            </label>
+          </div>
+          <div class="tiny dim mt-2">本周汇总：21 条（新增 5 · 已处理 3 · 顺延 2）</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">最近处理</div></div>
+        <div class="card-body" style="padding-top:4px;padding-bottom:6px">
+          <div class="feed">
+            <div class="feed-item">
+              <span class="avatar avatar-sm a-1">周</span>
+              <div class="body"><p><b>周维</b> 将「WP-0113 方案冻结评审」标为<strong>处理中</strong></p><div class="time">今天 09:12</div></div>
+            </div>
+            <div class="feed-item">
+              <span class="avatar avatar-sm a-3">陈</span>
+              <div class="body"><p><b>陈默</b> 顺延「I-01 承重评估回传」至 11-02</p><div class="time">昨天 17:20</div></div>
+            </div>
+            <div class="feed-item">
+              <span class="avatar avatar-sm a-4">苏</span>
+              <div class="body"><p><b>苏昊</b> 关闭「智慧停车质保到期」提醒，转年度运维</p><div class="time">10-28 10:05</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    #page-reminders .rem-bucket {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: var(--paper-2);
+      border-bottom: 1px solid var(--line-2);
+      border-top: 1px solid var(--line-2);
+    }
+    #page-reminders .rem-bucket:first-child { border-top: 0; }
+    #page-reminders .rem-bucket.is-overdue { background: var(--red-50); }
+    #page-reminders .rem-bucket.is-today { background: var(--amber-50); }
+    #page-reminders .rem-bucket-name { font-size: 12px; font-weight: 650; color: var(--text); }
+    #page-reminders .rem-bucket-note { font-size: 11px; color: var(--text-3); margin-left: auto; }
+
+    #page-reminders .rem-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--line-2);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    #page-reminders .rem-row:hover { background: var(--brand-50); }
+    #page-reminders .rem-date {
+      width: 84px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.3;
+    }
+    #page-reminders .rem-date b { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    #page-reminders .rem-date span { font-size: 10.5px; color: var(--text-3); }
+    #page-reminders .rem-date.is-red b { color: var(--red); }
+    #page-reminders .rem-date.is-amber b { color: var(--amber); }
+    #page-reminders .rem-main { flex: 1; min-width: 0; }
+    #page-reminders .rem-row > .badge { flex: none; }
+    #page-reminders .rem-row > .btn { flex: none; }
+    @media (max-width: 1240px) {
+      #page-reminders .rem-row > .btn { display: none; }
+    }
+  </style>
+</section>

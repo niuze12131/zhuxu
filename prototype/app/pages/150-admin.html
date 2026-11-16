@@ -1,0 +1,328 @@
+<!-- page: id=admin | nav=平台设置 | group=组织 | icon=i-org | order=160 | hidden=1 | title=平台设置 -->
+<section class="page" id="page-admin" data-page="admin" data-title="平台设置">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">平台设置 <span class="badge badge-amber" style="font-weight:500">仅管理员</span></h1>
+      <div class="page-sub">
+        组织级配置，影响所有项目
+        <span class="dim">·</span>
+        成员 8 · 项目 8 · 存储 4.2 GB
+        <span class="dim">·</span>
+        最近修改 11-03 17:20 周维
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost btn-sm">放弃修改</button>
+      <button class="btn btn-primary btn-sm">保存设置</button>
+    </div>
+  </div>
+
+  <div class="tabs mb-3" data-tabs>
+    <button class="tab is-on" data-tab="org">组织信息</button>
+    <button class="tab" data-tab="directory">成员目录</button>
+    <button class="tab" data-tab="dict">全局字典</button>
+    <button class="tab" data-tab="audit">审计日志</button>
+    <button class="tab" data-tab="trash">回收站</button>
+  </div>
+
+  <!-- 组织信息 -->
+  <div data-pane="org">
+    <div class="split">
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">组织信息</div>
+            <div class="right"><span class="tiny dim">显示在邀请邮件与导出文件</span></div>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <label class="field"><span class="field-label">组织名称 <i>*</i></span><input class="input" value="筑序数字科技有限公司"></label>
+              <label class="field"><span class="field-label">组织简称</span><input class="input" value="筑序"></label>
+              <label class="field"><span class="field-label">登录域名</span><input class="input" value="zhuxu.pm"></label>
+              <label class="field"><span class="field-label">默认时区</span>
+                <select class="select"><option>Asia/Shanghai (UTC+8)</option><option>UTC</option></select>
+              </label>
+              <label class="field"><span class="field-label">默认语言</span>
+                <select class="select"><option>简体中文</option><option>English</option></select>
+              </label>
+              <label class="field"><span class="field-label">新建项目默认模板</span>
+                <select class="select"><option>标准（5 阶段 / 11 任务 / 3 里程碑）</option><option>精简（3 阶段）</option></select>
+              </label>
+            </div>
+            <div class="divider" style="margin:14px 0 12px"></div>
+            <div class="row-between">
+              <div class="tiny dim">组织 Logo 会出现在周报 PDF 页眉。</div>
+              <button class="btn btn-ghost btn-sm">上传 Logo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">数据与合规</div></div>
+          <div class="card-body" style="padding-top:8px;padding-bottom:10px">
+            <div class="stat-line"><span class="k">数据保留</span><span class="v">项目归档后保留 3 年</span></div>
+            <div class="stat-line"><span class="k">审计日志</span><span class="v">保留 180 天（等保要求 ≥ 6 个月）</span></div>
+            <div class="stat-line"><span class="k">导出格式</span><span class="v">CSV / XLSX / PDF</span></div>
+            <div class="stat-line"><span class="k">备份</span><span class="v">每日 02:00 全量 · 保留 14 天</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><div class="card-title">组织概况</div></div>
+          <div class="card-body" style="padding-top:8px;padding-bottom:9px">
+            <div class="stat-line"><span class="k">成员</span><span class="v">8 人 · 管理员 2</span></div>
+            <div class="stat-line"><span class="k">项目</span><span class="v">8 个 · 进行中 3</span></div>
+            <div class="stat-line"><span class="k">存储</span><span class="v">4.2 GB / 20 GB</span></div>
+            <div class="stat-line"><span class="k">本月活跃</span><span class="v">7 人</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">管理员</div><div class="right"><span class="tiny dim">2 人</span></div></div>
+          <div class="card-body" style="padding-top:8px;padding-bottom:9px">
+            <div class="row-between" style="padding:6px 0"><span class="row" style="gap:7px"><span class="avatar avatar-sm a-1">周</span><span class="sm">周维</span></span><span class="badge badge-amber">超级管理员</span></div>
+            <div class="row-between" style="padding:6px 0"><span class="row" style="gap:7px"><span class="avatar avatar-sm a-2">林</span><span class="sm">林岚</span></span><span class="badge badge-gray">管理员</span></div>
+            <div class="tiny dim mt-2" style="line-height:1.7">管理员可管理平台设置与成员目录，但改不了别人在项目里的角色，也看不到别人的个人偏好。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成员目录 -->
+  <div data-pane="directory" style="display:none">
+    <div class="toolbar">
+      <label class="search" style="width:220px">
+        <svg><use href="#i-search"/></svg>
+        <input type="text" placeholder="搜索姓名或邮箱…">
+      </label>
+      <div class="chips">
+        <button class="chip is-on">全部 8</button>
+        <button class="chip">管理员 2</button>
+        <button class="chip">普通成员 5</button>
+        <button class="chip">未入组 1</button>
+      </div>
+      <div class="right"><button class="btn btn-primary btn-sm"><svg><use href="#i-plus"/></svg>邀请成员</button></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data">
+          <thead>
+            <tr>
+              <th style="width:26%">成员</th>
+              <th style="width:110px">组织角色</th>
+              <th style="width:96px" class="col-num">参与项目</th>
+              <th style="width:120px">最近登录</th>
+              <th style="width:90px">状态</th>
+              <th class="col-actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="row" style="gap:9px"><span class="avatar avatar-sm a-1">周</span><div><div class="sm strong">周维</div><div class="tiny dim">zhou.wei@zhuxu.cn</div></div></div></td>
+              <td><span class="badge badge-amber">超级管理员</span></td>
+              <td class="col-num mono">3</td>
+              <td class="sm dim">今天 09:12</td>
+              <td><span class="badge badge-green">正常</span></td>
+              <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="gap:9px"><span class="avatar avatar-sm a-2">林</span><div><div class="sm strong">林岚</div><div class="tiny dim">lin.lan@zhuxu.cn</div></div></div></td>
+              <td><span class="badge badge-gray">管理员</span></td>
+              <td class="col-num mono">3</td>
+              <td class="sm dim">今天 08:40</td>
+              <td><span class="badge badge-green">正常</span></td>
+              <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="gap:9px"><span class="avatar avatar-sm a-3">陈</span><div><div class="sm strong">陈默</div><div class="tiny dim">chen.mo@zhuxu.cn</div></div></div></td>
+              <td><span class="badge badge-outline">普通成员</span></td>
+              <td class="col-num mono">3</td>
+              <td class="sm dim">昨天 18:20</td>
+              <td><span class="badge badge-green">正常</span></td>
+              <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="gap:9px"><span class="avatar avatar-sm a-4">苏</span><div><div class="sm strong">苏昊</div><div class="tiny dim">su.hao@zhuxu.cn</div></div></div></td>
+              <td><span class="badge badge-outline">普通成员</span></td>
+              <td class="col-num mono">2</td>
+              <td class="sm dim">昨天 16:05</td>
+              <td><span class="badge badge-green">正常</span></td>
+              <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="gap:9px"><span class="avatar avatar-sm a-5">何</span><div><div class="sm strong">何静</div><div class="tiny dim">he.jing@zhuxu.cn</div></div></div></td>
+              <td><span class="badge badge-outline">普通成员</span></td>
+              <td class="col-num mono">2</td>
+              <td class="sm dim">10-30 10:22</td>
+              <td><span class="badge badge-green">正常</span></td>
+              <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="gap:9px"><span class="avatar avatar-sm a-6">赵</span><div><div class="sm strong">赵一鸣</div><div class="tiny dim">zhao.ym@partner.cn</div></div></div></td>
+              <td><span class="badge badge-outline">普通成员</span></td>
+              <td class="col-num mono">1</td>
+              <td class="sm dim">10-27 10:02</td>
+              <td><span class="badge badge-gray">外部人员</span></td>
+              <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="gap:9px"><span class="avatar avatar-sm a-2">王</span><div><div class="sm strong">王敏</div><div class="tiny dim">wang.min@zhuxu.cn</div></div></div></td>
+              <td><span class="badge badge-outline">普通成员</span></td>
+              <td class="col-num mono">0</td>
+              <td class="sm dim">未登录</td>
+              <td><span class="badge badge-amber">待激活</span></td>
+              <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="gap:9px"><span class="avatar avatar-sm a-4">李</span><div><div class="sm strong">李昊</div><div class="tiny dim">li.hao@zhuxu.cn</div></div></div></td>
+              <td><span class="badge badge-outline">普通成员</span></td>
+              <td class="col-num mono">0</td>
+              <td class="sm dim">10-12 09:30</td>
+              <td><span class="badge badge-gray">已停用</span></td>
+              <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span>共 8 人 · 管理员 2 · 待激活 1 · 停用 1</span>
+        <span class="dim">·</span>
+        <span>成员加入项目由各项目的「成员与权限」维护</span>
+        <span class="dim" style="margin-left:auto">点击行查看组织级操作</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局字典 -->
+  <div data-pane="dict" style="display:none">
+    <div class="card" style="max-width:900px">
+      <div class="card-head">
+        <div class="card-title">新建项目的默认字典</div>
+        <div class="right"><span class="tiny dim">项目设置里可覆盖</span></div>
+      </div>
+      <div class="card-body">
+        <div class="dict-block">
+          <div class="dict-title">工作包类型</div>
+          <div class="chips"><span class="chip is-on">阶段</span><span class="chip is-on">任务</span><span class="chip is-on">里程碑</span></div>
+        </div>
+        <div class="dict-block">
+          <div class="dict-title">状态</div>
+          <div class="chips"><span class="chip is-on">未开始</span><span class="chip is-on">进行中</span><span class="chip is-on">阻塞</span><span class="chip is-on">已完成</span></div>
+        </div>
+        <div class="dict-block">
+          <div class="dict-title">优先级</div>
+          <div class="chips"><span class="chip is-on">高</span><span class="chip is-on">中</span><span class="chip is-on">低</span></div>
+        </div>
+        <div class="divider" style="margin:14px 0 10px"></div>
+        <div class="tiny dim" style="line-height:1.8">
+          全局字典只决定新建项目时的初始值；已有项目各自维护自己的字典，改动全局字典不会影响存量项目。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 审计日志 -->
+  <div data-pane="audit" style="display:none">
+    <div class="toolbar">
+      <div class="chips">
+        <button class="chip is-on">全部</button>
+        <button class="chip">成员与权限</button>
+        <button class="chip">导出</button>
+        <button class="chip">删除</button>
+      </div>
+      <div class="right"><button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出日志</button></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data">
+          <thead>
+            <tr>
+              <th style="width:132px">时间</th>
+              <th style="width:130px">操作人</th>
+              <th>动作</th>
+              <th style="width:26%">对象</th>
+              <th style="width:120px" class="col-num">来源 IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="sm dim mono">11-03 17:20</td><td class="sm">周维</td><td class="sm">修改平台设置 · 默认项目模板</td><td class="sm dim">组织 · 新建项目默认值</td><td class="col-num mono dim">10.20.3.8</td></tr>
+            <tr><td class="sm dim mono">11-02 15:41</td><td class="sm">林岚</td><td class="sm">导出项目数据</td><td class="sm dim">滨江智慧园区 · 全部工作包</td><td class="col-num mono dim">10.20.3.11</td></tr>
+            <tr><td class="sm dim mono">11-01 09:12</td><td class="sm">周维</td><td class="sm">调整成员角色</td><td class="sm dim">赵一鸣 · 成员 → 只读观察者</td><td class="col-num mono dim">10.20.3.8</td></tr>
+            <tr><td class="sm dim mono">10-30 18:03</td><td class="sm">苏昊</td><td class="sm">删除工作包</td><td class="sm dim">WP-0143 · 竣工验收（软删除）</td><td class="col-num mono dim">10.20.3.24</td></tr>
+            <tr><td class="sm dim mono">10-29 11:05</td><td class="sm">陈默</td><td class="sm">上传交付物</td><td class="sm dim">D-04 · 子系统详细设计（第一批）</td><td class="col-num mono dim">10.20.3.19</td></tr>
+            <tr><td class="sm dim mono">10-28 14:20</td><td class="sm">周维</td><td class="sm">邀请成员</td><td class="sm dim">王敏 · 普通成员</td><td class="col-num mono dim">10.20.3.8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span>最近 7 天 6 条 · 保留 180 天</span>
+        <span class="dim">·</span>
+        <span>只读，不可编辑或删除</span>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    #page-admin .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+    #page-admin .field { display: flex; flex-direction: column; gap: 5px; }
+    #page-admin .field-label { font-size: 11px; color: var(--text-3); }
+    #page-admin .field-label i { font-style: normal; color: var(--red); }
+    #page-admin .dict-block { margin-bottom: 14px; }
+    #page-admin .dict-title { font-size: 11.5px; color: var(--text-2); margin-bottom: 7px; font-weight: 550; }
+  </style>
+  <!-- 回收站 -->
+  <div data-pane="trash" style="display:none">
+    <div class="toolbar">
+      <div class="chips">
+        <button class="chip is-on">全部 3</button>
+        <button class="chip">项目 1</button>
+        <button class="chip">工作包 1</button>
+        <button class="chip">文档 1</button>
+      </div>
+      <div class="right tiny dim">删除的对象保留 30 天，到期后自动永久删除</div>
+    </div>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th style="width:70px">类型</th><th>名称</th><th style="width:120px">删除人</th><th style="width:130px">删除时间</th><th style="width:110px">剩余可恢复</th><th style="width:160px"></th></tr></thead>
+          <tbody>
+            <tr data-trash-row="PRJ-2024-031">
+              <td><span class="badge badge-blue">项目</span></td>
+              <td><div class="strong">园区能耗监测二期</div><div class="tiny dim">PRJ-2024-031 · 含 12 个工作包、4 份文档</div></td>
+              <td class="sm">周维</td>
+              <td class="sm mono">2026-10-28 16:20</td>
+              <td class="sm"><span class="badge badge-amber">28 天</span></td>
+              <td class="col-actions"><button class="btn btn-ghost btn-sm" data-trash-restore>恢复</button><button class="btn btn-ghost btn-sm" data-trash-purge style="color:var(--red)">彻底删除</button></td>
+            </tr>
+            <tr data-trash-row="WP-0148">
+              <td><span class="badge badge-gray">工作包</span></td>
+              <td><div class="strong">旧版门禁接口联调</div><div class="tiny dim">WP-0148 · 滨江智慧园区</div></td>
+              <td class="sm">林岚</td>
+              <td class="sm mono">2026-10-26 09:05</td>
+              <td class="sm"><span class="badge badge-amber">26 天</span></td>
+              <td class="col-actions"><button class="btn btn-ghost btn-sm" data-trash-restore>恢复</button><button class="btn btn-ghost btn-sm" data-trash-purge style="color:var(--red)">彻底删除</button></td>
+            </tr>
+            <tr data-trash-row="DOC-2203">
+              <td><span class="badge badge-outline">文档</span></td>
+              <td><div class="strong">_废弃_验收材料清单.xlsx</div><div class="tiny dim">DOC-2203 · 滨江智慧园区</div></td>
+              <td class="sm">陈默</td>
+              <td class="sm mono">2026-10-21 14:40</td>
+              <td class="sm"><span class="badge badge-amber">21 天</span></td>
+              <td class="col-actions"><button class="btn btn-ghost btn-sm" data-trash-restore>恢复</button><button class="btn btn-ghost btn-sm" data-trash-purge style="color:var(--red)">彻底删除</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span>共 3 项</span><span class="dim">·</span><span>恢复后回到原位置，权限与历史记录不变</span></div>
+    </div>
+  </div>
+
+</section>

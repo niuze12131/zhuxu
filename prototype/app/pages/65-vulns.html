@@ -1,0 +1,303 @@
+<!-- page: id=vulns | nav=漏洞登记 | group=当前项目 | icon=i-vuln | order=65 | count=6 | title=漏洞登记 -->
+<section class="page" id="page-vulns" data-page="vulns" data-title="漏洞登记">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">漏洞登记 <span class="badge badge-outline" style="font-weight:500">8 条</span></h1>
+      <div class="page-sub">
+        严重 2 · 未关闭 6 · 逾期 1
+        <span class="dim">·</span>
+        来源：等保测评 3 / 渗透测试 2 / 代码审计 1 / 巡检 2
+        <span class="dim">·</span>
+        <span style="color:var(--red);font-weight:600">VUL-01 逾期 4 天</span>
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出登记表</button>
+      <button class="btn btn-primary btn-sm"><svg><use href="#i-plus"/></svg>新建漏洞</button>
+    </div>
+  </div>
+
+  <div class="grid-4 mb-3">
+    <div class="card kpi">
+      <div class="kpi-label">未关闭</div>
+      <div class="kpi-value"><b>6</b><span>条</span></div>
+      <div class="kpi-meta">含待确认 2 · 待复测 1</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">严重 / 高危</div>
+      <div class="kpi-value"><b style="color:var(--red)">5</b><span>条</span></div>
+      <div class="kpi-meta">严重 2 · 高危 3</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">整改中</div>
+      <div class="kpi-value"><b>3</b><span>条</span></div>
+      <div class="kpi-meta">2 条本周到期</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">逾期未整改</div>
+      <div class="kpi-value"><b style="color:var(--red)">1</b><span>条</span></div>
+      <div class="kpi-meta">VUL-01 · 逾期 4 天</div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="stack">
+      <div class="toolbar">
+        <label class="search" style="width:220px">
+          <svg><use href="#i-search"/></svg>
+          <input type="text" placeholder="搜索漏洞、资产或编号…">
+        </label>
+        <div class="chips">
+          <button class="chip is-on">全部 8</button>
+          <button class="chip">待确认 2</button>
+          <button class="chip">整改中 3</button>
+          <button class="chip">待复测 1</button>
+          <button class="chip">已关闭 2</button>
+        </div>
+        <div class="right">
+          <div class="segmented">
+            <button class="is-on">全部等级</button>
+            <button>严重</button>
+            <button>高</button>
+            <button>中低</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width:64px">编号</th>
+                <th>漏洞与资产</th>
+                <th style="width:76px">来源</th>
+                <th style="width:64px">等级</th>
+                <th style="width:70px">状态</th>
+                <th style="width:64px">责任人</th>
+                <th style="width:70px">发现</th>
+                <th style="width:70px">整改期限</th>
+                <th style="width:82px" class="col-num">剩余</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-zx-kind="vuln" data-zx-id="VUL-01">
+                <td class="cell-num mono">VUL-01</td>
+                <td>
+                  <div class="strong">登录接口 SQL 注入</div>
+                  <div class="tiny dim">门户系统 · /api/auth/login</div>
+                </td>
+                <td class="sm dim">渗透测试</td>
+                <td><span class="badge badge-red">严重</span></td>
+                <td><span class="badge badge-amber">整改中</span></td>
+                <td class="sm">陈默</td>
+                <td class="sm dim">10-12</td>
+                <td class="sm dim">10-26</td>
+                <td class="col-num"><span class="badge badge-red">逾期 4 天</span></td>
+              </tr>
+              <tr data-zx-kind="vuln" data-zx-id="VUL-02">
+                <td class="cell-num mono">VUL-02</td>
+                <td>
+                  <div class="strong">设备接口未授权访问</div>
+                  <div class="tiny dim">物联网平台 · /api/device/list</div>
+                </td>
+                <td class="sm dim">等保测评</td>
+                <td><span class="badge badge-red">严重</span></td>
+                <td><span class="badge badge-blue">待复测</span></td>
+                <td class="sm">苏昊</td>
+                <td class="sm dim">10-08</td>
+                <td class="sm dim">10-22</td>
+                <td class="col-num tiny dim">已提交</td>
+              </tr>
+              <tr data-zx-kind="vuln" data-zx-id="VUL-03">
+                <td class="cell-num mono">VUL-03</td>
+                <td>
+                  <div class="strong">运维账号弱口令</div>
+                  <div class="tiny dim">服务器 · 10.20.3.11</div>
+                </td>
+                <td class="sm dim">日常巡检</td>
+                <td><span class="badge badge-amber">高</span></td>
+                <td><span class="badge badge-amber">整改中</span></td>
+                <td class="sm">陈默</td>
+                <td class="sm dim">10-15</td>
+                <td class="sm dim">11-05</td>
+                <td class="col-num mono">5 天</td>
+              </tr>
+              <tr data-zx-kind="vuln" data-zx-id="VUL-04">
+                <td class="cell-num mono">VUL-04</td>
+                <td>
+                  <div class="strong">Log4j 组件版本漏洞</div>
+                  <div class="tiny dim">数据服务 · log4j-core 2.14.1</div>
+                </td>
+                <td class="sm dim">代码审计</td>
+                <td><span class="badge badge-amber">高</span></td>
+                <td><span class="badge badge-green">已关闭</span></td>
+                <td class="sm">林岚</td>
+                <td class="sm dim">09-28</td>
+                <td class="sm dim">10-12</td>
+                <td class="col-num tiny dim">已闭环</td>
+              </tr>
+              <tr data-zx-kind="vuln" data-zx-id="VUL-05">
+                <td class="cell-num mono">VUL-05</td>
+                <td>
+                  <div class="strong">工单详情越权查看</div>
+                  <div class="tiny dim">工单系统 · /api/ticket/{id}</div>
+                </td>
+                <td class="sm dim">渗透测试</td>
+                <td><span class="badge badge-amber">高</span></td>
+                <td><span class="badge badge-gray">待确认</span></td>
+                <td class="sm">何静</td>
+                <td class="sm dim">10-20</td>
+                <td class="sm dim">11-10</td>
+                <td class="col-num mono">10 天</td>
+              </tr>
+              <tr data-zx-kind="vuln" data-zx-id="VUL-06">
+                <td class="cell-num mono">VUL-06</td>
+                <td>
+                  <div class="strong">视频网关 HTTP 明文传输</div>
+                  <div class="tiny dim">视频网关 · 8080 管理页</div>
+                </td>
+                <td class="sm dim">等保测评</td>
+                <td><span class="badge badge-gray">中</span></td>
+                <td><span class="badge badge-amber">整改中</span></td>
+                <td class="sm">林岚</td>
+                <td class="sm dim">10-11</td>
+                <td class="sm dim">11-08</td>
+                <td class="col-num mono">8 天</td>
+              </tr>
+              <tr data-zx-kind="vuln" data-zx-id="VUL-07">
+                <td class="cell-num mono">VUL-07</td>
+                <td>
+                  <div class="strong">日志留存不足 6 个月</div>
+                  <div class="tiny dim">平台整体 · 审计日志</div>
+                </td>
+                <td class="sm dim">等保测评</td>
+                <td><span class="badge badge-gray">中</span></td>
+                <td><span class="badge badge-gray">待确认</span></td>
+                <td class="sm">周维</td>
+                <td class="sm dim">10-11</td>
+                <td class="sm dim">11-20</td>
+                <td class="col-num mono">25 天</td>
+              </tr>
+              <tr data-zx-kind="vuln" data-zx-id="VUL-08">
+                <td class="cell-num mono">VUL-08</td>
+                <td>
+                  <div class="strong">错误页泄露堆栈信息</div>
+                  <div class="tiny dim">门户系统 · 500 页面</div>
+                </td>
+                <td class="sm dim">日常巡检</td>
+                <td><span class="badge badge-outline">低</span></td>
+                <td><span class="badge badge-green">已关闭</span></td>
+                <td class="sm">苏昊</td>
+                <td class="sm dim">09-30</td>
+                <td class="sm dim">10-15</td>
+                <td class="col-num tiny dim">已闭环</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span>共 8 条 · 未关闭 6 · 已关闭 2</span>
+          <span class="dim">·</span>
+          <span>1 条逾期 · 2 条本周到期</span>
+          <span class="dim" style="margin-left:auto">按等级 → 整改期限排序 · 点击任意行查看整改记录</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">等级分布</div>
+          <div class="right"><span class="tiny dim">8 条</span></div>
+        </div>
+        <div class="card-body" style="padding-top:10px;padding-bottom:12px">
+          <div class="vl-dist">
+            <span class="vl-k">严重</span>
+            <div class="hbar"><span class="track"><i style="width:40%;background:var(--red)"></i></span><span class="val">2</span></div>
+          </div>
+          <div class="vl-dist">
+            <span class="vl-k">高</span>
+            <div class="hbar"><span class="track"><i style="width:60%;background:var(--amber)"></i></span><span class="val">3</span></div>
+          </div>
+          <div class="vl-dist">
+            <span class="vl-k">中</span>
+            <div class="hbar"><span class="track"><i style="width:40%;background:#7d93ad"></i></span><span class="val">2</span></div>
+          </div>
+          <div class="vl-dist">
+            <span class="vl-k">低</span>
+            <div class="hbar"><span class="track"><i style="width:20%;background:#b9c0cc"></i></span><span class="val">1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">整改流程</div>
+          <div class="right"><span class="tiny dim">5 步</span></div>
+        </div>
+        <div class="card-body">
+          <div class="vl-flow">
+            <div class="is-done"><b>1</b><span>发现登记</span><em>来源、资产、复现步骤</em></div>
+            <div class="is-done"><b>2</b><span>定级</span><em>严重 / 高 / 中 / 低，填 CVSS</em></div>
+            <div class="is-now"><b>3</b><span>整改</span><em>责任人 + 期限，提交修复说明</em></div>
+            <div><b>4</b><span>复测</span><em>测评机构或安全岗复核</em></div>
+            <div><b>5</b><span>关闭</span><em>复测通过，归档到等保材料</em></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">等保整改提示</div>
+          <div class="right"><span class="badge badge-amber">1 条逾期</span></div>
+        </div>
+        <div class="card-body" style="padding-top:9px;padding-bottom:11px">
+          <div class="tiny muted" style="line-height:1.8">
+            等保三级要求：高危漏洞整改期限 ≤ 30 天，严重漏洞 ≤ 15 天且需连续两次复测通过；
+            日志留存 ≥ 6 个月；逾期未整改需在测评报告中说明并附风险接受单。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    #page-vulns .vl-dist {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    #page-vulns .vl-k { font-size: 11.5px; color: var(--text-2); }
+    #page-vulns .vl-dist .hbar { display: flex; align-items: center; gap: 7px; }
+    #page-vulns .vl-dist .track {
+      flex: 1; height: 8px; border-radius: 2px;
+      background: var(--canvas-2); overflow: hidden; display: block;
+    }
+    #page-vulns .vl-dist .track i { display: block; height: 100%; border-radius: 2px; }
+    #page-vulns .vl-dist .val { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; min-width: 14px; }
+
+    #page-vulns .vl-flow { display: flex; flex-direction: column; gap: 10px; }
+    #page-vulns .vl-flow > div {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: 9px;
+      align-items: center;
+    }
+    #page-vulns .vl-flow b {
+      grid-row: span 2;
+      display: grid; place-items: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--canvas-2); color: var(--text-3);
+      font-size: 10px; font-weight: 600;
+    }
+    #page-vulns .vl-flow span { font-size: 12px; font-weight: 550; color: var(--text); }
+    #page-vulns .vl-flow em { font-style: normal; font-size: 11px; color: var(--text-3); }
+    #page-vulns .vl-flow .is-done b { background: var(--brand-50); color: var(--brand); }
+    #page-vulns .vl-flow .is-now b { background: var(--amber-50); color: var(--amber); }
+    #page-vulns .vl-flow .is-now span { color: var(--amber); }
+  </style>
+</section>

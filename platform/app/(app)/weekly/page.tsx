@@ -1,0 +1,117 @@
+export const dynamic = "force-dynamic";
+
+import { currentProject } from "@/lib/data/work-packages";
+import { buildWeekly } from "@/lib/domain/weekly";
+import { fmtMD } from "@/lib/format";
+import { GenerateWeekly } from "./generate";
+import { PrintButton } from "@/components/print-button";
+
+const LEVEL: Record<string, string> = { severe: "严重", high: "高", mid: "中" };
+
+export default async function WeeklyPage({ searchParams }: { searchParams: Promise<{ generated?: string }> }) {
+  const sp = await searchParams;
+  const project = await currentProject();
+  if (!project) return null;
+  const w = await buildWeekly(project.id);
+
+  const sections = [
+    {
+      title: "一、项目概况",
+      body: (
+        <ul className="sm" style={{ lineHeight: 1.9 }}>
+          <li>{w.project.name}（{w.project.code}）· 健康度 <b>{w.project.health === "at_risk" ? "有风险" : w.project.health === "critical" ? "严重" : "正常"}</b></li>
+          <li>工作包 {w.total} 条，已完成 {w.done} 条（{w.percent}%），逾期 {w.overdue} 条</li>
+          <li>统计区间：{fmtMD(w.range.from)} 至 {fmtMD(w.range.to)} · 基线 v{w.project.baselineVersion}</li>
+        </ul>
+      ),
+    },
+    {
+      title: "二、本周完成",
+      body: w.doneThisWeek.length ? (
+        <ul className="sm" style={{ lineHeight: 1.9 }}>
+          {w.doneThisWeek.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}</li>)}
+        </ul>
+      ) : <p className="sm dim">本周没有工作包被标记完成。</p>,
+    },
+    {
+      title: "三、下周计划",
+      body: w.dueNextWeek.length ? (
+        <ul className="sm" style={{ lineHeight: 1.9 }}>
+          {w.dueNextWeek.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}（{fmtMD(x.dueDate)}）</li>)}
+        </ul>
+      ) : <p className="sm dim">下周无到期工作包。</p>,
+    },
+    {
+      title: "四、风险与问题",
+      body: w.risks.length ? (
+        <ul className="sm" style={{ lineHeight: 1.9 }}>
+          {w.risks.map((r) => (
+            <li key={r.id}>
+              {r.category === "risk" ? "风险" : "问题"}：{r.wp.subject}
+              <span className="dim"> · {LEVEL[r.level] ?? r.level}{r.dueDate ? ` · 应对截止 ${fmtMD(r.dueDate)}` : ""}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="sm dim">无未关闭风险。</p>,
+    },
+    {
+      title: "五、需支持",
+      body: w.blocked.length ? (
+        <ul className="sm" style={{ lineHeight: 1.9 }}>
+          {w.blocked.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}<span className="dim"> · 需协调</span></li>)}
+        </ul>
+      ) : <p className="sm dim">本周无阻塞事项。</p>,
+    },
+    {
+      title: "六、偏差与提醒",
+      body: (
+        <ul className="sm" style={{ lineHeight: 1.9 }}>
+          {w.deviations.length
+            ? w.deviations.map((d) => <li key={d.code}><span className="mono dim">{d.code}</span> {d.subject} · 偏差 {d.days > 0 ? "+" : ""}{d.days} 天</li>)
+            : <li className="dim">当前无基线偏差。</li>}
+          <li className="dim">提醒：逾期 {w.reminders.overdue} · 今天 {w.reminders.today} · 7 天内 {w.reminders.week}；未关闭漏洞 {w.vulns} · 未关闭需求/缺陷 {w.reqbugs}</li>
+        </ul>
+      ),
+    },
+  ];
+
+  return (
+    <div>
+      <div className="page-head">
+        <div className="titles">
+          <h1 className="page-title">周报</h1>
+          <div className="page-sub">{fmtMD(w.range.from)} — {fmtMD(w.range.to)} · 由项目数据实时生成</div>
+        </div>
+        <div className="page-actions">
+          <PrintButton />
+          <GenerateWeekly projectId={w.project.id} />
+        </div>
+      </div>
+
+      {sp.generated ? <div className="state-error" style={{ background: "var(--brand-50)", borderColor: "var(--brand-line)", color: "var(--brand-700)" }}><span>已生成周报快照，可在文档库查看。</span></div> : null}
+
+      <div className="split">
+        <div className="stack">
+          {sections.map((s) => (
+            <div className="card" key={s.title}>
+              <div className="card-head"><div className="card-title">{s.title}</div></div>
+              <div className="card-body">{s.body}</div>
+            </div>
+          ))}
+        </div>
+        <div className="stack">
+          <div className="card">
+            <div className="card-head"><div className="card-title">本期数字</div></div>
+            <div className="card-body">
+              <div className="acct-row"><span className="acct-k">完成率</span><span className="acct-v">{w.percent}%</span></div>
+              <div className="acct-row"><span className="acct-k">本周完成</span><span className="acct-v">{w.doneThisWeek.length} 项</span></div>
+              <div className="acct-row"><span className="acct-k">下周到期</span><span className="acct-v">{w.dueNextWeek.length} 项</span></div>
+              <div className="acct-row"><span className="acct-k">阻塞</span><span className="acct-v">{w.blocked.length} 项</span></div>
+              <div className="acct-row"><span className="acct-k">偏差条目</span><span className="acct-v">{w.deviations.length} 条</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

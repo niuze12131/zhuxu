@@ -1,0 +1,12 @@
+node_modules
+.next
+data
+backups
+screenshots
+test-results
+playwright-report
+.npm-cache
+.git
+*.log
+core.*
+tsconfig.tsbuildinfo

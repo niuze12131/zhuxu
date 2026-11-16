@@ -1,0 +1,341 @@
+<!-- page: id=workload | nav=团队负载 | group=全部项目 | icon=i-users | order=19 | pm=1 | title=团队负载 -->
+<section class="page" id="page-workload" data-page="workload" data-title="团队负载">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">团队负载</h1>
+      <div class="page-sub">
+        <span style="color:var(--amber);font-weight:600">仅项目经理可见</span>
+        <span class="dim">·</span>
+        跨 3 个进行中项目
+        <span class="dim">·</span>
+        6 名执行成员（不含销售 / 商务 / 行政）
+        <span class="dim">·</span>
+        本周已分配 170 h · 71%
+        <span class="dim">·</span>
+        <span style="color:var(--red);font-weight:600">1 人超载</span>
+        <span class="dim">·</span>
+        产能按 40 h/周/人
+      </div>
+    </div>
+    <div class="page-actions">
+      <div class="segmented" title="按周切换">
+        <button class="is-on">本周</button>
+        <button>下周</button>
+        <button>4 周</button>
+      </div>
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出排期</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">负载矩阵</div>
+          <span class="tiny dim">分配投入 ÷ 40 h 产能</span>
+          <div class="right">
+            <span class="badge badge-red" style="height:19px">1 人超载</span>
+          </div>
+        </div>
+
+        <div class="wl-grid">
+          <div class="wl-h">成员</div>
+          <div class="wl-h is-week is-now"><span>本周</span><b>10-26</b></div>
+          <div class="wl-h is-week"><span>下周</span><b>11-02</b></div>
+          <div class="wl-h is-week"><span>第 3 周</span><b>11-09</b></div>
+          <div class="wl-h is-week"><span>第 4 周</span><b>11-16</b></div>
+
+          <div class="wl-who">
+            <span class="avatar a-1">周</span>
+            <div class="who-t"><b>周维</b><span>项目经理</span></div>
+            <span class="badge badge-green">正常</span>
+          </div>
+          <div class="wl-cell is-now lv-ok">
+            <div class="hbar"><span class="track"><i style="width:66.7%"></i></span><span class="val">80%</span></div>
+            <div class="wl-hours">32 h</div>
+          </div>
+          <div class="wl-cell lv-ok">
+            <div class="hbar"><span class="track"><i style="width:70.8%"></i></span><span class="val">85%</span></div>
+            <div class="wl-hours">34 h</div>
+          </div>
+          <div class="wl-cell lv-ok">
+            <div class="hbar"><span class="track"><i style="width:66.7%"></i></span><span class="val">80%</span></div>
+            <div class="wl-hours">32 h</div>
+          </div>
+          <div class="wl-cell lv-ok">
+            <div class="hbar"><span class="track"><i style="width:58.3%"></i></span><span class="val">70%</span></div>
+            <div class="wl-hours">28 h</div>
+          </div>
+
+          <div class="wl-who">
+            <span class="avatar a-2">林</span>
+            <div class="who-t"><b>林岚</b><span>方案设计负责人</span></div>
+            <span class="badge badge-red">超载</span>
+          </div>
+          <div class="wl-cell is-now lv-over">
+            <div class="hbar"><span class="track"><i style="width:93.3%"></i></span><span class="val">112%</span></div>
+            <div class="wl-hours">45 h<span class="wl-flag">超载</span></div>
+          </div>
+          <div class="wl-cell lv-over">
+            <div class="hbar"><span class="track"><i style="width:87.5%"></i></span><span class="val">105%</span></div>
+            <div class="wl-hours">42 h<span class="wl-flag">超载</span></div>
+          </div>
+          <div class="wl-cell lv-full">
+            <div class="hbar"><span class="track"><i style="width:83.3%"></i></span><span class="val">100%</span></div>
+            <div class="wl-hours">40 h</div>
+          </div>
+          <div class="wl-cell lv-ok">
+            <div class="hbar"><span class="track"><i style="width:75%"></i></span><span class="val">90%</span></div>
+            <div class="wl-hours">36 h</div>
+          </div>
+
+          <div class="wl-who">
+            <span class="avatar a-3">陈</span>
+            <div class="who-t"><b>陈默</b><span>实施负责人</span></div>
+            <span class="badge badge-amber">满载</span>
+          </div>
+          <div class="wl-cell is-now lv-full">
+            <div class="hbar"><span class="track"><i style="width:79.2%"></i></span><span class="val">95%</span></div>
+            <div class="wl-hours">38 h</div>
+          </div>
+          <div class="wl-cell lv-full">
+            <div class="hbar"><span class="track"><i style="width:83.3%"></i></span><span class="val">100%</span></div>
+            <div class="wl-hours">40 h</div>
+          </div>
+          <div class="wl-cell lv-full">
+            <div class="hbar"><span class="track"><i style="width:83.3%"></i></span><span class="val">100%</span></div>
+            <div class="wl-hours">40 h</div>
+          </div>
+          <div class="wl-cell lv-ok">
+            <div class="hbar"><span class="track"><i style="width:75%"></i></span><span class="val">90%</span></div>
+            <div class="wl-hours">36 h</div>
+          </div>
+
+          <div class="wl-who">
+            <span class="avatar a-4">苏</span>
+            <div class="who-t"><b>苏昊</b><span>采购与合同</span></div>
+            <span class="badge badge-gray">空闲</span>
+          </div>
+          <div class="wl-cell is-now lv-idle">
+            <div class="hbar"><span class="track"><i style="width:35%"></i></span><span class="val">42%</span></div>
+            <div class="wl-hours">17 h</div>
+          </div>
+          <div class="wl-cell lv-idle">
+            <div class="hbar"><span class="track"><i style="width:25%"></i></span><span class="val">30%</span></div>
+            <div class="wl-hours">12 h</div>
+          </div>
+          <div class="wl-cell lv-idle">
+            <div class="hbar"><span class="track"><i style="width:33.3%"></i></span><span class="val">40%</span></div>
+            <div class="wl-hours">16 h</div>
+          </div>
+          <div class="wl-cell lv-idle">
+            <div class="hbar"><span class="track"><i style="width:29.2%"></i></span><span class="val">35%</span></div>
+            <div class="wl-hours">14 h</div>
+          </div>
+
+          <div class="wl-who">
+            <span class="avatar a-5">何</span>
+            <div class="who-t"><b>何静</b><span>质量与验收</span></div>
+            <span class="badge badge-green">正常</span>
+          </div>
+          <div class="wl-cell is-now lv-ok">
+            <div class="hbar"><span class="track"><i style="width:54.2%"></i></span><span class="val">65%</span></div>
+            <div class="wl-hours">26 h</div>
+          </div>
+          <div class="wl-cell lv-ok">
+            <div class="hbar"><span class="track"><i style="width:58.3%"></i></span><span class="val">70%</span></div>
+            <div class="wl-hours">28 h</div>
+          </div>
+          <div class="wl-cell lv-ok">
+            <div class="hbar"><span class="track"><i style="width:66.7%"></i></span><span class="val">80%</span></div>
+            <div class="wl-hours">32 h</div>
+          </div>
+          <div class="wl-cell lv-ok">
+            <div class="hbar"><span class="track"><i style="width:62.5%"></i></span><span class="val">75%</span></div>
+            <div class="wl-hours">30 h</div>
+          </div>
+
+          <div class="wl-who">
+            <span class="avatar a-6">赵</span>
+            <div class="who-t"><b>赵一鸣</b><span>技术顾问</span></div>
+            <span class="badge badge-gray">空闲</span>
+          </div>
+          <div class="wl-cell is-now lv-idle">
+            <div class="hbar"><span class="track"><i style="width:25%"></i></span><span class="val">30%</span></div>
+            <div class="wl-hours">12 h</div>
+          </div>
+          <div class="wl-cell lv-idle">
+            <div class="hbar"><span class="track"><i style="width:20.8%"></i></span><span class="val">25%</span></div>
+            <div class="wl-hours">10 h</div>
+          </div>
+          <div class="wl-cell lv-idle">
+            <div class="hbar"><span class="track"><i style="width:16.7%"></i></span><span class="val">20%</span></div>
+            <div class="wl-hours">8 h</div>
+          </div>
+          <div class="wl-cell lv-idle">
+            <div class="hbar"><span class="track"><i style="width:16.7%"></i></span><span class="val">20%</span></div>
+            <div class="wl-hours">8 h</div>
+          </div>
+        </div>
+
+        <div class="table-foot">
+          <div class="legend">
+            <span><i style="background:#c2c7d0"></i>60% 以下 空闲</span>
+            <span><i style="background:var(--c-phase-2)"></i>60–95% 正常</span>
+            <span><i style="background:var(--c-milestone-2)"></i>95–100% 满载</span>
+            <span><i style="background:var(--c-late)"></i>100% 以上 超载</span>
+          </div>
+          <span class="dim" style="margin-left:auto">条形以 120% 为满刻度，虚线为 100% 产能线</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">口径说明</div>
+          <div class="right"><span class="tiny dim">本周 2026-10-26 → 11-01</span></div>
+        </div>
+        <div class="card-body" style="padding-top:9px;padding-bottom:11px">
+          <div class="tiny muted" style="line-height:1.85">
+            利用率 = 已分配投入 ÷ 产能（40 h/周/人）。<b>跨项目汇总</b>：一个人的全部项目分配相加后再比产能，不按项目各算一遍。
+            只统计项目执行团队（项目经理 + 成员）；销售、商务、行政等不参与项目排期，不进本表。
+            本版不做工时登记，系统只维护计划口径的分配，不记录实际消耗。只读观察者不计入利用率。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">产能说明</div>
+          <div class="right"><span class="tiny dim">40 h/周/人</span></div>
+        </div>
+        <div class="card-body" style="padding-top:6px;padding-bottom:8px">
+          <div class="stat-line"><span class="k">执行成员</span><span class="v">6 人 <span class="dim" style="font-weight:400">· 不纳入销售/商务</span></span></div>
+          <div class="stat-line"><span class="k">周理论产能</span><span class="v">240 h</span></div>
+          <div class="stat-line"><span class="k">本周已分配</span><span class="v">170 h · 71%</span></div>
+          <div class="stat-line"><span class="k">超载 / 满载</span><span class="v"><span style="color:var(--red)">1 人</span> / <span style="color:var(--amber)">1 人</span></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">按项目分配</div>
+          <div class="right"><span class="tiny dim">本周合计</span><b class="strong" style="font-size:13px">170 h</b></div>
+        </div>
+        <div class="card-body" style="padding-top:12px;padding-bottom:12px">
+          <div class="wl-dist">
+            <span class="wl-k">滨江智慧园区平台</span>
+            <div class="hbar"><span class="track"><i style="width:63.5%"></i></span><span class="val">108 h</span></div>
+          </div>
+          <div class="wl-dist">
+            <span class="wl-k">办公园区网络改造</span>
+            <div class="hbar"><span class="track"><i style="width:24.7%"></i></span><span class="val">42 h</span></div>
+          </div>
+          <div class="wl-dist">
+            <span class="wl-k">园区安防运维外包</span>
+            <div class="hbar"><span class="track"><i style="width:11.8%"></i></span><span class="val">20 h</span></div>
+          </div>
+          <div class="divider" style="margin:11px 0 9px"></div>
+          <div class="row-between tiny dim"><span>归集口径</span><span>按项目计划分配，合计 170 h</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">超载建议</div>
+          <div class="right"><span class="badge badge-amber">1 条待确认</span></div>
+        </div>
+        <div class="card-body" style="padding-top:12px;padding-bottom:12px">
+          <div class="wl-advice">
+            <div class="row-between">
+              <span class="sm strong">转移 4 h · WP-0131</span>
+              <span class="tiny" style="color:var(--brand-700);font-weight:600">→ 苏昊</span>
+            </div>
+            <div class="tiny muted mt-2" style="line-height:1.7">
+              陈默 95% → 85%，苏昊 42% → 52%；硬件到货与部署的现场交接可由苏昊协助。
+            </div>
+          </div>
+          <div class="tiny muted mt-3" style="line-height:1.7">
+            林岚 112% 且 WP-0112 已超期 12 天，本周不再追加新任务。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* 60 · 团队负载页面级样式 · 全部限定在 #page-workload 内 */
+    #page-workload .wl-grid {
+      display: grid;
+      grid-template-columns: 198px repeat(4, minmax(0, 1fr));
+    }
+    #page-workload .wl-h {
+      display: flex; align-items: baseline; gap: 5px;
+      padding: 7px 10px;
+      font-size: 10.5px; color: var(--text-3); white-space: nowrap;
+      background: var(--paper-2);
+      border-bottom: 1px solid var(--line);
+    }
+    #page-workload .wl-h b { font-size: 11px; font-weight: 600; color: var(--text-2); letter-spacing: -0.01em; }
+    #page-workload .wl-h.is-week { justify-content: space-between; border-left: 1px solid var(--line-2); }
+    #page-workload .wl-h.is-now { background: #f0f7f4; color: var(--brand-700); }
+    #page-workload .wl-h.is-now b { color: var(--brand-700); }
+    #page-workload .wl-who {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px; min-width: 0;
+      border-bottom: 1px solid var(--line-2);
+    }
+    #page-workload .wl-who .who-t { min-width: 0; line-height: 1.3; }
+    #page-workload .wl-who .who-t b { display: block; font-size: 12px; font-weight: 600; }
+    #page-workload .wl-who .who-t span {
+      display: block; font-size: 10px; color: var(--text-3);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    #page-workload .wl-who .badge { margin-left: auto; height: 17px; flex: none; }
+    #page-workload .wl-cell {
+      display: flex; flex-direction: column; justify-content: center; gap: 5px;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line-2);
+      border-left: 1px solid var(--line-2);
+    }
+    #page-workload .wl-cell.is-now { background: #f4faf7; }
+    #page-workload .wl-cell .hbar { gap: 7px; }
+    #page-workload .wl-cell .hbar .track { height: 10px; border-radius: 3px; position: relative; }
+    #page-workload .wl-cell .hbar .track::after {
+      content: ""; position: absolute; top: -2px; bottom: -2px; left: 83.3333%;
+      width: 1px;
+      background-image: linear-gradient(to bottom, #98a1ae 0 3px, transparent 3px 5px);
+      background-size: 1px 5px; background-repeat: repeat-y;
+      opacity: 0.75;
+    }
+    #page-workload .wl-cell .hbar .val { width: 38px; font-size: 10.5px; }
+    #page-workload .wl-hours {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 10px; color: var(--text-4);
+      font-variant-numeric: tabular-nums;
+    }
+    #page-workload .wl-flag { color: var(--red); font-weight: 600; }
+    #page-workload .lv-idle .track i { background: #c2c7d0; }
+    #page-workload .lv-ok .track i { background: var(--c-phase-2); }
+    #page-workload .lv-full .track i { background: var(--c-milestone-2); }
+    #page-workload .lv-over .track i { background: var(--c-late); }
+    #page-workload .wl-dist { display: flex; align-items: center; gap: 8px; }
+    #page-workload .wl-dist + .wl-dist { margin-top: 9px; }
+    #page-workload .wl-k {
+      flex: none; width: 86px; font-size: 11px; color: var(--text-2);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    #page-workload .wl-dist .hbar { flex: 1; min-width: 0; gap: 7px; }
+    #page-workload .wl-dist .track { height: 8px; border-radius: 3px; }
+    #page-workload .wl-dist .val { width: 34px; font-size: 10.5px; }
+    #page-workload .wl-dist.is-other .wl-k { color: var(--text-3); }
+    #page-workload .wl-dist.is-other .track { background: #eef0f3; }
+    #page-workload .wl-dist.is-other .track i { background: #aab1bd; }
+    #page-workload .wl-advice {
+      padding: 9px 10px;
+      background: var(--amber-50); border: 1px solid var(--amber-line);
+      border-radius: var(--radius-sm);
+    }
+  </style>
+</section>

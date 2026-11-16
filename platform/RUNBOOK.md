@@ -1,0 +1,146 @@
+# 筑序平台 · 运行手册
+
+> 设计基线：[../docs/07-设计冻结说明.md](../docs/07-设计冻结说明.md)
+> 架构与选型：[../docs/08-架构分析与技术选型.md](../docs/08-架构分析与技术选型.md)
+> 数据库设计：[../docs/09-数据库设计.md](../docs/09-数据库设计.md)
+
+---
+
+## 1. 现状
+
+| 项 | 值 |
+|---|---|
+| 路由 | 19 条页面 + 3 条 API（health / search / export / import-template） |
+| 数据模型 | 40 张表（Prisma schema，SQLite WAL） |
+| 页面 | 工作台、项目总览、到期提醒、维保、负载、概览、工作包（列表/详情/导入）、时间线、看板、风险、漏洞、需求、交付物、周报、成员、文档、讨论区（列表/详情）、会议（列表/详情）、我的账户、平台设置 |
+| 能力 | 认证与会话、36 行权限矩阵、乐观锁、软删除与回收站、审计、保存视图、列设置、批量+撤销、导入导出、周报快照、⌘K 检索、9 套皮肤 |
+| 测试 | 单测 9 + E2E 63（合计 72） |
+
+## 2. 本地启动
+
+```bash
+cd platform
+cp .env.example .env            # 仓库不提交 .env
+npm install
+npx prisma generate
+npx prisma db push              # 建库 platform/data/zhuxu.sqlite
+npm run db:seed                 # 6 用户 / 8 项目 / 19 工作包 / 台账全量
+npm run dev                     # http://localhost:3100
+```
+
+演示账号：`zhou.wei@zhuxu.cn` / `zhuxu@2026`（其余 5 人同密码，角色见 `docs/04`）。
+
+## 3. 数据库
+
+| 操作 | 命令 |
+|---|---|
+| 结构同步（开发） | `npx prisma db push` |
+| 结构变更（正式） | `npx prisma migrate dev --name xxx` |
+| 部署迁移 | `npx prisma migrate deploy` |
+| 查看数据 | `npm run db:studio` |
+| 热备份 | `sqlite3 data/zhuxu.sqlite ".backup backups/zhuxu-$(date +%F).sqlite"` |
+| 恢复 | 停服 → 用备份覆盖 `data/zhuxu.sqlite` → 启服 |
+
+改字段类型时 SQLite 不支持 `ALTER COLUMN`，Prisma 会生成「建新表→迁数据→改名」脚本，务必在预发库演练。
+
+## 4. 测试
+
+```bash
+npm test                 # 单测：权限矩阵 36 行 + 提醒分桶（9 条）
+npm run test:e2e         # E2E：63 条（自建 data/test.sqlite，不污染开发库）
+npm run test:all         # 两者一起（72 条，约 90 秒）
+SHOTS=1 npx playwright test screenshots.spec.ts   # 生成页面截图到 screenshots/
+```
+
+E2E 复用系统 Chrome（`CHROME_PATH` 可覆盖）；CI 中装 Playwright 自带 Chromium 后删掉 `executablePath`。
+
+## 4.5 持续集成
+
+`.github/workflows/ci.yml`，推送到 GitHub 后自动跑：
+
+| Job | 内容 |
+|---|---|
+| `check` | `npm ci` → `prisma generate` → `typecheck` → `vitest` → `playwright install chromium` → `test:e2e`（独立 `data/test.sqlite`） |
+| `build` | `npm run build` + `docker build` |
+
+本地等价：`npm run ci`（类型检查 + 单测 + E2E）。
+E2E 的浏览器与测试库路径都可覆盖：`CHROME_PATH` / `E2E_PORT` / `TEST_DB_URL`。
+
+## 5. 部署
+
+```bash
+cd ..                   # 仓库根目录，compose 与 .env 都在这里
+cp .env.example .env    # 至少设置 SESSION_SECRET
+docker compose up -d --build
+curl http://127.0.0.1:3000/api/health     # {"ok":true,"db":"up"}
+```
+
+四个服务：`app`（应用）/ `worker`（发件箱投递）/ `cleanup`（保留期清理）/ `backup`（每日 VACUUM INTO 备份）。
+
+- 容器内 `prisma db push` 保证结构最新；正式发布建议改为 `migrate deploy`。
+- 数据与备份挂载到宿主机 `platform/data`、`platform/backups`；备份用 `scripts/backup.mjs`（`VACUUM INTO`，WAL 下比 `cp` 安全），保留 14 天。
+- 前置 Nginx 负责 HTTPS 与域名，应用只监听 3000。
+
+## 6. 日常运维
+
+| 场景 | 做法 |
+|---|---|
+| 查看日志 | `docker compose logs -f app`（pino JSON，含 requestId） |
+| 健康检查 | `GET /api/health`（DB 可读 + storage 可写） |
+| 回滚 | 拉上一版镜像 + 用对应备份覆盖数据库（迁移不可逆时） |
+| 磁盘告警 | `data/` 增长主要来自附件；清理归档项目前先导出 |
+| 会话异常 | 平台设置 → 成员目录 → 或让用户「我的账户」踢出设备 |
+| 保留期清理 | `npm run cleanup`（默认 30 天，`RETENTION_DAYS` 可调）；也可在平台设置点「立即清理」；compose 有 `cleanup` 每日服务 |
+| 演示数据重置 | `npm run demo:reset`（删库 + 清附件 + 重建 + 种子；会清掉上传文件） |
+| 代码规范 | `npm run lint`（`--max-warnings 0`，CI 与本地一致） |
+| 打印交付 | 周报 / 风险 / 漏洞 / 需求页「打印 / 存 PDF」，打印样式自动隐藏导航与操作区 |
+
+## 6.5 通知发件箱
+
+| 项 | 说明 |
+|---|---|
+| 入箱 | 业务动作（关闭漏洞/需求、验收）调用 `enqueueNotify`，按 `UserPreference.notify` 的 15 键决定是否进 `Outbox` |
+| 投递 | `POST /api/outbox/dispatch`，管理员会话或 `OUTBOX_TOKEN` 头 |
+| 钉钉关键词 | 自定义关键词填 **筑序**（所有出站消息以「【筑序】」开头），或改用「加签 / IP 白名单」 |
+| 通道配置 | **平台设置 → 通知通道**：选「模拟 / Webhook / Resend」，填地址与密钥并勾选启用；密钥 AES-256-GCM 加密存 `IntegrationConfig`，页面只显示「已配置」 |
+| 通道 | 启用且配置完整时真实投递（Webhook POST / Resend API）；否则标记 `simulated`；失败记 `failed` + 原因 |
+| 自动投递 | `npm run worker`（常驻，每 60 秒一轮）；或 compose 的 `worker` 服务；手动补发 `OUTBOX_ONCE=1 node scripts/outbox-worker.mjs` |
+| 查看 | 平台设置 → 通知发件箱（最近 10 条 + 待投递数） |
+
+## 7. 已知限制
+
+1. **单实例**：SQLite 单写，不能多副本；需要多实例时按 `docs/09 §8` 迁 PostgreSQL。
+2. **通知只落站内**：`Notification` 已建，邮件/IM 通道待接（`notify` 15 键已就绪）。
+3. **附件上传未实现**：`Attachment` 表就绪，文档库当前只有元数据。
+4. **导入仅 CSV**：xlsx 排在后续。
+5. **审计日志无导出**：页面可查最近 12 条，导出待补。
+
+## 8. 目录结构
+
+```
+platform/
+├─ app/                 Next App Router（页面 + API + Server Actions）
+│  ├─ (auth)/login/     登录、退出
+│  ├─ (app)/            应用内 19 个页面
+│  └─ api/              health / search / export / import-template
+├─ components/          shell、命令面板、图标 sprite、导出菜单
+├─ lib/
+│  ├─ auth.ts           会话与当前用户
+│  ├─ db.ts             Prisma 单例
+│  ├─ data/             查询层（列表/详情/聚合）
+│  └─ domain/           权限矩阵、提醒聚合、周报、CSV
+├─ prisma/              schema + seed
+├─ styles/              app.css（原型样式复用）+ skins.css（9 套皮肤）
+├─ tests/               单测 + tests/e2e
+├─ screenshots/         页面截图
+├─ Dockerfile
+└─ docker-compose.yml
+```
+
+## 9. 下一步
+
+1. 附件上传（`Attachment` + 本地/对象存储）
+2. 邮件与 IM 通知（`outbox` + 15 键偏好）
+3. 导入支持 xlsx、导出支持 xlsx
+4. 审计日志筛选与导出
+5. 多实例部署前的 PostgreSQL 迁移演练

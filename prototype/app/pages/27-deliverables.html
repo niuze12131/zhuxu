@@ -1,0 +1,322 @@
+<!-- page: id=deliverables | nav=交付物验收 | group=当前项目 | icon=i-award | order=70 | title=交付物与验收 | count=1 -->
+<section class="page" id="page-deliverables" data-page="deliverables" data-title="交付物与验收">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">交付物与验收 <span class="badge badge-outline" style="font-weight:500">共 10 项</span></h1>
+      <div class="page-sub">
+        已验收 4 <span class="dim">·</span> 待验收 1 <span class="dim">·</span> 待提交 5
+        <span class="dim">·</span>
+        验收一次通过率 100%
+        <span class="dim">·</span>
+        竣工验收单签署后自动起算 12 个月质保
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出交付物清单</button>
+      <button class="btn btn-primary btn-sm"><svg><use href="#i-plus"/></svg>新建交付物</button>
+    </div>
+  </div>
+
+  <div class="grid-4 mb-3">
+    <div class="card kpi">
+      <div class="kpi-label">交付物</div>
+      <div class="kpi-value"><b>10</b><span>项</span></div>
+      <div class="kpi-meta">覆盖 5 个阶段 · 全部挂在工作包上</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">已验收</div>
+      <div class="kpi-value"><b style="color:var(--brand)" data-kpi="accepted">4</b><span>项</span></div>
+      <div class="progress mt-2"><i style="width:40%"></i></div>
+      <div class="kpi-meta">最近：供应商比选报告 · 10-09</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">待验收</div>
+      <div class="kpi-value"><b style="color:var(--amber)" data-kpi="pending">1</b><span>项</span></div>
+      <div class="kpi-meta">子系统详细设计（第一批）· 甲方 11-03 前确认</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">待提交</div>
+      <div class="kpi-value"><b data-kpi="todo">5</b><span>项</span></div>
+      <div class="kpi-meta">最近 11-06 详细设计第二批</div>
+    </div>
+  </div>
+
+  <div class="stack">
+      <div class="toolbar">
+        <label class="search" style="width:220px;background:#fff;border-color:var(--line)">
+          <svg><use href="#i-search"/></svg>
+          <input type="text" placeholder="搜索交付物或工作包…">
+        </label>
+        <button class="chip is-toggle is-on">全部 10</button>
+        <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-info)"></span>待验收 1</button>
+        <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-muted)"></span>待提交 5</button>
+        <button class="chip is-toggle"><span class="chip-dot" style="background:var(--c-done-2)"></span>已验收 4</button>
+        <div class="grow"></div>
+        <div class="segmented" title="分组">
+          <button class="is-on">按阶段</button>
+          <button>按状态</button>
+          <button>按负责人</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width:31%">交付物</th>
+                <th style="width:70px">类型</th>
+                <th style="width:150px">关联工作包</th>
+                <th style="width:88px">负责人</th>
+                <th style="width:88px">应交付</th>
+                <th style="width:84px">状态</th>
+                <th>验收人 / 日期</th>
+                <th class="col-actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row">
+                <td colspan="8">
+                  <div class="row-between">
+                    <div class="row" style="gap:8px"><span class="twist"><svg><use href="#i-chevron-down"/></svg></span>阶段 1 · 立项与调研<span class="count">2 项 · 已验收</span></div>
+                    <span class="tiny dim">2026-08-03 → 09-12</span>
+                  </div>
+                </td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-01">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-file"/></svg></span><div><div class="strong">需求规格说明书 v1.2</div><div class="tiny dim">含 32 项接口清单 · 附件 2</div></div></div></td>
+                <td><span class="badge badge-outline">文档</span></td>
+                <td><span class="mono dim">WP-0102</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-2">林</span>林岚</span></td>
+                <td class="dim">2026-09-08</td>
+                <td><span class="badge badge-green"><i class="badge-dot" style="background:var(--c-done-2)"></i>已验收</span></td>
+                <td class="sm">王珂 <span class="dim">· 2026-09-12</span></td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-02">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-file"/></svg></span><div><div class="strong">需求确认评审纪要</div><div class="tiny dim">5 条决议 · 已完成闭环</div></div></div></td>
+                <td><span class="badge badge-outline">文档</span></td>
+                <td><span class="mono dim">WP-0103</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-1">周</span>周维</span></td>
+                <td class="dim">2026-09-12</td>
+                <td><span class="badge badge-green"><i class="badge-dot" style="background:var(--c-done-2)"></i>已验收</span></td>
+                <td class="sm">王珂 <span class="dim">· 2026-09-12</span></td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+
+              <tr class="group-row">
+                <td colspan="8">
+                  <div class="row-between">
+                    <div class="row" style="gap:8px"><span class="twist"><svg><use href="#i-chevron-down"/></svg></span>阶段 2 · 方案设计<span class="count">3 项 · 1 已验收 / 1 待验收 / 1 待提交</span></div>
+                    <span class="tiny dim">2026-09-01 → 11-06</span>
+                  </div>
+                </td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-03">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-file"/></svg></span><div><div class="strong">总体架构方案 v0.9</div><div class="tiny dim">含单点登录对接说明</div></div></div></td>
+                <td><span class="badge badge-outline">文档</span></td>
+                <td><span class="mono dim">WP-0111</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-2">林</span>林岚</span></td>
+                <td class="dim">2026-09-25</td>
+                <td><span class="badge badge-green"><i class="badge-dot" style="background:var(--c-done-2)"></i>已验收</span></td>
+                <td class="sm">王珂 <span class="dim">· 2026-09-28</span></td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-04" class="is-selected">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-file"/></svg></span><div><div class="strong">子系统详细设计（第一批）</div><div class="tiny dim">弱电与网络 · 10-31 已提交</div></div></div></td>
+                <td><span class="badge badge-outline">文档</span></td>
+                <td><span class="mono dim">WP-0112</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-2">林</span>林岚</span></td>
+                <td class="dim">2026-10-31</td>
+                <td><span class="badge badge-blue"><i class="badge-dot" style="background:var(--c-info)"></i>待验收</span></td>
+                <td class="sm">王珂 <span class="dim">· 待确认（11-03 前）</span></td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-05">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-file"/></svg></span><div><div class="strong">子系统详细设计（第二批）</div><div class="tiny dim">能耗与通行 · 待点位确认</div></div></div></td>
+                <td><span class="badge badge-outline">文档</span></td>
+                <td><span class="mono dim">WP-0112</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-2">林</span>林岚</span></td>
+                <td class="dim">2026-11-06</td>
+                <td><span class="badge badge-gray"><i class="badge-dot" style="background:var(--c-muted)"></i>待提交</span></td>
+                <td class="dim sm">—</td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+
+              <tr class="group-row">
+                <td colspan="8">
+                  <div class="row-between">
+                    <div class="row" style="gap:8px"><span class="twist"><svg><use href="#i-chevron-down"/></svg></span>阶段 3 · 采购与合同<span class="count">1 项 · 已验收</span></div>
+                    <span class="tiny dim">2026-09-15 → 10-28</span>
+                  </div>
+                </td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-06">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-file"/></svg></span><div><div class="strong">供应商比选报告</div><div class="tiny dim">3 家评分与结论</div></div></div></td>
+                <td><span class="badge badge-outline">文档</span></td>
+                <td><span class="mono dim">WP-0121</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-4">苏</span>苏昊</span></td>
+                <td class="dim">2026-10-09</td>
+                <td><span class="badge badge-green"><i class="badge-dot" style="background:var(--c-done-2)"></i>已验收</span></td>
+                <td class="sm">周维 <span class="dim">· 2026-10-09</span></td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+
+              <tr class="group-row">
+                <td colspan="8">
+                  <div class="row-between">
+                    <div class="row" style="gap:8px"><span class="twist"><svg><use href="#i-chevron-down"/></svg></span>阶段 4 · 实施与集成<span class="count">2 项 · 待提交</span></div>
+                    <span class="tiny dim">2026-10-19 → 12-05</span>
+                  </div>
+                </td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-07">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-timeline"/></svg></span><div><div class="strong">硬件到货清单与验收单</div><div class="tiny dim">网关 / 交换机 / 机柜</div></div></div></td>
+                <td><span class="badge badge-amber">硬件</span></td>
+                <td><span class="mono dim">WP-0131</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+                <td class="dim">2026-11-13</td>
+                <td><span class="badge badge-gray"><i class="badge-dot" style="background:var(--c-muted)"></i>待提交</span></td>
+                <td class="dim sm">—</td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-08">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-file"/></svg></span><div><div class="strong">平台部署与数据迁移报告</div><div class="tiny dim">含迁移前后数据校验</div></div></div></td>
+                <td><span class="badge badge-outline">文档</span></td>
+                <td><span class="mono dim">WP-0132</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-3">陈</span>陈默</span></td>
+                <td class="dim">2026-11-20</td>
+                <td><span class="badge badge-gray"><i class="badge-dot" style="background:var(--c-muted)"></i>待提交</span></td>
+                <td class="dim sm">—</td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+
+              <tr class="group-row">
+                <td colspan="8">
+                  <div class="row-between">
+                    <div class="row" style="gap:8px"><span class="twist"><svg><use href="#i-chevron-down"/></svg></span>阶段 5 · 试运行与验收<span class="count">2 项 · 待提交</span></div>
+                    <span class="tiny dim">2026-11-23 → 12-31</span>
+                  </div>
+                </td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-09">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon"><svg><use href="#i-file"/></svg></span><div><div class="strong">试运行报告</div><div class="tiny dim">19 天连续运行记录</div></div></div></td>
+                <td><span class="badge badge-outline">文档</span></td>
+                <td><span class="mono dim">WP-0142</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-5">何</span>何静</span></td>
+                <td class="dim">2026-12-18</td>
+                <td><span class="badge badge-gray"><i class="badge-dot" style="background:var(--c-muted)"></i>待提交</span></td>
+                <td class="dim sm">—</td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+              <tr data-zx-kind="deliverable" data-zx-id="D-10">
+                <td><div class="row" style="gap:8px"><span class="wp-type-icon" style="color:var(--c-milestone)"><svg><use href="#i-award"/></svg></span><div><div class="strong">竣工验收单（含 12 个月质保承诺）</div><div class="tiny dim">签署即质保起算</div></div></div></td>
+                <td><span class="badge badge-violet">验收</span></td>
+                <td><span class="mono dim">WP-0143</span></td>
+                <td><span class="row" style="gap:5px"><span class="avatar avatar-sm a-1">周</span>周维</span></td>
+                <td class="dim">2026-12-26</td>
+                <td><span class="badge badge-gray"><i class="badge-dot" style="background:var(--c-muted)"></i>待提交</span></td>
+                <td class="dim sm">—</td>
+                <td class="col-actions"><button class="icon-btn" style="width:24px;height:24px"><svg><use href="#i-more"/></svg></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span>共 10 项 · 已验收 4 · 待验收 1 · 待提交 5</span>
+          <span class="dim">·</span>
+          <span>验收一次通过率 100%</span>
+          <span class="dim">·</span>
+          <span>点击任意行查看验收单</span>
+        </div>
+      </div>
+
+    <div class="grid-2 mt-3">
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><div class="card-title">验收流程</div><div class="right"><span class="tiny dim">3 步</span></div></div>
+          <div class="card-body">
+            <div class="dlv-flow">
+              <div class="is-done"><b>1</b><span>提交交付物</span><em>负责人上传附件并提交验收</em></div>
+              <div class="is-now"><b>2</b><span>录入验收结果</span><em>甲方线下验收，项目经理在系统里代录通过 / 不通过</em></div>
+              <div><b>3</b><span>自动进入维保</span><em>竣工验收单通过即写入质保起止（+12 个月）</em></div>
+            </div>
+            <div class="divider" style="margin:12px 0"></div>
+            <div class="tiny dim" style="line-height:1.7">系统不设甲方账号：验收在系统外完成，PM 在这里点一次「已验收通过」即可；录入后不可撤回，如需更正只能作废并重新提交。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">质保联动</div><div class="right"><span class="tiny dim">自动</span></div></div>
+          <div class="card-body tight">
+            <div class="stat-line"><span class="k">质保起算</span><span class="v">验收通过日期</span></div>
+            <div class="stat-line"><span class="k">预计验收</span><span class="v">2026-12-26</span></div>
+            <div class="stat-line"><span class="k">预计质保期</span><span class="v">2026-12-26 → 2027-12-25</span></div>
+            <div class="stat-line"><span class="k">当前状态</span><span class="v dim">未进入质保</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><div class="card-title">待处理验收</div><div class="right"><span class="badge badge-amber">1 条</span></div></div>
+          <div class="card-body" style="padding-top:6px;padding-bottom:8px">
+            <div class="row-between" style="padding:8px 0">
+              <div>
+                <div class="sm strong">子系统详细设计（第一批）</div>
+                <div class="tiny dim mt-2">10-31 提交 · 甲方 11-03 前确认 · 已等待 2 天</div>
+              </div>
+              <span class="badge badge-blue">待验收</span>
+            </div>
+            <button class="btn btn-primary btn-sm btn-block mt-2" data-zx-open="deliverable:D-04">录入验收结果</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">最近验收记录</div></div>
+          <div class="card-body" style="padding-top:4px;padding-bottom:6px">
+            <div class="feed">
+              <div class="feed-item">
+                <span class="avatar avatar-sm a-4">苏</span>
+                <div class="body"><p><b>供应商比选报告</b> 验收通过 · 周维录入</p><div class="time">10-09 15:22</div></div>
+              </div>
+              <div class="feed-item">
+                <span class="avatar avatar-sm a-2">林</span>
+                <div class="body"><p><b>总体架构方案 v0.9</b> 验收通过 · 周维录入</p><div class="time">09-28 10:40</div></div>
+              </div>
+              <div class="feed-item">
+                <span class="avatar avatar-sm a-1">周</span>
+                <div class="body"><p><b>需求确认评审纪要</b> 验收通过 · 周维录入</p><div class="time">09-12 16:00</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    #page-deliverables .dlv-flow { display: flex; flex-direction: column; gap: 10px; }
+    #page-deliverables .dlv-flow > div {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: 9px;
+      align-items: center;
+    }
+    #page-deliverables .dlv-flow b {
+      grid-row: span 2;
+      display: grid; place-items: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--canvas-2); color: var(--text-3);
+      font-size: 10px; font-weight: 600;
+    }
+    #page-deliverables .dlv-flow span { font-size: 12px; font-weight: 600; }
+    #page-deliverables .dlv-flow em {
+      font-style: normal; font-size: 10.5px; color: var(--text-3);
+    }
+    #page-deliverables .dlv-flow .is-done b { background: var(--brand); color: #fff; }
+    #page-deliverables .dlv-flow .is-now b { background: var(--amber); color: #fff; }
+    #page-deliverables table.data td { vertical-align: middle; }
+  </style>
+</section>

@@ -1,0 +1,336 @@
+<!-- page: id=reqbug | nav=需求登记 | group=当前项目 | icon=i-bug | order=67 | count=11 | title=需求登记 -->
+<section class="page" id="page-reqbug" data-page="reqbug" data-title="需求登记">
+  <div class="page-head">
+    <div class="titles">
+      <h1 class="page-title">需求登记 <span class="badge badge-outline" style="font-weight:500">15 条</span></h1>
+      <div class="page-sub">
+        需求 9 · 缺陷 6
+        <span class="dim">·</span>
+        待评估 2 · 开发中 2 · 未关闭缺陷 4
+        <span class="dim">·</span>
+        <span style="color:var(--red);font-weight:600">REQ-09 逾期 1 天 · BUG-03 今天到期</span>
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost btn-sm"><svg><use href="#i-download"/></svg>导出登记表</button>
+      <button class="btn btn-primary btn-sm" data-reqbug-new><svg><use href="#i-plus"/></svg>登记</button>
+    </div>
+  </div>
+
+  <div class="grid-4 mb-3">
+    <div class="card kpi">
+      <div class="kpi-label">需求总数</div>
+      <div class="kpi-value"><b>9</b><span>条</span></div>
+      <div class="kpi-meta">待评估 2 · 已确认 3 · 开发中 2</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">未关闭缺陷</div>
+      <div class="kpi-value"><b style="color:var(--red)">4</b><span>条</span></div>
+      <div class="kpi-meta">严重 2 · 一般 1 · 待确认 1</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">本周交付需求</div>
+      <div class="kpi-value"><b>2</b><span>条</span></div>
+      <div class="kpi-meta">V1.2 范围内 · 11-15 前</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">按期率</div>
+      <div class="kpi-value"><b>83</b><span>%</span></div>
+      <div class="kpi-meta">近 30 天 · 1 条缺陷逾期</div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="stack">
+      <div class="toolbar">
+        <label class="search" style="width:220px">
+          <svg><use href="#i-search"/></svg>
+          <input type="text" placeholder="搜索标题、模块或编号…">
+        </label>
+        <div class="chips">
+          <button class="chip is-on">全部 15</button>
+          <button class="chip">需求 9</button>
+          <button class="chip">缺陷 6</button>
+        </div>
+        <div class="right">
+          <div class="segmented">
+            <button class="is-on">全部状态</button>
+            <button>待处理</button>
+            <button>进行中</button>
+            <button>已关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width:78px">编号</th>
+                <th>标题与模块</th>
+                <th style="width:56px">类型</th>
+                <th style="width:64px">来源</th>
+                <th style="width:56px">级别</th>
+                <th style="width:70px">状态</th>
+                <th style="width:64px">负责人</th>
+                <th style="width:64px">版本</th>
+                <th style="width:74px" class="col-num">日期</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-zx-kind="reqbug" data-zx-id="REQ-01">
+                <td class="cell-num mono">REQ-01</td>
+                <td><div class="strong">大屏驾驶舱增加能耗同比分析</div><div class="tiny dim">能耗监测 · 甲方</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">甲方</td>
+                <td><span class="badge badge-amber">高</span></td>
+                <td><span class="badge badge-green">已确认</span></td>
+                <td class="sm">周维</td>
+                <td class="sm mono">V1.2</td>
+                <td class="col-num sm dim">11-15</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="REQ-02">
+                <td class="cell-num mono">REQ-02</td>
+                <td><div class="strong">门禁记录支持按楼栋导出</div><div class="tiny dim">通行管理 · 甲方</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">甲方</td>
+                <td><span class="badge badge-gray">中</span></td>
+                <td><span class="badge badge-blue">开发中</span></td>
+                <td class="sm">陈默</td>
+                <td class="sm mono">V1.2</td>
+                <td class="col-num sm dim">11-20</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="REQ-03">
+                <td class="cell-num mono">REQ-03</td>
+                <td><div class="strong">移动端支持工单拍照上传</div><div class="tiny dim">工单系统 · 内部</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">内部</td>
+                <td><span class="badge badge-gray">中</span></td>
+                <td><span class="badge badge-gray">待评估</span></td>
+                <td class="sm">林岚</td>
+                <td class="sm mono dim">—</td>
+                <td class="col-num sm dim">待定</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="REQ-04">
+                <td class="cell-num mono">REQ-04</td>
+                <td><div class="strong">访客预约增加审批流</div><div class="tiny dim">通行管理 · 甲方</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">甲方</td>
+                <td><span class="badge badge-amber">高</span></td>
+                <td><span class="badge badge-gray">待评估</span></td>
+                <td class="sm">周维</td>
+                <td class="sm mono dim">—</td>
+                <td class="col-num sm dim">待定</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="REQ-05">
+                <td class="cell-num mono">REQ-05</td>
+                <td><div class="strong">能耗报表支持自定义时间范围</div><div class="tiny dim">能耗监测 · 验收</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">验收</td>
+                <td><span class="badge badge-outline">低</span></td>
+                <td><span class="badge badge-green">已确认</span></td>
+                <td class="sm">何静</td>
+                <td class="sm mono">V1.3</td>
+                <td class="col-num sm dim">11-04</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="REQ-06">
+                <td class="cell-num mono">REQ-06</td>
+                <td><div class="strong">视频巡检增加截图留存</div><div class="tiny dim">安防监控 · 甲方</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">甲方</td>
+                <td><span class="badge badge-gray">中</span></td>
+                <td><span class="badge badge-green">已上线</span></td>
+                <td class="sm">林岚</td>
+                <td class="sm mono">V1.1</td>
+                <td class="col-num sm dim">09-30</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="REQ-07">
+                <td class="cell-num mono">REQ-07</td>
+                <td><div class="strong">短信通知模板可配置</div><div class="tiny dim">平台能力 · 内部</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">内部</td>
+                <td><span class="badge badge-outline">低</span></td>
+                <td><span class="badge badge-red">已拒绝</span></td>
+                <td class="sm">周维</td>
+                <td class="sm mono dim">—</td>
+                <td class="col-num sm dim">—</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="REQ-08">
+                <td class="cell-num mono">REQ-08</td>
+                <td><div class="strong">支持第三方系统单点登录</div><div class="tiny dim">平台能力 · 甲方</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">甲方</td>
+                <td><span class="badge badge-amber">高</span></td>
+                <td><span class="badge badge-blue">开发中</span></td>
+                <td class="sm">苏昊</td>
+                <td class="sm mono">V1.3</td>
+                <td class="col-num sm dim">12-20</td>
+              </tr>
+<tr data-zx-kind="reqbug" data-zx-id="REQ-09">
+                <td class="cell-num mono">REQ-09</td>
+                <td><div class="strong">大屏首页增加项目 Logo 与标语</div><div class="tiny dim">能耗监测 · 验收</div></td>
+                <td><span class="badge badge-blue">需求</span></td>
+                <td class="sm dim">验收</td>
+                <td><span class="badge badge-gray">中</span></td>
+                <td><span class="badge badge-green">已确认</span></td>
+                <td class="sm">周维</td>
+                <td class="sm mono">V1.2</td>
+                <td class="col-num"><span class="badge badge-red">逾期 1 天</span></td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="BUG-01">
+                <td class="cell-num mono">BUG-01</td>
+                <td><div class="strong">能耗看板加载超过 8 秒（4K 大屏）</div><div class="tiny dim">能耗监测 · 测试</div></td>
+                <td><span class="badge badge-violet">缺陷</span></td>
+                <td class="sm dim">测试</td>
+                <td><span class="badge badge-red">严重</span></td>
+                <td><span class="badge badge-amber">修复中</span></td>
+                <td class="sm">林岚</td>
+                <td class="sm mono">V1.2</td>
+                <td class="col-num sm dim">10-31</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="BUG-02">
+                <td class="cell-num mono">BUG-02</td>
+                <td><div class="strong">门禁记录导出缺少楼栋列</div><div class="tiny dim">通行管理 · 验收</div></td>
+                <td><span class="badge badge-violet">缺陷</span></td>
+                <td class="sm dim">验收</td>
+                <td><span class="badge badge-gray">一般</span></td>
+                <td><span class="badge badge-blue">待验证</span></td>
+                <td class="sm">陈默</td>
+                <td class="sm mono">V1.2</td>
+                <td class="col-num sm dim">11-02</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="BUG-03">
+                <td class="cell-num mono">BUG-03</td>
+                <td><div class="strong">工单审批后列表状态未刷新</div><div class="tiny dim">工单系统 · 现场</div></td>
+                <td><span class="badge badge-violet">缺陷</span></td>
+                <td class="sm dim">现场</td>
+                <td><span class="badge badge-red">严重</span></td>
+                <td><span class="badge badge-amber">修复中</span></td>
+                <td class="sm">何静</td>
+                <td class="sm mono">V1.2</td>
+                <td class="col-num"><span class="badge badge-amber">今天到期</span></td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="BUG-04">
+                <td class="cell-num mono">BUG-04</td>
+                <td><div class="strong">视频回放偶发黑屏 2 秒</div><div class="tiny dim">安防监控 · 现场</div></td>
+                <td><span class="badge badge-violet">缺陷</span></td>
+                <td class="sm dim">现场</td>
+                <td><span class="badge badge-gray">一般</span></td>
+                <td><span class="badge badge-gray">待确认</span></td>
+                <td class="sm">林岚</td>
+                <td class="sm mono dim">—</td>
+                <td class="col-num sm dim">11-05</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="BUG-05">
+                <td class="cell-num mono">BUG-05</td>
+                <td><div class="strong">登录页在 Safari 16 下样式错位</div><div class="tiny dim">平台能力 · 测试</div></td>
+                <td><span class="badge badge-violet">缺陷</span></td>
+                <td class="sm dim">测试</td>
+                <td><span class="badge badge-outline">轻微</span></td>
+                <td><span class="badge badge-green">已关闭</span></td>
+                <td class="sm">苏昊</td>
+                <td class="sm mono">V1.1</td>
+                <td class="col-num sm dim">10-28</td>
+              </tr>
+              <tr data-zx-kind="reqbug" data-zx-id="BUG-06">
+                <td class="cell-num mono">BUG-06</td>
+                <td><div class="strong">导出 CSV 中文乱码</div><div class="tiny dim">平台能力 · 测试</div></td>
+                <td><span class="badge badge-violet">缺陷</span></td>
+                <td class="sm dim">测试</td>
+                <td><span class="badge badge-gray">一般</span></td>
+                <td><span class="badge badge-green">已关闭</span></td>
+                <td class="sm">何静</td>
+                <td class="sm mono">V1.1</td>
+                <td class="col-num sm dim">10-24</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span>共 15 条 · 需求 9 · 缺陷 6</span>
+          <span class="dim">·</span>
+          <span>1 条需求逾期 · 1 条缺陷今天到期</span>
+          <span class="dim" style="margin-left:auto">按类型 → 状态排序 · 点击任意行查看处理记录</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">状态分布</div>
+          <div class="right"><span class="tiny dim">15 条</span></div>
+        </div>
+        <div class="card-body" style="padding-top:10px;padding-bottom:12px">
+          <div class="rb-dist"><span class="rb-k">待评估</span><div class="hbar"><span class="track"><i style="width:28%;background:var(--c-muted)"></i></span><span class="val">2</span></div></div>
+          <div class="rb-dist"><span class="rb-k">已确认</span><div class="hbar"><span class="track"><i style="width:42%;background:var(--c-done-2)"></i></span><span class="val">3</span></div></div>
+          <div class="rb-dist"><span class="rb-k">开发 / 修复中</span><div class="hbar"><span class="track"><i style="width:56%;background:var(--brand)"></i></span><span class="val">4</span></div></div>
+          <div class="rb-dist"><span class="rb-k">待验证 / 复验</span><div class="hbar"><span class="track"><i style="width:28%;background:var(--c-info)"></i></span><span class="val">2</span></div></div>
+          <div class="rb-dist"><span class="rb-k">已关闭 / 上线</span><div class="hbar"><span class="track"><i style="width:42%;background:var(--c-phase)"></i></span><span class="val">3</span></div></div>
+          <div class="rb-dist"><span class="rb-k">已拒绝 / 不予修复</span><div class="hbar"><span class="track"><i style="width:14%;background:var(--c-late)"></i></span><span class="val">1</span></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">处理流程</div>
+          <div class="right"><span class="tiny dim">需求 / 缺陷共用</span></div>
+        </div>
+        <div class="card-body">
+          <div class="rb-flow">
+            <div class="is-done"><b>1</b><span>登记</span><em>来源、模块、提出人</em></div>
+            <div class="is-done"><b>2</b><span>评估</span><em>工作量、优先级、是否纳入版本</em></div>
+            <div class="is-now"><b>3</b><span>开发 / 修复</span><em>指派责任人，填计划版本</em></div>
+            <div><b>4</b><span>验证</span><em>测试或甲方验收复验</em></div>
+            <div><b>5</b><span>关闭</span><em>上线 / 验收，记录结论</em></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">版本计划</div>
+          <div class="right"><span class="badge badge-amber">V1.2 收尾</span></div>
+        </div>
+        <div class="card-body" style="padding-top:8px;padding-bottom:10px">
+          <div class="stat-line"><span class="k">V1.1</span><span class="v">已上线 · 需求 1 · 缺陷 2</span></div>
+          <div class="stat-line"><span class="k">V1.2</span><span class="v">进行中 · 需求 3 · 缺陷 3</span></div>
+          <div class="stat-line"><span class="k">V1.3</span><span class="v">已排期 · 需求 2 · 缺陷 0</span></div>
+          <div class="tiny dim mt-2" style="line-height:1.7">未排期 4 条（需求 3 · 缺陷 1），需在周例会确认是否纳入 V1.3。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    #page-reqbug .rb-dist {
+      display: grid; grid-template-columns: 96px minmax(0, 1fr);
+      align-items: center; gap: 8px; margin-bottom: 7px;
+    }
+    #page-reqbug .rb-k { font-size: 11.5px; color: var(--text-2); }
+    #page-reqbug .rb-dist .hbar { display: flex; align-items: center; gap: 7px; }
+    #page-reqbug .rb-dist .track {
+      flex: 1; height: 8px; border-radius: 2px;
+      background: var(--canvas-2); overflow: hidden; display: block;
+    }
+    #page-reqbug .rb-dist .track i { display: block; height: 100%; border-radius: 2px; }
+    #page-reqbug .rb-dist .val { font-size: 11px; color: var(--text-3); min-width: 14px; font-variant-numeric: tabular-nums; }
+
+    #page-reqbug .rb-flow { display: flex; flex-direction: column; gap: 10px; }
+    #page-reqbug .rb-flow > div {
+      display: grid; grid-template-columns: 20px minmax(0, 1fr);
+      grid-template-rows: auto auto; column-gap: 9px; align-items: center;
+    }
+    #page-reqbug .rb-flow b {
+      grid-row: span 2; display: grid; place-items: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--canvas-2); color: var(--text-3); font-size: 10px; font-weight: 600;
+    }
+    #page-reqbug .rb-flow span { font-size: 12px; font-weight: 550; color: var(--text); }
+    #page-reqbug .rb-flow em { font-style: normal; font-size: 11px; color: var(--text-3); }
+    #page-reqbug .rb-flow .is-done b { background: var(--brand-50); color: var(--brand); }
+    #page-reqbug .rb-flow .is-now b { background: var(--amber-50); color: var(--amber); }
+    #page-reqbug .rb-flow .is-now span { color: var(--amber); }
+  </style>
+</section>
