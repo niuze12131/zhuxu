@@ -1,10 +1,14 @@
 node_modules
 .next
-data
-backups
+
+# 只忽略运行时数据目录（不要写成裸 data，会误伤 lib/data）
+/data/
+/backups/
+/test-results/
+/playwright-report/
+/.npm-cache/
+
 .env
 *.log
-test-results
-playwright-report
 tsconfig.tsbuildinfo
 core.*

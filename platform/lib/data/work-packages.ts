@@ -1,0 +1,97 @@
+import { prisma } from "@/lib/db";
+
+export type WpFilters = {
+  projectId: number;
+  status?: string;
+  assignee?: number;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export const PAGE_SIZE = 20;
+export const MAX_PAGE_SIZE = 500;
+
+export async function listWorkPackages(f: WpFilters) {
+  const page = Math.max(1, f.page ?? 1);
+  const size = Math.min(MAX_PAGE_SIZE, Math.max(1, f.pageSize ?? PAGE_SIZE));
+  const where = {
+    projectId: f.projectId,
+    deletedAt: null,
+    code: { startsWith: "WP-" },
+    ...(f.status ? { status: { code: f.status } } : {}),
+    ...(f.assignee ? { assigneeId: f.assignee } : {}),
+    ...(f.q
+      ? { OR: [{ subject: { contains: f.q } }, { code: { contains: f.q } }] }
+      : {}),
+  };
+
+  const [total, rows, statuses, members] = await Promise.all([
+    prisma.workPackage.count({ where }),
+    prisma.workPackage.findMany({
+      where,
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      skip: (page - 1) * size,
+      take: size,
+      select: {
+        id: true, code: true, subject: true, startDate: true, dueDate: true,
+        progress: true, updatedAt: true, estimatedHours: true,
+        type: { select: { code: true, name: true } },
+        status: { select: { code: true, name: true } },
+        priority: { select: { code: true, name: true } },
+        assignee: { select: { id: true, user: { select: { name: true } } } },
+      },
+    }),
+    prisma.wpStatus.findMany({ orderBy: { sort: "asc" } }),
+    prisma.projectMember.findMany({
+      where: { projectId: f.projectId },
+      select: { id: true, role: { select: { code: true } }, user: { select: { name: true } } },
+    }),
+  ]);
+
+  return { page, size, total, pageCount: Math.max(1, Math.ceil(total / size)), rows, statuses, members };
+}
+
+export async function getWorkPackage(id: number) {
+  return prisma.workPackage.findUnique({
+    where: { id },
+    select: {
+      id: true, code: true, subject: true, description: true,
+      startDate: true, dueDate: true, progress: true, estimatedHours: true,
+      createdAt: true, updatedAt: true, deletedAt: true, projectId: true,
+      type: { select: { code: true, name: true } },
+      status: { select: { code: true, name: true } },
+      priority: { select: { code: true, name: true } },
+      assignee: { select: { id: true, user: { select: { name: true } } } },
+      risk: true,
+      _count: { select: { children: true, deliverables: true } },
+    },
+  });
+}
+
+export async function currentProject() {
+  return prisma.project.findFirst({
+    where: { archivedAt: null },
+    orderBy: { id: "asc" },
+    select: { id: true, name: true, code: true, health: true },
+  });
+}
+
+
+export async function getWorkPackageCollab(wpId: number, userId: number) {
+  const [comments, watcher, predecessors, successors, candidates, actors] = await Promise.all([
+    prisma.comment.findMany({ where: { wpId }, orderBy: { createdAt: "asc" }, select: { id: true, body: true, createdAt: true, authorId: true } }),
+    prisma.watcher.findUnique({ where: { wpId_userId: { wpId, userId } } }),
+    prisma.wpRelation.findMany({ where: { toId: wpId }, select: { id: true, from: { select: { id: true, code: true, subject: true, status: { select: { name: true } } } } } }),
+    prisma.wpRelation.findMany({ where: { fromId: wpId }, select: { id: true, to: { select: { id: true, code: true, subject: true, status: { select: { name: true } } } } } }),
+    prisma.workPackage.findMany({
+      where: { deletedAt: null, code: { startsWith: "WP-" }, id: { not: wpId } },
+      orderBy: { code: "asc" },
+      take: 200,
+      select: { id: true, code: true, subject: true },
+    }),
+    prisma.user.findMany({ select: { id: true, name: true } }),
+  ]);
+  const nameOf = new Map(actors.map((a) => [a.id, a.name]));
+  return { comments, watching: Boolean(watcher), predecessors, successors, candidates, nameOf };
+}
