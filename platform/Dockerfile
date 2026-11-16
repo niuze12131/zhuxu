@@ -20,26 +20,26 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000
 
-RUN addgroup -S app && adduser -S app -G app
-RUN mkdir -p /app/data && chown -R app:app /app
+RUN apk add --no-cache su-exec
+RUN mkdir -p /app/data
 
-COPY --from=builder --chown=app:app /app/.next ./.next
-COPY --from=builder --chown=app:app /app/node_modules ./node_modules
-COPY --from=builder --chown=app:app /app/package.json ./package.json
-COPY --from=builder --chown=app:app /app/next.config.ts ./next.config.ts
-COPY --from=builder --chown=app:app /app/middleware.ts ./middleware.ts
-COPY --from=builder --chown=app:app /app/prisma ./prisma
-COPY --from=builder --chown=app:app /app/public ./public
-COPY --from=builder --chown=app:app /app/styles ./styles
-COPY --from=builder --chown=app:app /app/components ./components
-COPY --from=builder --chown=app:app /app/lib ./lib
-COPY --from=builder --chown=app:app /app/app ./app
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/next.config.ts ./next.config.ts
+COPY --from=builder /app/middleware.ts ./middleware.ts
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/styles ./styles
+COPY --from=builder /app/components ./components
+COPY --from=builder /app/lib ./lib
+COPY --from=builder /app/app ./app
 # worker / cleanup 脚本与种子需要留在镜像里
-COPY --from=builder --chown=app:app /app/scripts ./scripts
-COPY --chown=app:app docker-entrypoint.sh ./docker-entrypoint.sh
-COPY --from=builder --chown=app:app /app/tsconfig.json ./tsconfig.json
+COPY --from=builder /app/scripts ./scripts
+COPY docker-entrypoint.sh ./docker-entrypoint.sh
+COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
-USER app
+# 以 root 启动，entrypoint 按 PUID/PGID 修正目录权限后降权运行
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \

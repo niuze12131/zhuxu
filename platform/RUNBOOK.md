@@ -78,9 +78,10 @@ curl http://127.0.0.1:3000/api/health     # {"ok":true,"db":"up"}
 四个服务：`app`（应用）/ `worker`（发件箱投递）/ `cleanup`（保留期清理）/ `backup`（每日 VACUUM INTO 备份）。
 
 - 容器内 `prisma db push` 保证结构最新；正式发布建议改为 `migrate deploy`。
-- 数据库放在 Docker 命名卷 `zhuxu-pm_data`（避开宿主机目录权限问题）；备份用 `scripts/backup.mjs`（`VACUUM INTO`，WAL 下比 `cp` 安全），落到宿主机 `platform/backups`，保留 14 天。
-- 取数据库文件：`docker compose cp app:/app/data/zhuxu.sqlite ./zhuxu-$(date +%F).sqlite`
-- 清空重来：`docker compose down -v`（会删命名卷，下次启动自动建表并重新灌种子）
+- 数据挂在宿主机 `platform/data`；容器以 root 启动，entrypoint 先按 `PUID:PGID` 修正属主再降权运行，因此宿主机目录属主与 PUID 一致即可写入。
+- Linux 上把 `PUID` / `PGID` 设成 `id -u` / `id -g`（默认 1000）；macOS / Windows 保持默认即可。
+- 备份用 `scripts/backup.mjs`（`VACUUM INTO`，WAL 下比 `cp` 安全），落到宿主机 `platform/backups`，保留 14 天。
+- 清空重来：`docker compose down && rm -f platform/data/*.sqlite*`，下次启动自动建表并重新灌种子。
 - 前置 Nginx 负责 HTTPS 与域名，应用只监听 3000。
 
 ## 5.5 用 CI 构建的镜像部署
@@ -109,7 +110,7 @@ docker compose logs app --tail=100  # 应用日志（含 entrypoint 的中文提
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `无法写入数据库文件: /app/data/zhuxu.sqlite` | 宿主机目录属主与容器用户（uid 1000）不一致（仅 bind mount 时） | 用默认命名卷，或 `sudo chown -R 1000:1000 ./platform/data` |
+| `无法写入数据库文件: /app/data/zhuxu.sqlite` | `PUID/PGID` 与宿主机目录属主不一致 | `.env` 里设 `PUID=$(id -u)` `PGID=$(id -g)`，或 `sudo chown -R $(id -u):$(id -g) ./platform/data` |
 | `EADDRINUSE` | 宿主机 3000 被占用 | `.env` 里改 `APP_PORT=3001` |
 | `dependency app failed to start` | app 未通过健康检查（启动慢或已退出） | 先看 `logs app`；首次建库 + 灌种子可能需要 60–90 秒 |
 | `Environment variable SESSION_SECRET is required` | 没有 `.env` | `cp .env.example .env` 并填值 |

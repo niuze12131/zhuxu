@@ -25,7 +25,7 @@ open http://127.0.0.1:3000    # 演示账号 zhou.wei@zhuxu.cn / zhuxu@2026
 | `cleanup` | 保留期清理，每天一次（`RETENTION_DAYS`） |
 | `backup` | SQLite `VACUUM INTO` 快照，每天一次，保留 14 天 |
 
-数据库在命名卷 `zhuxu-pm_data`（首次启动自动建表并灌演示数据），备份落到宿主机 `platform/backups`。
+数据在宿主机 `platform/data`（容器按 `PUID/PGID` 降权后写入，首次启动自动建表并灌演示数据），备份落到 `platform/backups`。
 
 ## 1. 交付物
 
