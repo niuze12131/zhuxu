@@ -78,3 +78,12 @@ describe("数据保留", () => {
     expect(script).toContain("uploads");
   });
 });
+
+describe("健康检查暴露构建信息", () => {
+  it("health 路由返回 commit 与 builtAt，便于确认容器跑的是哪版代码", () => {
+    const src = read("app/api/health/route.ts");
+    expect(src).toContain("BUILD_COMMIT");
+    expect(src).toContain("builtAt");
+    expect(read("Dockerfile")).toContain("ARG BUILD_COMMIT");
+  });
+});

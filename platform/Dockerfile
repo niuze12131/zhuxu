@@ -8,6 +8,11 @@ RUN npm ci
 FROM node:22-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# 构建标识：镜像里会写进 /api/health，方便确认线上跑的是哪个提交
+ARG BUILD_COMMIT=dev
+ARG BUILD_TIME=unknown
+ENV BUILD_COMMIT=${BUILD_COMMIT} \
+    BUILD_TIME=${BUILD_TIME}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # 构建阶段不需要真实数据库，给个占位即可

@@ -15,6 +15,10 @@ services:
   app:
     build:
       context: ./platform
+      args:
+        # 用来在 /api/health 里确认跑的是哪个提交：BUILD_COMMIT=$(git rev-parse --short HEAD) docker compose build
+        BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
+        BUILD_TIME: ${BUILD_TIME:-unknown}
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
     init: true
