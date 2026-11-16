@@ -41,6 +41,13 @@ jobs:
       - name: 单测
         run: npm test
 
+      # E2E 的 webServer 用的是 next start，必须先有生产构建
+      - name: 生产构建（E2E 前置）
+        run: npm run build
+        env:
+          DATABASE_URL: file:./data/ci.sqlite
+          SESSION_SECRET: ci-only-secret
+
       - name: 安装 Playwright 浏览器
         run: npx playwright install --with-deps chromium
 
