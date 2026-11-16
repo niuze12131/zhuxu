@@ -76,7 +76,12 @@ const files = execSync("git -c core.quotepath=false ls-tree -r -z --full-tree HE
     const [mode, type, sha] = meta.split(" ");
     return { mode, type, sha, path };
   })
-  .filter((f) => f.type === "blob");
+  .filter((f) => f.type === "blob")
+  // PUSH_EXCLUDE 可按前缀排除（例如令牌没有 Workflows 权限时排除 .github/workflows/）
+  .filter((f) => {
+    const ex = (process.env.PUSH_EXCLUDE ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    return !ex.some((prefix) => f.path.startsWith(prefix));
+  });
 
 // 拉取远端现有 tree，相同的 blob 直接复用，做到增量推送
 const remoteTreeRes = await api(`/repos/${owner}/${name}/git/trees/${branch}?recursive=1`);
