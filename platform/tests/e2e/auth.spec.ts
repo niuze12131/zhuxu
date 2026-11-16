@@ -30,3 +30,27 @@ test.describe("认证与会话", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 });
+
+test.describe("登录后跳转", () => {
+  test("根路径未登录被引导到登录页", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/login\?next=/);
+  });
+
+  test("带 next=/ 登录后进入工作台而不是 404", async ({ page }) => {
+    await page.goto("/login?next=%2F");
+    await page.fill('input[name="email"]', "zhou.wei@zhuxu.cn");
+    await page.fill('input[name="password"]', "zhuxu@2026");
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.locator("h1").first()).toContainText("工作台");
+  });
+
+  test("站外 next 被拦截，回落到工作台", async ({ page }) => {
+    await page.goto("/login?next=%2F%2Fevil.example.com");
+    await page.fill('input[name="email"]', "zhou.wei@zhuxu.cn");
+    await page.fill('input[name="password"]', "zhuxu@2026");
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/dashboard/);
+  });
+});

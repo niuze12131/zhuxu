@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { safeNext } from "@/lib/nav";
 
 const schema = z.object({
   email: z.string().email(),
@@ -30,5 +31,5 @@ export async function login(formData: FormData) {
     prisma.user.update({ where: { id: user!.id }, data: { updatedAt: new Date() } }),
     prisma.auditLog.create({ data: { actorId: user!.id, action: "login", targetType: "user", targetId: user!.id, detail: `会话 #${session.id}` } }),
   ]);
-  redirect(next && next.startsWith("/") ? next : "/dashboard");
+  redirect(safeNext(next));
 }

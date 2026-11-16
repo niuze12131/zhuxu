@@ -98,3 +98,20 @@ describe("会话 Cookie 安全标记", () => {
     expect(shouldSecureCookie("http", "true")).toBe(true);
   });
 });
+
+import { safeNext } from "@/lib/nav";
+
+describe("登录后跳转白名单", () => {
+  it("空值与非站内地址回落到工作台", () => {
+    expect(safeNext(undefined)).toBe("/dashboard");
+    expect(safeNext("")).toBe("/dashboard");
+    expect(safeNext("//evil.example.com")).toBe("/dashboard");
+    expect(safeNext("https://evil.example.com")).toBe("/dashboard");
+  });
+
+  it("站内路径保留，登录页自跳被拦", () => {
+    expect(safeNext("/")).toBe("/");
+    expect(safeNext("/work-packages?page=2")).toBe("/work-packages?page=2");
+    expect(safeNext("/login?next=/x")).toBe("/dashboard");
+  });
+});
