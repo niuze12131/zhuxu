@@ -1,9 +1,12 @@
 /**
- * 首次启动自动灌种子：库里没有用户时执行 prisma/seed.ts
- * 已有人数据则跳过，避免覆盖演示/生产数据。
+ * 首次启动灌种子：库里没有用户时导入演示数据。
+ * 优先用构建期编译好的 prisma/seed.mjs（运行镜像里没有 tsx）；
+ * 本地开发可直接跑 tsx 版 seed.ts。
  */
 import { PrismaClient } from "@prisma/client";
 import { execSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
 
 const prisma = new PrismaClient();
 let users = 0;
@@ -21,6 +24,8 @@ if (users > 0) {
   process.exit(0);
 }
 
-console.log("[ensure-seed] 空库，导入演示数据…");
-execSync("npx tsx prisma/seed.ts", { stdio: "inherit" });
+const compiled = path.join(process.cwd(), "prisma", "seed.mjs");
+const cmd = existsSync(compiled) ? `node ${compiled}` : "npx tsx prisma/seed.ts";
+console.log(`[ensure-seed] 空库，导入演示数据（${cmd}）…`);
+execSync(cmd, { stdio: "inherit" });
 console.log("[ensure-seed] 完成");

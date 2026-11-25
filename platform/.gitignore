@@ -12,3 +12,6 @@ node_modules
 *.log
 tsconfig.tsbuildinfo
 core.*
+
+# 构建期产物
+prisma/seed.mjs

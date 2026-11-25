@@ -87,3 +87,25 @@ describe("健康检查暴露构建信息", () => {
     expect(read("Dockerfile")).toContain("ARG BUILD_COMMIT");
   });
 });
+
+describe("镜像与编排", () => {
+  it("运行镜像只装生产依赖，并在构建期编译 seed", () => {
+    const df = read("Dockerfile");
+    expect(df).toContain("npm ci --omit=dev");
+    expect(df).toContain("esbuild prisma/seed.ts");
+    expect(df).toContain("COPY --from=prod-deps");
+  });
+
+  it("prisma CLI 是运行时依赖（容器里要执行 db push）", () => {
+    const pkg = JSON.parse(read("package.json"));
+    expect(pkg.dependencies.prisma).toBeTruthy();
+    expect(pkg.devDependencies.prisma).toBeUndefined();
+  });
+
+  it("compose 有一次性的 migrate 服务，app 等它完成后再起", () => {
+    const compose = readFileSync(path.join(root, "..", "docker-compose.yml"), "utf-8");
+    expect(compose).toContain("migrate:");
+    expect(compose).toContain("service_completed_successfully");
+    expect(compose).toContain("ensure-seed.mjs");
+  });
+});

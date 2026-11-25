@@ -12,6 +12,21 @@ x-app-env: &app-env
   COOKIE_SECURE: "${COOKIE_SECURE:-0}"
 
 services:
+  # 一次性任务：建表 + 首次灌种子（多副本时不会重复执行）
+  migrate:
+    image: ${APP_IMAGE:-zhuxu-platform:latest}
+    build:
+      context: ./platform
+      args:
+        BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
+        BUILD_TIME: ${BUILD_TIME:-unknown}
+    restart: "no"
+    environment:
+      <<: *app-env
+    command: ["sh", "-c", "npx prisma db push --skip-generate --accept-data-loss && node scripts/ensure-seed.mjs"]
+    volumes:
+      - ./platform/data:/app/data
+
   app:
     build:
       context: ./platform
@@ -22,6 +37,9 @@ services:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
     init: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "${APP_PORT:-3000}:3000"
     environment:

@@ -20,7 +20,8 @@ open http://127.0.0.1:3000    # 演示账号 zhou.wei@zhuxu.cn / zhuxu@2026
 
 | 服务 | 作用 |
 |---|---|
-| `app` | Next.js 应用（3000），首次启动自动 `prisma db push` |
+| `migrate` | 建表 + 首次灌种子，一次性任务，成功后退出 |
+| `app` | Next.js 应用（3000），等 migrate 完成 |
 | `worker` | 发件箱投递，每 60 秒一轮 |
 | `cleanup` | 保留期清理，每天一次（`RETENTION_DAYS`） |
 | `backup` | SQLite `VACUUM INTO` 快照，每天一次，保留 14 天 |

@@ -75,7 +75,17 @@ docker compose up -d --build
 curl http://127.0.0.1:3000/api/health     # {"ok":true,"db":"up"}
 ```
 
-四个服务：`app`（应用）/ `worker`（发件箱投递）/ `cleanup`（保留期清理）/ `backup`（每日 VACUUM INTO 备份）。
+五个服务共用同一个镜像：
+
+| 服务 | 作用 | 启动方式 |
+|---|---|---|
+| `migrate` | 建表 + 首次灌种子 | 一次性，`restart: "no"`，成功后退出 |
+| `app` | Next.js 应用 | 等 `migrate` 完成后启动 |
+| `worker` | 发件箱投递 | 等 app 健康 |
+| `cleanup` | 保留期清理 | 等 app 健康 |
+| `backup` | 每日 VACUUM INTO 备份 | 等 app 健康 |
+
+`migrate` 跑完显示 `Exited (0)` 是正常的。镜像只装生产依赖（`npm ci --omit=dev`），seed 在构建期编译成 `prisma/seed.mjs`，因此容器里不需要 tsx。
 
 - 容器内 `prisma db push` 保证结构最新；正式发布建议改为 `migrate deploy`。
 - 数据挂在宿主机 `platform/data`；容器以 root 启动，entrypoint 先按 `PUID:PGID` 修正属主再降权运行，因此宿主机目录属主与 PUID 一致即可写入。
