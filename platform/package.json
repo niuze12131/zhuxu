@@ -34,6 +34,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.10.7",
     "@types/react": "^19.0.7",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.5.29",
     "prisma": "^6.2.1",

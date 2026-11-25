@@ -3,15 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { ProjectSwitcher } from "@/components/project-switcher";
 
-type Props = { user: { name: string; isAdmin: boolean } };
+type Props = {
+  user: { name: string; isAdmin: boolean };
+  projects: { id: number; name: string; code: string }[];
+  currentProject: { id: number; name: string };
+};
 
 const GROUPS: { title: string; items: { href: string; label: string; icon: string }[] }[] = [
   {
     title: "全部项目",
     items: [
-      { href: "/dashboard", label: "工作台", icon: "i-board" },
-      { href: "/portfolio", label: "项目总览", icon: "i-layers" },
+      { href: "/dashboard", label: "工作台", icon: "i-grid" },
+      { href: "/portfolio", label: "项目总览", icon: "i-briefcase" },
       { href: "/reminders", label: "到期提醒", icon: "i-bell" },
       { href: "/warranty", label: "维保管理", icon: "i-wrench" },
       { href: "/workload", label: "团队负载", icon: "i-users" },
@@ -21,28 +26,28 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
     title: "当前项目",
     items: [
       { href: "/overview", label: "概览", icon: "i-home" },
-      { href: "/work-packages", label: "工作包", icon: "i-task" },
+      { href: "/work-packages", label: "工作包", icon: "i-layers" },
       { href: "/gantt", label: "时间线", icon: "i-timeline" },
       { href: "/board", label: "看板", icon: "i-board" },
       { href: "/risks", label: "风险登记", icon: "i-alert" },
       { href: "/vulns", label: "漏洞登记", icon: "i-vuln" },
       { href: "/reqbug", label: "需求登记", icon: "i-bug" },
-      { href: "/deliverables", label: "交付物验收", icon: "i-check" },
-      { href: "/weekly", label: "周报", icon: "i-doc" },
+      { href: "/deliverables", label: "交付物验收", icon: "i-award" },
+      { href: "/weekly", label: "周报", icon: "i-report" },
       { href: "/members", label: "成员与权限", icon: "i-shield" },
     ],
   },
   {
     title: "协作",
     items: [
-      { href: "/docs", label: "文档", icon: "i-doc" },
-      { href: "/forum", label: "讨论区", icon: "i-chat" },
-      { href: "/meetings", label: "会议", icon: "i-calendar" },
+      { href: "/docs", label: "文档", icon: "i-folder" },
+      { href: "/forum", label: "讨论区", icon: "i-message" },
+      { href: "/meetings", label: "会议", icon: "i-mic" },
     ],
   },
 ];
 
-export function Sidebar({ user }: Props) {
+export function Sidebar({ user, projects, currentProject }: Props) {
   const pathname = usePathname();
   return (
     <aside className="sidebar">
@@ -53,17 +58,11 @@ export function Sidebar({ user }: Props) {
           <span>ZHUXU · PM</span>
         </span>
       </div>
-      <div className="project-switch">
-        <button className="switch-btn">
-          <i className="switch-dot" />
-          <span className="switch-name">滨江智慧园区平台</span>
-          <span aria-hidden>⌄</span>
-        </button>
-      </div>
       <nav className="nav">
         {GROUPS.map((g) => (
           <div className="nav-group" key={g.title}>
             <div className="nav-label">{g.title}</div>
+            {g.title === "当前项目" ? <ProjectSwitcher projects={projects} current={currentProject} /> : null}
             {g.items.map((it) => {
               const active = pathname === it.href || pathname.startsWith(it.href + "/");
               return (

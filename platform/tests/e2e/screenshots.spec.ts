@@ -37,6 +37,12 @@ test.describe("截图", () => {
     await page.screenshot({ path: "screenshots/17-gantt-reg.png" });
   });
 
+  test("登录页", async ({ page }) => {
+    await page.goto("/login");
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: "screenshots/00-login.png" });
+  });
+
   test("周报", async ({ page }) => {
     await login(page);
     await page.goto("/weekly");

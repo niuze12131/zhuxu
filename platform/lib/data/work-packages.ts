@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { resolveCurrentProject } from "@/lib/data/projects";
 
 export type WpFilters = {
   projectId: number;
@@ -70,11 +71,7 @@ export async function getWorkPackage(id: number) {
 }
 
 export async function currentProject() {
-  return prisma.project.findFirst({
-    where: { archivedAt: null },
-    orderBy: { id: "asc" },
-    select: { id: true, name: true, code: true, health: true },
-  });
+  return resolveCurrentProject();
 }
 
 

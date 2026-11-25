@@ -12,7 +12,7 @@ test.describe("认证与会话", () => {
     await page.fill('input[name="email"]', USERS.pm.email);
     await page.fill('input[name="password"]', "wrong-password");
     await page.click('button[type="submit"]');
-    await expect(page.locator(".state-error")).toContainText("邮箱或密码不正确");
+    await expect(page.locator(".auth2-error")).toContainText("邮箱或密码不正确");
     await expect(page).toHaveURL(/\/login/);
   });
 

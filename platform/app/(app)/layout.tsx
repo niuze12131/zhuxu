@@ -6,15 +6,18 @@ import { Sidebar } from "@/components/sidebar";
 import { Topbar } from "@/components/topbar";
 import { IconSprite } from "@/components/icons";
 import { CommandPalette } from "@/components/command-palette";
+import { listProjects, resolveCurrentProject } from "@/lib/data/projects";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
+
+  const [projects, currentProject] = await Promise.all([listProjects(), resolveCurrentProject()]);
   return (
     <div className="app">
       <IconSprite />
       <CommandPalette />
-      <Sidebar user={user} />
+      <Sidebar user={user} projects={projects} currentProject={currentProject ?? { id: 0, name: "未选择项目" }} />
       <main className="main">
         <Topbar user={user} />
         <div className="page-wrap">{children}</div>
