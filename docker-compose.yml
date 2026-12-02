@@ -30,6 +30,7 @@ services:
     restart: "no"
     environment:
       <<: *app-env
+      SEED_DEMO: "${SEED_DEMO:-0}"
     command: ["sh", "-c", "npx prisma db push --skip-generate --accept-data-loss && node scripts/ensure-seed.mjs"]
     volumes:
       - ./platform/data:/app/data
@@ -86,6 +87,7 @@ services:
     environment:
       <<: *app-env
       RETENTION_DAYS: "${RETENTION_DAYS:-30}"
+      SEED_DEMO: "${SEED_DEMO:-0}"
     command: ["sh", "-c", "while true; do node scripts/cleanup.mjs || true; sleep 86400; done"]
     volumes:
       - ./platform/data:/app/data

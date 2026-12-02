@@ -154,3 +154,22 @@ describe("密码重置令牌", () => {
     expect(RESET_TTL_MINUTES).toBe(30);
   });
 });
+
+describe("生产初始化脚本", () => {
+  it("必须带 --yes 才执行，避免误清库", async () => {
+    const { execFileSync } = await import("node:child_process");
+    let blocked = false;
+    try {
+      execFileSync("node", ["scripts/init-production.mjs", "--email", "x@y.z"], { stdio: "pipe", env: { ...process.env, DATABASE_URL: "file:/tmp/should-not-touch.sqlite" } });
+    } catch (err) {
+      blocked = String((err as { stderr?: Buffer }).stderr ?? "").includes("--yes");
+    }
+    expect(blocked).toBe(true);
+  });
+
+  it("默认只在 SEED_DEMO=1 时灌演示数据", () => {
+    const src = read("scripts/ensure-seed.mjs");
+    expect(src).toContain('process.env.SEED_DEMO !== "1"');
+    expect(src).toContain("跳过演示数据");
+  });
+});

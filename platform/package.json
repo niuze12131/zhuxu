@@ -19,7 +19,8 @@
     "ci": "npm run typecheck && npm run lint && npm test && npm run test:e2e",
     "demo:reset": "node scripts/demo-reset.mjs",
     "cleanup": "node scripts/cleanup.mjs",
-    "backup": "node scripts/backup.mjs"
+    "backup": "node scripts/backup.mjs",
+    "init:prod": "node scripts/init-production.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",

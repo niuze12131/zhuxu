@@ -143,6 +143,29 @@ APP_IMAGE=ghcr.io/niuze12131/zhuxu:latest docker compose up -d --no-build
 - Actions 运行页同时提供 `next-build-<sha>` 产物（`.next` 目录，保留 7 天），仅用于排查构建问题，不单独部署
 - 包可见性跟随仓库；在仓库 Packages 里可改成 public
 
+## 5.45 正式上线初始化（清空演示数据）
+
+首次部署后镜像里**不会**自动灌演示数据（`SEED_DEMO` 默认 0），需要一个管理员账号：
+
+```bash
+# 1) 确认没有演示数据（默认已关闭）
+grep SEED_DEMO .env || echo "SEED_DEMO=0" >> .env
+
+# 2) 创建首个管理员（会先自动备份到 platform/backups/init-*.sqlite）
+docker compose exec app node scripts/init-production.mjs \
+  --email liuzeman@zhuxu.cn --name 刘泽曼 --yes
+
+# 3) 用输出的密码登录 →「我的账户」改密码 → 新建第一个项目
+```
+
+`init-production.mjs` 行为：
+
+| 清空 | 保留 |
+|---|---|
+| 项目、工作包、台账、交付物、文档与附件、会议、讨论帖、通知、审计、会话、令牌、草稿、视图、导入任务、发件箱 | 组织信息、角色、工作包类型/状态/优先级、讨论区分类 |
+
+参数：`--email`（可只给用户名，自动补域名）、`--name`、`--password`（省略则随机生成并打印）、`--domain`、`--yes`（必须）。
+
 ## 5.6 容器起不来怎么查
 
 ```bash
