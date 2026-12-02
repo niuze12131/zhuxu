@@ -2,10 +2,6 @@ import { z } from "zod";
 
 export const projectCreateSchema = z
   .object({
-    code: z
-      .string()
-      .trim()
-      .regex(/^PRJ-\d{4}-\d{3}$/, "项目编号格式为 PRJ-YYYY-NNN"),
     name: z.string().trim().min(2, "项目名称至少 2 个字").max(60),
     client: z.string().trim().min(2, "甲方/客户至少 2 个字").max(60),
     managerId: z.coerce.number().int().positive("请选择项目负责人"),

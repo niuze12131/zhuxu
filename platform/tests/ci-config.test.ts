@@ -109,3 +109,13 @@ describe("镜像与编排", () => {
     expect(compose).toContain("ensure-seed.mjs");
   });
 });
+
+describe("项目编号规则", () => {
+  it("按 PRJ-年度-序号 生成，序号递增且不跨年复用", async () => {
+    const { formatProjectCode, parseProjectCode } = await import("../lib/domain/project-code");
+    expect(formatProjectCode(2026, 1)).toBe("PRJ-2026-001");
+    expect(formatProjectCode(2026, 32)).toBe("PRJ-2026-032");
+    expect(parseProjectCode("PRJ-2026-032")).toEqual({ year: 2026, seq: 32 });
+    expect(parseProjectCode("PRJ-2026-ABC")).toBeNull();
+  });
+});

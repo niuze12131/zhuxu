@@ -5,13 +5,13 @@ import { createProject, type CreateState } from "./actions";
 
 export function CreateProjectForm({
   users,
-  suggestedCode,
+  year,
   today,
   plus90,
   defaultManagerId,
 }: {
   users: { id: number; name: string }[];
-  suggestedCode: string;
+  year: number;
   today: string;
   plus90: string;
   defaultManagerId: number;
@@ -21,10 +21,12 @@ export function CreateProjectForm({
   return (
     <form action={action} className="set-form">
       <div className="set-grid">
-        <label className="field">
-          <span className="field-label">项目编号<span className="req">*</span></span>
-          <input className="input mono" name="code" defaultValue={suggestedCode} placeholder="PRJ-2026-001" required />
-        </label>
+        <div className="field">
+          <span className="field-label">项目编号</span>
+          <div className="input mono" style={{ display: "flex", alignItems: "center", background: "var(--canvas)", color: "var(--text-2)" }}>
+            PRJ-{year}-NNN<span className="tiny dim" style={{ marginLeft: 8 }}>创建后按年度顺序自动分配</span>
+          </div>
+        </div>
         <label className="field">
           <span className="field-label">项目名称<span className="req">*</span></span>
           <input className="input" name="name" placeholder="例如：园区能耗监测二期" required />

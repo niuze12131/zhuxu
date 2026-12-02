@@ -2,10 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { projectCreateSchema } from "@/lib/domain/project-create";
+import { nextProjectCode } from "@/lib/domain/project-code";
 import { PROJECT_COOKIE } from "@/lib/data/projects";
 
 export type CreateState = { error?: string };
@@ -26,10 +28,7 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
   const d = parsed.data;
 
-  const dup = await prisma.project.findUnique({ where: { code: d.code }, select: { id: true } });
-  if (dup) return { error: `项目编号 ${d.code} 已存在` };
-
-  const manager = await prisma.user.findUnique({ where: { id: d.managerId }, select: { id: true, name: true } });
+  const manager = await prisma.user.findUnique({ where: { id: d.managerId }, select: { id: true } });
   if (!manager) return { error: "负责人不存在" };
 
   const pmRole = await prisma.role.findUnique({ where: { code: "pm" }, select: { id: true } });
@@ -39,45 +38,62 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
   const due = new Date(`${d.dueDate}T00:00:00+08:00`);
   const warrantyEnd = d.warrantyEnd ? new Date(`${d.warrantyEnd}T00:00:00+08:00`) : null;
 
-  const project = await prisma.$transaction(async (tx) => {
-    const created = await tx.project.create({
-      data: {
-        code: d.code,
-        name: d.name,
-        client: d.client,
-        status: d.status,
-        health: d.health,
-        startDate: start,
-        dueDate: due,
-        managerId: manager.id,
-        warrantyStart: warrantyEnd ? due : null,
-        warrantyEnd,
-      },
-    });
+  let created: { id: number; code: string } | null = null;
 
-    // 负责人进项目成员（PM），创建人若不是同一人也要能进去看
-    const memberIds = new Set<number>([manager.id]);
-    if (!memberIds.has(user.id)) memberIds.add(user.id);
+  // 编号由服务端生成（PRJ-年度-序号），并发下靠唯一约束兜底重试
+  for (let attempt = 0; attempt < 5 && !created; attempt++) {
+    try {
+      created = await prisma.$transaction(async (tx) => {
+        const code = await nextProjectCode(tx, start.getFullYear());
+        const project = await tx.project.create({
+          data: {
+            code,
+            name: d.name,
+            client: d.client,
+            status: d.status,
+            health: d.health,
+            startDate: start,
+            dueDate: due,
+            managerId: manager.id,
+            warrantyStart: warrantyEnd ? due : null,
+            warrantyEnd,
+          },
+          select: { id: true, code: true },
+        });
 
-    for (const userId of memberIds) {
-      const isManager = userId === manager.id;
-      await tx.projectMember.create({
-        data: { projectId: created.id, userId, roleId: pmRole.id, jobTitle: isManager ? "项目经理" : "项目创建人" },
+        // 负责人与创建人都进项目成员（PM），保证建完即可见
+        const memberIds = [...new Set([manager.id, user.id])];
+        for (const userId of memberIds) {
+          await tx.projectMember.create({
+            data: {
+              projectId: project.id,
+              userId,
+              roleId: pmRole.id,
+              jobTitle: userId === manager.id ? "项目经理" : "项目创建人",
+            },
+          });
+        }
+
+        await tx.auditLog.create({
+          data: { actorId: user.id, action: "create_project", targetType: "project", targetId: project.id, detail: `${project.code} ${d.name}` },
+        });
+        await tx.activity.create({
+          data: { projectId: project.id, actorId: user.id, action: "project.create", targetType: "project", targetId: project.id, summary: `创建项目：${d.name}` },
+        });
+
+        return project;
       });
+    } catch (err) {
+      const isUnique = err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
+      if (!isUnique) throw err;
+      // 编号被并发占用，重算一次
     }
+  }
 
-    await tx.auditLog.create({
-      data: { actorId: user.id, action: "create_project", targetType: "project", targetId: created.id, detail: `${created.code} ${created.name}` },
-    });
-    await tx.activity.create({
-      data: { projectId: created.id, actorId: user.id, action: "project.create", targetType: "project", targetId: created.id, summary: `创建项目：${created.name}` },
-    });
-
-    return created;
-  });
+  if (!created) return { error: "项目编号分配失败，请重试" };
 
   const jar = await cookies();
-  jar.set(PROJECT_COOKIE, String(project.id), { path: "/", maxAge: 60 * 60 * 24 * 90, sameSite: "lax" });
+  jar.set(PROJECT_COOKIE, String(created.id), { path: "/", maxAge: 60 * 60 * 24 * 90, sameSite: "lax" });
 
-  redirect(`/overview?created=${project.id}`);
+  redirect(`/overview?created=${created.id}`);
 }

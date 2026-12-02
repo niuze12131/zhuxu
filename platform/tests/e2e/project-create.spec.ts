@@ -2,40 +2,34 @@ import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 test.describe("新建项目", () => {
-  test("项目经理可从项目总览创建项目并自动切换", async ({ page }) => {
+  test("编号由系统按 PRJ-年度-序号 自动生成，连续创建递增", async ({ page }) => {
     await login(page);
-    await page.goto("/portfolio");
-    await page.getByRole("link", { name: "新建项目" }).click();
-    await expect(page).toHaveURL(/\/portfolio\/new/);
 
-    const code = await page.locator('input[name="code"]').inputValue();
-    expect(code).toMatch(/^PRJ-\d{4}-\d{3}$/);
-
-    await page.fill('input[name="name"]', "验收演示项目");
-    await page.fill('input[name="client"]', "演示甲方");
-    await page.selectOption('select[name="status"]', "active");
-    await page.getByRole("button", { name: "创建项目" }).click();
-
-    await expect(page).toHaveURL(/\/overview\?created=\d+/, { timeout: 10_000 });
-    await expect(page.locator(".page-title")).toContainText("概览");
-
-    // 侧栏「当前项目」已切到新项目
-    await expect(page.locator(".nav-group").filter({ hasText: "当前项目" }).locator(".switch-name")).toContainText("验收演示项目");
-
-    // 总览里能看到
-    await page.goto("/portfolio");
-    await expect(page.locator("tbody")).toContainText("验收演示项目");
-  });
-
-  test("编号重复时给出错误提示且不创建", async ({ page }) => {
-    await login(page);
+    // 表单里没有编号输入框，只有只读说明
     await page.goto("/portfolio/new");
-    await page.fill('input[name="code"]', "PRJ-2026-011");
-    await page.fill('input[name="name"]', "重复编号测试");
-    await page.fill('input[name="client"]', "某甲方");
-    await page.getByRole("button", { name: "创建项目" }).click();
-    await expect(page.locator(".state-error")).toContainText("已存在");
-    await expect(page).toHaveURL(/\/portfolio\/new/);
+    await expect(page.locator('input[name="code"]')).toHaveCount(0);
+    await expect(page.locator(".set-form")).toContainText("按年度顺序自动分配");
+
+    const create = async (name: string) => {
+      await page.goto("/portfolio/new");
+      await page.fill('input[name="name"]', name);
+      await page.fill('input[name="client"]', "自动编号测试甲方");
+      await page.getByRole("button", { name: "创建项目" }).click();
+      await page.waitForURL(/\/overview\?created=\d+/, { timeout: 10_000 });
+      await expect(page.locator(".nav-group").filter({ hasText: "当前项目" }).locator(".switch-name")).toContainText(name);
+      await page.goto("/portfolio");
+      const code = await page.locator("tbody tr").filter({ hasText: name }).locator("td").first().innerText();
+      return code.trim();
+    };
+
+    const a = await create("自动编号A");
+    const b = await create("自动编号B");
+
+    expect(a).toMatch(/^PRJ-\d{4}-\d{3}$/);
+    expect(b).toMatch(/^PRJ-\d{4}-\d{3}$/);
+    const seqA = Number(a.slice(-3));
+    const seqB = Number(b.slice(-3));
+    expect(seqB).toBe(seqA + 1);
   });
 
   test("只读观察者看不到新建入口，直连也被拦截", async ({ page }) => {

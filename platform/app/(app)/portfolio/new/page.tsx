@@ -12,14 +12,8 @@ export default async function NewProjectPage() {
   if (!user) redirect("/login");
   if (!(await canCreateProject(user.id, user.isAdmin))) redirect("/portfolio?denied=create");
 
-  const [users, lastProject] = await Promise.all([
-    prisma.user.findMany({ where: { disabledAt: null }, orderBy: { id: "asc" }, select: { id: true, name: true } }),
-    prisma.project.findFirst({ orderBy: { code: "desc" }, select: { code: true } }),
-  ]);
-
+  const users = await prisma.user.findMany({ where: { disabledAt: null }, orderBy: { id: "asc" }, select: { id: true, name: true } });
   const year = new Date().getFullYear();
-  const seq = Number(lastProject?.code?.match(/(\d{3})$/)?.[1] ?? 0) + 1;
-  const suggestedCode = `PRJ-${year}-${String(seq).padStart(3, "0")}`;
 
   const today = new Date();
   const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -40,13 +34,7 @@ export default async function NewProjectPage() {
       <div className="card" style={{ maxWidth: 760 }}>
         <div className="card-head"><div className="card-title">基本信息</div></div>
         <div className="card-body">
-          <CreateProjectForm
-            users={users}
-            suggestedCode={suggestedCode}
-            today={iso(today)}
-            plus90={plusDays(90)}
-            defaultManagerId={user.id}
-          />
+          <CreateProjectForm users={users} year={year} today={iso(today)} plus90={plusDays(90)} defaultManagerId={user.id} />
         </div>
       </div>
     </div>
