@@ -7,6 +7,7 @@ export type SessionUser = {
   id: number;
   name: string;
   email: string;
+  username: string | null;
   isAdmin: boolean;
   /** null = 未自定义外观，继承组织默认 */
   skin: string | null;
@@ -57,6 +58,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     id: session.user.id,
     name: session.user.name,
     email: session.user.email,
+    username: session.user.username ?? null,
     isAdmin: session.user.isAdmin,
     skin: session.user.preference?.skinCustomized ? session.user.preference.skin : null,
     pxtheme: session.user.preference?.skinCustomized ? session.user.preference.pxtheme : null,

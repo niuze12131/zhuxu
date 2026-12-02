@@ -20,7 +20,8 @@
     "demo:reset": "node scripts/demo-reset.mjs",
     "cleanup": "node scripts/cleanup.mjs",
     "backup": "node scripts/backup.mjs",
-    "init:prod": "node scripts/init-production.mjs"
+    "init:prod": "node scripts/init-production.mjs",
+    "user:create": "node scripts/create-user.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",

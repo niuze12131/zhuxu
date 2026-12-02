@@ -8,7 +8,8 @@ import { createSession } from "@/lib/auth";
 import { safeNext } from "@/lib/nav";
 
 const schema = z.object({
-  email: z.string().email(),
+  // 兼容用户名与邮箱：都走同一个字段
+  email: z.string().trim().min(3, "请输入用户名或邮箱").max(120),
   password: z.string().min(1),
   next: z.string().optional(),
 });
@@ -22,7 +23,10 @@ export async function login(formData: FormData) {
   if (!parsed.success) redirect("/login?error=" + encodeURIComponent("请填写邮箱与密码"));
 
   const { email, password, next } = parsed.data;
-  const user = await prisma.user.findUnique({ where: { email } });
+  const identifier = email.toLowerCase();
+  const user = await prisma.user.findFirst({
+    where: { OR: [{ email: identifier }, { username: identifier }] },
+  });
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     redirect("/login?error=" + encodeURIComponent("邮箱或密码不正确"));
   }

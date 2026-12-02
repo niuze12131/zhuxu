@@ -23,6 +23,7 @@ const arg = (name, fallback = "") => {
 };
 const has = (name) => argv.includes(`--${name}`);
 
+const usernameArg = arg("username", arg("email", "liuzeman")).toLowerCase();
 let email = arg("email", "liuzeman");
 if (!email.includes("@")) {
   // 允许只给用户名：自动补组织域名（--domain 优先，其次 Organization.domain，最后 zhuxu.cn）
@@ -40,7 +41,7 @@ if (!email.includes("@")) {
 }
 const name = arg("name", "刘泽曼");
 const yes = has("yes");
-const password = arg("password") || "";
+const password = arg("password") || process.env.DEFAULT_PASSWORD || "Zhuxu@2026";
 
 if (!yes) {
   console.error("⚠️  这会删除所有项目与用户数据。确认后加 --yes 再执行。");
@@ -94,13 +95,13 @@ for (const table of tables) {
   }
 }
 
-// 3) 建管理员
+// 3) 建管理员（同时写入登录用户名，便于直接输 liuzeman）
 const rawPassword = password || randomBytes(9).toString("base64url").replace(/[-_]/g, "x");
 const passwordHash = bcrypt.hashSync(rawPassword, 10);
 
 const admin = await prisma.user.create({
-  data: { name, email, passwordHash, isAdmin: true },
-  select: { id: true, email: true, name: true },
+  data: { name, email, username: usernameArg, passwordHash, isAdmin: true },
+  select: { id: true, email: true, name: true, username: true },
 });
 await prisma.userPreference.create({
   data: { userId: admin.id, notify: { "assign.site": true, "due.site": true, "comment.site": true, "status.site": true, "weekly.site": true } },
@@ -116,7 +117,7 @@ const [projects, users, wps] = await Promise.all([
   prisma.workPackage.count(),
 ]);
 console.log("\n================ 初始化完成 ================");
-console.log(`账号：${admin.email}`);
+console.log(`登录名：${admin.username ?? "（仅邮箱）"}  或  ${admin.email}`);
 console.log(`密码：${rawPassword}`);
 console.log(`权限：平台管理员（isAdmin=true）；新建项目后自动成为该项目 PM`);
 console.log(`当前：项目 ${projects} 个 / 用户 ${users} 个 / 工作包 ${wps} 条`);

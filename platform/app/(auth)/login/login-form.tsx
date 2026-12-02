@@ -23,15 +23,15 @@ export function LoginForm({ next, error, defaultEmail }: { next: string; error?:
       <input type="hidden" name="next" value={next} />
 
       <label className="auth2-field">
-        <span className="auth2-label">邮箱</span>
+        <span className="auth2-label">用户名 / 邮箱</span>
         <input
           className="auth2-input"
           name="email"
-          type="email"
+          type="text"
           autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="name@company.com"
+          placeholder="liuzeman 或 name@company.com"
           required
         />
       </label>

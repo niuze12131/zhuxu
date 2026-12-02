@@ -37,7 +37,9 @@ export default async function AccountPage() {
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">我的账户</h1>
-          <div className="page-sub">{user.name} · {user.email} · {user.isAdmin ? "平台管理员" : "成员"}</div>
+          <div className="page-sub">
+            {user.name} · {user.username ? `${user.username} / ` : ""}{user.email} · {user.isAdmin ? "平台管理员" : "成员"}
+          </div>
         </div>
       </div>
 

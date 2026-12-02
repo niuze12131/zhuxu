@@ -152,11 +152,18 @@ APP_IMAGE=ghcr.io/niuze12131/zhuxu:latest docker compose up -d --no-build
 grep SEED_DEMO .env || echo "SEED_DEMO=0" >> .env
 
 # 2) 创建首个管理员（会先自动备份到 platform/backups/init-*.sqlite）
+#    --username 支持直接用 liuzeman 登录；不传 --password 时默认 Zhuxu@2026
 docker compose exec app node scripts/init-production.mjs \
-  --email liuzeman@zhuxu.cn --name 刘泽曼 --yes
+  --username liuzeman --name 刘泽曼 --yes
 
-# 3) 用输出的密码登录 →「我的账户」改密码 → 新建第一个项目
+# 3) 给同事批量开号（默认密码 Zhuxu@2026）
+docker compose exec app node scripts/create-user.mjs --username linshuang --name 林霜
+docker compose exec app node scripts/create-user.mjs --username chenmo --name 陈默 --admin
+
+# 4) 用 liuzeman / Zhuxu@2026 登录 →「我的账户」改密码 → 新建第一个项目
 ```
+
+登录支持**用户名或邮箱**，用户名在初始化/建号时写入 `User.username`。
 
 `init-production.mjs` 行为：
 
