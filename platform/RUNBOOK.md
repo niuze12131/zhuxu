@@ -94,6 +94,38 @@ curl http://127.0.0.1:3000/api/health     # {"ok":true,"db":"up"}
 - 清空重来：`docker compose down && rm -f platform/data/*.sqlite*`，下次启动自动建表并重新灌种子。
 - 前置 Nginx 负责 HTTPS 与域名，应用只监听 3000。
 
+## 5.4 更新到新版本（镜像不会自动更新！）
+
+`docker compose up -d` **不会**拉新镜像，也**不会**自动重建 —— 只要本地已有同名镜像，就直接复用它。两条更新路径：
+
+**A. 本地构建（改代码后）**
+
+```bash
+cd zhuxu
+git pull
+BUILD_COMMIT=$(git rev-parse --short HEAD) docker compose build app
+docker compose up -d
+```
+
+**B. 用 CI 镜像（.env 里设了 APP_IMAGE）**
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+**怎么确认真的换了新版本**
+
+```bash
+docker compose exec app node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(d=>console.log(d.commit, d.builtAt))"
+docker compose images          # 看镜像 ID / CREATED 时间是否变了
+```
+
+`/api/health` 里的 `commit` 来自构建参数 `BUILD_COMMIT`；本地构建记得带上（上面命令已带）。
+
+**建议**：生产环境把 `APP_IMAGE` 固定到具体 sha（CI 会推 `latest` 和 7 位 sha 两个 tag），例如
+`APP_IMAGE=ghcr.io/niuze12131/zhuxu:205e361`，避免 `latest` 漂移。
+
 ## 5.5 用 CI 构建的镜像部署
 
 CI 在 `main` 分支推送时会构建镜像并推到 GitHub Container Registry：

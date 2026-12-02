@@ -2,6 +2,12 @@ name: zhuxu-pm
 
 # 数据挂在宿主机 ./platform/data；容器以 root 启动后按 PUID/PGID 修正属主再降权，
 # 因此宿主机目录属主与 PUID 一致即可写入（Linux 建议 PUID=$(id -u) PGID=$(id -g)）。
+#
+# 镜像来源（二选一）：
+#   1) 本地构建：docker compose build app && docker compose up -d
+#   2) 用 CI 镜像：在 .env 里设 APP_IMAGE=ghcr.io/niuze12131/zhuxu:latest 后
+#      docker compose pull && docker compose up -d
+# 注意：docker compose up 不会自动拉新镜像，也不会自动重建；必须显式 pull 或 build。
 
 x-app-env: &app-env
   DATABASE_URL: "file:/app/data/zhuxu.sqlite"
@@ -15,6 +21,7 @@ services:
   # 一次性任务：建表 + 首次灌种子（多副本时不会重复执行）
   migrate:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
+    pull_policy: missing
     build:
       context: ./platform
       args:
@@ -37,6 +44,7 @@ services:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     restart: unless-stopped
     init: true
+    pull_policy: missing
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -56,6 +64,7 @@ services:
 
   worker:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
+    pull_policy: missing
     restart: unless-stopped
     depends_on:
       app:
@@ -69,6 +78,7 @@ services:
 
   cleanup:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
+    pull_policy: missing
     restart: unless-stopped
     depends_on:
       app:
@@ -82,6 +92,7 @@ services:
 
   backup:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
+    pull_policy: missing
     restart: unless-stopped
     depends_on:
       app:
