@@ -20,6 +20,8 @@ model Organization {
   timezone        String   @default("Asia/Shanghai")
   locale          String   @default("zh-CN")
   defaultTemplate String   @default("standard")
+  defaultSkin     String   @default("pixel")
+  defaultPxTheme  String   @default("paper")
   logoUrl         String?
   updatedAt       DateTime @updatedAt
 
@@ -49,6 +51,8 @@ model UserPreference {
   userId    Int    @unique
   skin      String @default("pixel")
   pxtheme   String @default("paper")
+  // 用户是否主动改过外观（否则继承组织默认）
+  skinCustomized Boolean @default(false)
   notify    Json
   // 工作包列表的列显隐（JSON 数组，存被隐藏的列 key）
   cols      Json?

@@ -75,13 +75,13 @@ export function Sidebar({ user, projects, currentProject }: Props) {
           </div>
         ))}
       </nav>
-      <div className="sidebar-foot">
+      <Link className="sidebar-foot" href="/account" title="我的账户：改密码、外观、通知偏好">
         <span className="avatar avatar-sm a-1">{user.name.slice(0, 1)}</span>
         <span className="who">
           <b>{user.name}</b>
-          <span>项目经理 · 我的账户</span>
+          <span>我的账户</span>
         </span>
-      </div>
+      </Link>
     </aside>
   );
 }

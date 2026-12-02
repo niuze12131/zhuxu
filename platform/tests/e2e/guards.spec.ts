@@ -18,7 +18,9 @@ test.describe("页面守卫", () => {
     await login(page, "pm");
     await page.goto("/admin");
     await expect(page.locator(".page-title")).toContainText("平台设置");
-    await expect(page.locator("tbody").first()).toContainText("zhou.wei@zhuxu.cn");
+    await expect(page.locator(".settings-nav")).toBeVisible();
+    await expect(page.locator(".settings-tab")).toHaveCount(7);
+    await expect(page.locator(".settings-tab.is-on")).toContainText("组织信息");
   });
 
   test("项目经理可进入团队负载", async ({ page }) => {

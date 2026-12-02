@@ -4,7 +4,7 @@ import { login } from "./helpers";
 test.describe("通知通道配置", () => {
   test("保存 Webhook 配置并启用，密钥不回显", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=notify");
     const card = page.locator(".card").filter({ hasText: "通知通道" });
     await card.locator('select[name="channel"]').selectOption("webhook");
     // Webhook 通道不应出现 API Key 字段
@@ -21,7 +21,7 @@ test.describe("通知通道配置", () => {
 
   test("Resend 密钥保存后只显示已配置", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=notify");
     const card = page.locator(".card").filter({ hasText: "通知通道" });
     await card.locator('select[name="channel"]').selectOption("resend");
     // 邮件通道才显示 API Key
@@ -39,7 +39,7 @@ test.describe("通知通道配置", () => {
 
   test("测试消息失败会记录原因", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=notify");
     const card = page.locator(".card").filter({ hasText: "通知通道" });
     await card.getByRole("button", { name: "发送测试消息" }).click();
     await expect(card.locator(".state-error")).toContainText(/测试失败|未启用|未启用真实/, { timeout: 10000 });

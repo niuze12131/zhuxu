@@ -13,13 +13,15 @@ export default async function AccountPage() {
   const jar = await cookies();
   const currentSid = Number(jar.get(SESSION_COOKIE)?.value);
 
-  const [pref, sessions] = await Promise.all([
+  const [pref, sessions, activeCount] = await Promise.all([
     prisma.userPreference.findUnique({ where: { userId: user.id } }),
     prisma.userSession.findMany({
       where: { userId: user.id, revokedAt: null },
       orderBy: { lastActiveAt: "desc" },
+      take: 8,
       select: { id: true, device: true, ip: true, location: true, lastActiveAt: true },
     }),
+    prisma.userSession.count({ where: { userId: user.id, revokedAt: null } }),
   ]);
 
   const notify = (pref?.notify ?? {}) as Record<string, boolean>;
@@ -43,6 +45,7 @@ export default async function AccountPage() {
         </div>
         <div className="stack">
           <SessionList
+            total={activeCount}
             sessions={sessions.map((s) => ({ id: s.id, device: s.device, ip: s.ip, location: s.location, lastActiveAt: fmtDT(s.lastActiveAt), current: s.id === currentSid }))}
           />
           <div className="card">

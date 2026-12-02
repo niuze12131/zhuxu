@@ -106,10 +106,13 @@ test.describe("截图", () => {
     await page.screenshot({ path: "screenshots/29-account.png" });
   });
 
-  test("平台设置（审计 + 回收站）", async ({ page }) => {
+  test("平台设置各分区", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
-    await page.screenshot({ path: "screenshots/30-admin.png" });
+    for (const tab of ["org", "appearance", "members", "dict"] as const) {
+      await page.goto(`/admin?tab=${tab}`);
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `screenshots/30-admin-${tab}.png` });
+    }
   });
 
   test("文档详情与附件", async ({ page }) => {
@@ -121,15 +124,16 @@ test.describe("截图", () => {
 
   test("审计筛选", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
-    await page.locator("select").first().selectOption("login");
-    await page.waitForTimeout(600);
+    await page.goto("/admin?tab=audit");
+    await page.locator(".audit-filters select").first().selectOption("login");
+    await page.waitForTimeout(700);
     await page.screenshot({ path: "screenshots/32-audit.png" });
   });
 
   test("发件箱与导出格式", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=notify");
+    await page.waitForTimeout(500);
     await page.screenshot({ path: "screenshots/33-outbox.png" });
     await page.goto("/work-packages");
     await page.waitForTimeout(400);
@@ -139,7 +143,7 @@ test.describe("截图", () => {
 
   test("通知通道配置", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=notify");
     const card = page.locator(".card").filter({ hasText: "通知通道" });
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: "screenshots/35-integration.png" });
@@ -208,7 +212,7 @@ test.describe("截图", () => {
 
   test("数据保留", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=trash");
     const card = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "数据保留" }) });
     await card.scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);

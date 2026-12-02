@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { changePassword, revokeSession, saveNotify, saveSkin, type FormState } from "./actions";
+import { changePassword, revokeOtherSessions, revokeSession, saveNotify, saveSkin, type FormState } from "./actions";
 
 const SKINS: { skin: string; pxtheme: string; name: string }[] = [
   { skin: "default", pxtheme: "", name: "常规" },
@@ -89,10 +89,19 @@ export function AccountForms({ skin, pxtheme, notify }: { skin: string; pxtheme:
   );
 }
 
-export function SessionList({ sessions }: { sessions: { id: number; device: string; ip: string; location: string | null; lastActiveAt: string; current: boolean }[] }) {
+export function SessionList({
+  sessions,
+  total,
+}: {
+  sessions: { id: number; device: string; ip: string; location: string | null; lastActiveAt: string; current: boolean }[];
+  total: number;
+}) {
   return (
     <div className="card">
-      <div className="card-head"><div className="card-title">登录设备</div><div className="right"><span className="tiny dim">{sessions.length} 台</span></div></div>
+      <div className="card-head">
+        <div className="card-title">登录设备</div>
+        <div className="right"><span className="tiny dim">共 {total} 台 · 显示最近 {sessions.length} 台</span></div>
+      </div>
       <div className="card-body" style={{ display: "grid", gap: 8 }}>
         {sessions.map((s) => (
           <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -108,6 +117,11 @@ export function SessionList({ sessions }: { sessions: { id: number; device: stri
             )}
           </div>
         ))}
+        {total > 1 ? (
+          <form action={revokeOtherSessions} style={{ marginTop: 4 }}>
+            <button className="btn btn-ghost btn-sm" type="submit" style={{ color: "var(--red)" }}>退出其他所有设备</button>
+          </form>
+        ) : null}
       </div>
     </div>
   );

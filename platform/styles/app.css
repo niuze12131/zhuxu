@@ -311,7 +311,12 @@ table { border-collapse: collapse; width: 100%; }
   display: flex;
   align-items: center;
   gap: 9px;
+  text-decoration: none;
+  transition: background .12s;
 }
+a.sidebar-foot:hover { background: color-mix(in srgb, var(--shell-text) 8%, transparent); }
+a.sidebar-foot:focus-visible { outline: 2px solid var(--shell-active-bar); outline-offset: -2px; }
+.sidebar-foot .who b, .sidebar-foot .who span { display: block; }
 .sidebar-foot .avatar { border-color: var(--shell-switch-line); }
 .sidebar-foot .who { flex: 1; min-width: 0; line-height: 1.35; }
 .sidebar-foot .who b { display: block; font-size: 12px; font-weight: 600; color: var(--shell-switch-text); }
@@ -2545,4 +2550,90 @@ table.data tbody tr {
   .badge { border-color: #666 !important; background: #fff !important; }
   .card-title::before, .chip, .btn { display: none !important; }
   .kpi-value b { color: #000 !important; }
+}
+
+/* ---------- 平台：设置页（左分区导航 + 内容区） ---------- */
+.settings {
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.settings-nav {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.settings-tab {
+  display: block;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: background .12s, color .12s;
+}
+.settings-tab:hover { background: var(--canvas); color: var(--text); }
+.settings-tab.is-on { background: color-mix(in srgb, var(--brand) 10%, transparent); color: var(--brand); font-weight: 600; }
+.settings-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.settings-body { display: grid; gap: 14px; min-width: 0; }
+
+.set-form { display: grid; gap: 14px; }
+.set-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.set-grid .acct-row { margin: 0; }
+.set-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.set-skins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.set-skin {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px;
+  font: inherit; font-size: 12px; text-align: left;
+  color: var(--text-2);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+.set-skin:hover { border-color: color-mix(in srgb, var(--text) 24%, var(--line)); }
+.set-skin.is-on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 7%, transparent); color: var(--text); font-weight: 600; }
+.set-skin:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.set-swatch {
+  width: 18px; height: 18px; flex: none;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #f4f5f7;
+}
+.sw-pixel.px-paper { background: linear-gradient(135deg, #f2ece1 50%, #b8452a 50%); }
+.sw-pixel.px-matrix { background: linear-gradient(135deg, #0b1a10 50%, #46c46b 50%); }
+.sw-pixel.px-famicom { background: linear-gradient(135deg, #f3ede1 50%, #c8352b 50%); }
+.sw-pixel.px-snes { background: linear-gradient(135deg, #eceef1 50%, #6b5bb5 50%); }
+.sw-default { background: linear-gradient(135deg, #f4f5f7 50%, #1e5c4c 50%); }
+.sw-neon { background: linear-gradient(135deg, #0b0f1a 50%, #43e0ff 50%); }
+.sw-candy { background: linear-gradient(135deg, #fef3f8 50%, #f065a4 50%); }
+.sw-pop { background: linear-gradient(135deg, #fffdf6 50%, #ff4d2e 50%); }
+.sw-hud { background: linear-gradient(135deg, #0a1520 50%, #35d0c0 50%); }
+
+@media (max-width: 900px) {
+  .settings { grid-template-columns: minmax(0, 1fr); }
+  .settings-nav { position: static; display: flex; overflow-x: auto; gap: 6px; padding: 6px; }
+  .settings-tab { white-space: nowrap; }
+  .set-grid { grid-template-columns: minmax(0, 1fr); }
+  .set-skins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- 平台：审计筛选条 ---------- */
+.audit-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-2);
+  background: var(--paper);
 }

@@ -50,7 +50,7 @@ test.describe("账号设置", () => {
 test.describe("审计与回收站", () => {
   test("管理员可见审计日志", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=audit");
     await expect(page.locator(".card-title").filter({ hasText: "审计日志" })).toBeVisible();
     const auditCard = page.locator(".card").filter({ hasText: "审计日志" });
     await expect(auditCard.locator("tbody")).toContainText("login");
@@ -58,7 +58,7 @@ test.describe("审计与回收站", () => {
 
   test("软删除的工作包可恢复", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=trash");
     const bin = page.locator(".card").filter({ hasText: "回收站" });
     const hasRows = await bin.locator("tbody tr").count();
     if (hasRows === 0) test.skip(true, "回收站为空");
@@ -70,23 +70,49 @@ test.describe("审计与回收站", () => {
 test.describe("数据保留清理", () => {
   test("平台设置展示待清理数量，清理后归零", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=trash");
     const card = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "数据保留" }) });
     await expect(card).toBeVisible();
-    const before = await card.innerText();
-    expect(before).toMatch(/待清理工作包 \d+/);
+    await expect(card).toContainText("待清理工作包");
+    await expect(card).toContainText("待清理文档");
 
     await card.getByRole("button", { name: "立即清理" }).click();
     await page.waitForTimeout(1500);
     await page.reload();
     const after = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "数据保留" }) });
-    await expect(after).toContainText("待清理工作包 0");
+    const rows = await after.locator(".acct-row").allInnerTexts();
+    const wpRow = rows.find((r) => r.includes("待清理工作包")) ?? "";
+    expect(wpRow.replace(/\s/g, "")).toContain("待清理工作包0");
   });
 
   test("清理写入审计日志", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=audit");
     const audit = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "审计日志" }) });
     await expect(audit.locator("tbody")).toContainText("cleanup");
+  });
+});
+
+test.describe("账户设备管理", () => {
+  test("设备列表折叠并支持退出其他所有设备", async ({ page, browser }) => {
+    await login(page);
+    // 再开一个会话，确保不止一台
+    const ctx = await browser.newContext();
+    const other = await ctx.newPage();
+    await login(other);
+    await other.close();
+
+    await page.goto("/account");
+    const card = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "登录设备" }) });
+    await expect(card).toContainText("显示最近");
+    const rows = card.locator(".card-body > div");
+    expect(await rows.count()).toBeLessThanOrEqual(9);
+
+    await card.getByRole("button", { name: "退出其他所有设备" }).click();
+    await page.waitForTimeout(1200);
+    await page.reload();
+    const again = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "登录设备" }) });
+    await expect(again).toContainText("共 1 台");
+    await ctx.close();
   });
 });

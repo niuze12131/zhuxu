@@ -4,8 +4,8 @@ import { login } from "./helpers";
 test.describe("审计日志", () => {
   test("按动作筛选", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
-    await page.locator('select').first().selectOption("login");
+    await page.goto("/admin?tab=audit");
+    await page.locator(".audit-filters select").first().selectOption("login");
     await expect(page).toHaveURL(/action=login/);
     const rows = page.locator(".card").filter({ hasText: "审计日志" }).locator("tbody tr");
     await expect(rows.first()).toContainText("login");
@@ -13,9 +13,9 @@ test.describe("审计日志", () => {
 
   test("按时间筛选后计数下降", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=audit");
     const before = await page.locator(".card").filter({ hasText: "审计日志" }).locator("tbody tr").count();
-    await page.locator('select').nth(2).selectOption("1");
+    await page.locator(".audit-filters select").nth(2).selectOption("1");
     await expect(page).toHaveURL(/days=1/);
     const after = await page.locator(".card").filter({ hasText: "审计日志" }).locator("tbody tr").count();
     expect(after).toBeLessThanOrEqual(before);

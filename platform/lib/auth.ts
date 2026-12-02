@@ -8,8 +8,9 @@ export type SessionUser = {
   name: string;
   email: string;
   isAdmin: boolean;
-  skin: string;
-  pxtheme: string;
+  /** null = 未自定义外观，继承组织默认 */
+  skin: string | null;
+  pxtheme: string | null;
 };
 
 /**
@@ -57,8 +58,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     name: session.user.name,
     email: session.user.email,
     isAdmin: session.user.isAdmin,
-    skin: session.user.preference?.skin ?? "pixel",
-    pxtheme: session.user.preference?.pxtheme ?? "paper",
+    skin: session.user.preference?.skinCustomized ? session.user.preference.skin : null,
+    pxtheme: session.user.preference?.skinCustomized ? session.user.preference.pxtheme : null,
   };
 }
 

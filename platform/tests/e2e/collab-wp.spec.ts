@@ -84,7 +84,7 @@ test.describe("命令面板操作组", () => {
 test.describe("彻底删除二次确认", () => {
   test("必须先确认才能执行", async ({ page }) => {
     await login(page);
-    await page.goto("/admin");
+    await page.goto("/admin?tab=trash");
     const bin = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "回收站" }) });
     const first = bin.getByRole("button", { name: "彻底删除" }).first();
     if (!(await first.count())) test.skip(true, "回收站为空");

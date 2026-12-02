@@ -30,7 +30,7 @@ test.describe("通知发件箱", () => {
     await page.getByRole("button", { name: "确认关闭" }).click();
     await page.waitForTimeout(1200);
 
-    await page.goto("/admin");
+    await page.goto("/admin?tab=notify");
     const outboxCard = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "通知发件箱" }) });
     await expect(outboxCard).toBeVisible();
     await expect(outboxCard.locator("tbody")).toContainText("VUL-03");

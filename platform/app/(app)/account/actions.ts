@@ -59,8 +59,8 @@ export async function saveSkin(formData: FormData): Promise<void> {
   const theme = skin === "pixel" ? (pxtheme || "paper") : "";
   await prisma.userPreference.upsert({
     where: { userId: user.id },
-    update: { skin, pxtheme: theme },
-    create: { userId: user.id, skin, pxtheme: theme, notify: {} },
+    update: { skin, pxtheme: theme, skinCustomized: true },
+    create: { userId: user.id, skin, pxtheme: theme, skinCustomized: true, notify: {} },
   });
   revalidatePath("/", "layout");
 }
@@ -80,5 +80,18 @@ export async function saveNotify(formData: FormData): Promise<void> {
     update: { notify },
     create: { userId: user.id, notify },
   });
+  revalidatePath("/account");
+}
+
+export async function revokeOtherSessions(): Promise<void> {
+  const user = await getSessionUser();
+  if (!user) return;
+  const jar = await cookies();
+  const sid = Number(jar.get(SESSION_COOKIE)?.value);
+  await prisma.userSession.updateMany({
+    where: { userId: user.id, revokedAt: null, id: { not: sid } },
+    data: { revokedAt: new Date() },
+  });
+  await prisma.auditLog.create({ data: { actorId: user.id, action: "revoke_sessions", targetType: "user", targetId: user.id, detail: "退出其他所有设备" } });
   revalidatePath("/account");
 }

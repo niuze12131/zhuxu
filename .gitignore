@@ -31,3 +31,6 @@ Thumbs.db
 
 # 工具产物
 .impeccable/
+
+# 补丁导出目录
+patches/
