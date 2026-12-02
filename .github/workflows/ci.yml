@@ -125,6 +125,10 @@ jobs:
           file: ./platform/Dockerfile
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ${{ steps.meta.outputs.tags }}
+          # 把提交号写进镜像，/api/health 会返回，便于核对线上版本
+          build-args: |
+            BUILD_COMMIT=${{ github.sha }}
+            BUILD_TIME=${{ github.event.head_commit.timestamp || github.run_id }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -135,6 +139,9 @@ jobs:
         run: |
           echo "### 镜像" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "docker pull ${{ steps.meta.outputs.image }}:${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "docker pull ${{ steps.meta.outputs.image }}:latest" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "提交：${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           echo "本次 push：${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}" >> "$GITHUB_STEP_SUMMARY"
