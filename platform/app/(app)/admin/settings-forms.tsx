@@ -23,14 +23,7 @@ export function OrgForm({
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveOrganization, {});
 
   return (
-    <form
-      action={action}
-      onSubmit={(e) => {
-        e.preventDefault();
-        action(new FormData(e.currentTarget));
-      }}
-      className="set-form"
-    >
+    <form action={action} className="set-form">
       <div className="set-grid">
         <label className="field">
           <span className="field-label">组织全称</span>
@@ -89,14 +82,7 @@ export function AppearanceForm({ skin, pxtheme }: { skin: string; pxtheme: strin
   const [curSkin, curPx] = pick.split("|");
 
   return (
-    <form
-      action={action}
-      onSubmit={(e) => {
-        e.preventDefault();
-        action(new FormData(e.currentTarget));
-      }}
-      className="set-form"
-    >
+    <form action={action} className="set-form">
       <input type="hidden" name="skin" value={curSkin} />
       <input type="hidden" name="pxtheme" value={curPx || "paper"} />
 

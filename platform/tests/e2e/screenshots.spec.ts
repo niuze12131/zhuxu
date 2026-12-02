@@ -37,6 +37,16 @@ test.describe("截图", () => {
     await page.screenshot({ path: "screenshots/17-gantt-reg.png" });
   });
 
+  test("新建项目", async ({ page }) => {
+    await login(page);
+    await page.goto("/portfolio");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screenshots/44-portfolio-new.png" });
+    await page.getByRole("link", { name: "新建项目" }).click();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: "screenshots/45-new-project.png" });
+  });
+
   test("登录页", async ({ page }) => {
     await page.goto("/login");
     await page.waitForTimeout(600);

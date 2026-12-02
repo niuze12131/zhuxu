@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { portfolio } from "@/lib/data/portfolio";
+import { getSessionUser } from "@/lib/auth";
+import { canCreateProject } from "./new/actions";
 import { fmtYMD } from "@/lib/format";
 
 const STATUS: Record<string, { label: string; badge: string }> = {
@@ -17,6 +19,8 @@ const HEALTH: Record<string, { label: string; badge: string }> = {
 };
 
 export default async function PortfolioPage() {
+  const user = await getSessionUser();
+  const canCreate = user ? await canCreateProject(user.id, user.isAdmin) : false;
   const rows = await portfolio();
   const active = rows.filter((r) => r.status === "active").length;
   const atRisk = rows.filter((r) => r.health !== "normal").length;
@@ -29,6 +33,11 @@ export default async function PortfolioPage() {
           <h1 className="page-title">项目总览 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{rows.length} 个项目</span></h1>
           <div className="page-sub">跨项目组合视图 · 进行中 {active} · 有风险 {atRisk} · 质保临期/过保 {expiring}</div>
         </div>
+        {canCreate ? (
+          <div className="page-actions">
+            <Link className="btn btn-primary btn-sm" href="/portfolio/new">新建项目</Link>
+          </div>
+        ) : null}
       </div>
 
       <div className="card">
