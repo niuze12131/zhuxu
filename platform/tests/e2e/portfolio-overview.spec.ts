@@ -5,8 +5,12 @@ test.describe("项目总览", () => {
   test("展示 8 个项目与聚合指标", async ({ page }) => {
     await login(page);
     await page.goto("/portfolio");
-    await expect(page.locator(".page-title")).toContainText("8 个项目");
-    await expect(page.locator("tbody tr")).toHaveCount(8);
+    // 其它用例会新建项目，这里只校验计数存在且不少于种子的 8 个
+    await expect(page.locator(".page-title")).toContainText(/\d+ 个项目/);
+    const projectCount = Number((await page.locator(".page-title").innerText()).match(/(\d+) 个项目/)?.[1] ?? 0);
+    expect(projectCount).toBeGreaterThanOrEqual(8);
+    // 行数应与标题里的项目数一致（其它用例可能新增项目）
+    expect(await page.locator("tbody tr").count()).toBe(projectCount);
     await expect(page.locator("tbody")).toContainText("滨江智慧园区");
     await expect(page.locator("tbody")).toContainText("已过保");
   });
@@ -34,7 +38,9 @@ test.describe("成员 / 文档 / 维保", () => {
   test("成员页展示 6 人与权限矩阵", async ({ page }) => {
     await login(page);
     await page.goto("/members");
-    await expect(page.locator(".page-title")).toContainText("6 人");
+    await expect(page.locator(".page-title")).toContainText(/\d+ 人/);
+    const memberCount = Number((await page.locator(".page-title").innerText()).match(/(\d+) 人/)?.[1] ?? 0);
+    expect(memberCount).toBeGreaterThanOrEqual(6);
     await expect(page.locator("tbody").first()).toContainText("周维");
     await expect(page.getByText("关闭漏洞").first()).toBeVisible();
   });

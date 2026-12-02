@@ -17,13 +17,14 @@ test.describe("登录页", () => {
     await expect(page.locator('input[name="password"]')).toBeVisible();
     await expect(page.locator('input[name="remember"]')).toBeChecked();
     await expect(page.getByRole("button", { name: "登录", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "忘记密码？" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "忘记密码？" })).toHaveAttribute("href", "/forgot");
   });
 
-  test("忘记密码给出处理说明", async ({ page }) => {
+  test("忘记密码进入重置申请页", async ({ page }) => {
     await page.goto("/login");
-    await page.getByRole("button", { name: "忘记密码？" }).click();
-    await expect(page.locator(".auth2-help")).toContainText("管理员");
+    await page.getByRole("link", { name: "忘记密码？" }).click();
+    await expect(page).toHaveURL(/\/forgot/);
+    await expect(page.locator(".auth2-head h1")).toHaveText("重置密码");
   });
 
   test("显示/隐藏密码切换", async ({ page }) => {

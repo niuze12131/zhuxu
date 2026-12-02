@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 test.describe("看板", () => {
-  test("工作包视图四列齐全，卡片数合计为 19", async ({ page }) => {
+  test("工作包视图四列齐全，卡片数与标题一致", async ({ page }) => {
     await login(page);
     await page.goto("/board");
     await expect(page.locator(".board-col")).toHaveCount(4);
