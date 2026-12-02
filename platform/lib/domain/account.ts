@@ -38,3 +38,16 @@ export function hashToken(raw: string) {
 export function newToken() {
   return randomBytes(24).toString("base64url");
 }
+
+export const RESET_TTL_MINUTES = 30;
+
+export const requestResetSchema = z.object({
+  email: z.string().trim().toLowerCase().email("邮箱格式不正确"),
+});
+
+export const resetAcceptSchema = z
+  .object({
+    password,
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { message: "两次输入的密码不一致", path: ["confirm"] });

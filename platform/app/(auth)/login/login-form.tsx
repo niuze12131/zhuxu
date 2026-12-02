@@ -17,7 +17,6 @@ export function LoginForm({ next, error, defaultEmail }: { next: string; error?:
   const [showPwd, setShowPwd] = useState(false);
   const [email, setEmail] = useState(defaultEmail || "zhou.wei@zhuxu.cn");
   const [password, setPassword] = useState("zhuxu@2026");
-  const [showHelp, setShowHelp] = useState(false);
 
   return (
     <form action={login} className="auth2-form-body">
@@ -65,14 +64,8 @@ export function LoginForm({ next, error, defaultEmail }: { next: string; error?:
         <label className="auth2-check">
           <input type="checkbox" name="remember" defaultChecked /> 保持登录
         </label>
-        <button className="auth2-link" type="button" onClick={() => setShowHelp((v) => !v)}>
-          忘记密码？
-        </button>
+        <a className="auth2-link" href="/forgot">忘记密码？</a>
       </div>
-
-      {showHelp ? (
-        <p className="auth2-help">密码由项目管理员重置，请联系管理员或项目负责人。</p>
-      ) : null}
 
       {error ? (
         <div className="auth2-error" role="alert">

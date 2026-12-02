@@ -71,6 +71,12 @@ test.describe("截图", () => {
     await page.screenshot({ path: "screenshots/49-invite.png", fullPage: true });
   });
 
+  test("忘记密码", async ({ page }) => {
+    await page.goto("/forgot");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screenshots/50-forgot.png" });
+  });
+
   test("登录页", async ({ page }) => {
     await page.goto("/login");
     await page.waitForTimeout(600);

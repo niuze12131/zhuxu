@@ -16,7 +16,7 @@ test.describe("成员与角色管理", () => {
     await createFreshProject(page, "角色管理测试项目");
 
     await page.goto("/members");
-    await page.getByRole("button", { name: "展开" }).click();
+    await page.locator(".card").filter({ hasText: "添加成员" }).getByRole("button", { name: "展开" }).click();
 
     // 新项目只有创建者，候选里应有其他人
     const candidate = page.locator('select[name="userId"] option').first();
@@ -58,7 +58,8 @@ test.describe("成员与角色管理", () => {
   test("普通成员看不到管理入口与角色下拉", async ({ page }) => {
     await login(page, "member");
     await page.goto("/members");
-    await expect(page.getByRole("button", { name: "展开" })).toHaveCount(0);
+    await expect(page.locator(".card").filter({ hasText: "添加成员" })).toHaveCount(0);
+    await expect(page.locator(".card").filter({ hasText: "邀请新成员" })).toHaveCount(0);
     await expect(page.locator('tbody select[name="role"]')).toHaveCount(0);
     await expect(page.locator(".page-sub")).toContainText("仅项目经理可管理");
   });

@@ -12,7 +12,7 @@ import { AuditFiltersBar } from "./audit-filters";
 import { IntegrationForm } from "./integration-form";
 import { OrgForm, AppearanceForm } from "./settings-forms";
 import { restoreItem, runCleanup } from "./actions";
-import { toggleAdmin, toggleDisabled, saveDictItem } from "./settings-actions";
+import { toggleAdmin, toggleDisabled, saveDictItem, createResetLink } from "./settings-actions";
 import { PurgeButton } from "./purge-button";
 
 const TABS = [
@@ -30,7 +30,7 @@ type TabKey = (typeof TABS)[number]["key"];
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; action?: string; actor?: string; days?: string }>;
+  searchParams: Promise<{ tab?: string; action?: string; actor?: string; days?: string; reset?: string; email?: string }>;
 }) {
   const sp = await searchParams;
   const user = await getSessionUser();
@@ -120,6 +120,16 @@ export default async function AdminPage({
             </>
           ) : null}
 
+          {tab === "members" && sp.reset ? (
+            <section className="card" style={{ borderColor: "var(--brand)" }}>
+              <div className="card-head"><div className="card-title">重置链接已生成</div><div className="right"><span className="tiny dim">30 分钟有效 · {sp.email}</span></div></div>
+              <div className="card-body">
+                <input className="input mono" readOnly value={`/reset/${sp.reset}`} />
+                <p className="tiny dim" style={{ marginTop: 8 }}>把这段路径拼到站点域名后发给对方；对方设置新密码后旧会话全部失效。</p>
+              </div>
+            </section>
+          ) : null}
+
           {tab === "members" ? (
             <section className="card">
               <div className="card-head">
@@ -163,6 +173,10 @@ export default async function AdminPage({
                                   <button className="btn btn-ghost btn-sm" type="submit" style={{ color: u.disabledAt ? undefined : "var(--red)" }}>
                                     {u.disabledAt ? "启用" : "停用"}
                                   </button>
+                                </form>
+                                <form action={createResetLink} style={{ display: "inline" }}>
+                                  <input type="hidden" name="userId" value={u.id} />
+                                  <button className="btn btn-ghost btn-sm" type="submit">重置链接</button>
                                 </form>
                               </>
                             )}

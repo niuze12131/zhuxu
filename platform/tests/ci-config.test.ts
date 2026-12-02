@@ -138,3 +138,19 @@ describe("编号不接受外部输入", () => {
     expect(parsed.success && "code" in parsed.data).toBe(false);
   });
 });
+
+describe("密码重置令牌", () => {
+  it("只存 sha256 哈希，明文不落库", async () => {
+    const { hashToken, newToken } = await import("../lib/domain/account");
+    const raw = newToken();
+    const hash = hashToken(raw);
+    expect(hash).toHaveLength(64);
+    expect(hash).not.toBe(raw);
+    expect(hashToken(raw)).toBe(hash);
+  });
+
+  it("重置链接有效期 30 分钟", async () => {
+    const { RESET_TTL_MINUTES } = await import("../lib/domain/account");
+    expect(RESET_TTL_MINUTES).toBe(30);
+  });
+});

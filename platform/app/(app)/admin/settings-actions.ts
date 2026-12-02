@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
@@ -132,4 +133,27 @@ export async function saveDictItem(formData: FormData): Promise<void> {
 
   await prisma.auditLog.create({ data: { actorId: user.id, action: "update_dictionary", targetType: table, targetId: id, detail: name } });
   revalidatePath("/admin");
+}
+
+export async function createResetLink(formData: FormData): Promise<void> {
+  const user = await requireAdmin();
+  if (!user) return;
+  const targetId = Number(formData.get("userId"));
+  if (!targetId) return;
+
+  const target = await prisma.user.findUnique({ where: { id: targetId }, select: { id: true, email: true } });
+  if (!target) return;
+
+  const { hashToken, newToken, RESET_TTL_MINUTES } = await import("@/lib/domain/account");
+  const raw = newToken();
+
+  await prisma.$transaction([
+    prisma.passwordResetToken.create({
+      data: { userId: target.id, tokenHash: hashToken(raw), expiresAt: new Date(Date.now() + RESET_TTL_MINUTES * 60_000) },
+    }),
+    prisma.auditLog.create({ data: { actorId: user.id, action: "create_reset_link", targetType: "user", targetId: target.id, detail: target.email } }),
+  ]);
+
+  revalidatePath("/admin");
+  redirect(`/admin?tab=members&reset=${encodeURIComponent(raw)}&email=${encodeURIComponent(target.email)}`);
 }
