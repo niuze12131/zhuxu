@@ -119,3 +119,22 @@ describe("项目编号规则", () => {
     expect(parseProjectCode("PRJ-2026-ABC")).toBeNull();
   });
 });
+
+describe("编号不接受外部输入", () => {
+  it("提交里带 code 字段会被 schema 丢弃", async () => {
+    const { projectCreateSchema } = await import("../lib/domain/project-create");
+    const parsed = projectCreateSchema.safeParse({
+      code: "PRJ-1999-001",
+      name: "测试项目",
+      client: "测试甲方",
+      managerId: "1",
+      status: "planning",
+      health: "normal",
+      startDate: "2026-12-01",
+      dueDate: "2027-03-01",
+      warrantyEnd: "",
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && "code" in parsed.data).toBe(false);
+  });
+});

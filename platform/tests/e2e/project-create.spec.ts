@@ -32,6 +32,29 @@ test.describe("新建项目", () => {
     expect(seqB).toBe(seqA + 1);
   });
 
+  test("伪造 code 字段无效，仍用系统编号", async ({ page }) => {
+    await login(page);
+    await page.goto("/portfolio/new");
+    // 模拟恶意/旧前端注入 code 字段
+    await page.evaluate(() => {
+      const form = document.querySelector(".set-form") as HTMLFormElement;
+      const input = document.createElement("input");
+      input.name = "code";
+      input.value = "PRJ-1999-001";
+      form.appendChild(input);
+    });
+    await page.fill('input[name="name"]', "伪造编号测试项目");
+    await page.fill('input[name="client"]', "某甲方");
+    await page.getByRole("button", { name: "创建项目" }).click();
+    await page.waitForURL(/\/overview\?created=\d+/, { timeout: 10_000 });
+
+    await page.goto("/portfolio");
+    const row = page.locator("tbody tr").filter({ hasText: "伪造编号测试项目" });
+    const code = (await row.locator("td").first().innerText()).trim();
+    expect(code).toMatch(/^PRJ-\d{4}-\d{3}$/);
+    expect(code).not.toBe("PRJ-1999-001");
+  });
+
   test("只读观察者看不到新建入口，直连也被拦截", async ({ page }) => {
     await login(page, "viewer");
     await page.goto("/portfolio");
