@@ -57,6 +57,20 @@ test.describe("截图", () => {
     await page.screenshot({ path: "screenshots/47-account-roles.png" });
   });
 
+  test("注册与邀请", async ({ page }) => {
+    await page.goto("/register");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screenshots/48-register.png" });
+
+    await page.goto("/login");
+    await login(page);
+    await page.goto("/members");
+    const card = page.locator(".card").filter({ hasText: "邀请新成员" });
+    await card.getByRole("button", { name: "展开" }).click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: "screenshots/49-invite.png", fullPage: true });
+  });
+
   test("登录页", async ({ page }) => {
     await page.goto("/login");
     await page.waitForTimeout(600);

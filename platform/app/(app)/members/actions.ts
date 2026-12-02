@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
@@ -102,4 +103,40 @@ export async function removeMember(formData: FormData): Promise<void> {
     prisma.auditLog.create({ data: { actorId: g.user.id, action: "remove_member", targetType: "project", targetId: projectId, detail: member.user.name } }),
   ]);
   revalidatePath("/members");
+}
+
+/** 生成邀请链接（不发送邮件，管理员复制链接给对方） */
+export async function createInvite(formData: FormData): Promise<void> {
+  const projectId = Number(formData.get("projectId"));
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const roleCode = String(formData.get("role") ?? "member");
+  const days = Number(formData.get("days") ?? 7);
+  if (!projectId || !email) return;
+
+  const g = await guard(projectId);
+  if ("error" in g) return;
+
+  const { hashToken, newToken } = await import("@/lib/domain/account");
+  const role = await prisma.role.findUnique({ where: { code: roleCode }, select: { id: true, code: true } });
+  if (!role) return;
+
+  const raw = newToken();
+  await prisma.$transaction([
+    prisma.invitationToken.create({
+      data: {
+        email,
+        roleCode: role.code,
+        projectId,
+        tokenHash: hashToken(raw),
+        expiresAt: new Date(Date.now() + Math.min(30, Math.max(1, days)) * 86400000),
+        createdBy: g.user.id,
+      },
+    }),
+    prisma.auditLog.create({
+      data: { actorId: g.user.id, action: "create_invite", targetType: "project", targetId: projectId, detail: `${email} → ${role.code}` },
+    }),
+  ]);
+
+  revalidatePath("/members");
+  redirect(`/members?invite=${encodeURIComponent(raw)}&email=${encodeURIComponent(email)}`);
 }

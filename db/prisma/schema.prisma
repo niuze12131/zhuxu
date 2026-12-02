@@ -21,6 +21,8 @@ model Organization {
   locale          String   @default("zh-CN")
   defaultTemplate String   @default("standard")
   defaultSkin     String   @default("pixel")
+  // 是否允许登录页自助注册（注册后为待开通状态，需管理员启用）
+  allowSelfRegister Boolean @default(true)
   defaultPxTheme  String   @default("paper")
   logoUrl         String?
   updatedAt       DateTime @updatedAt
@@ -92,6 +94,8 @@ model InvitationToken {
   createdBy Int
   createdAt DateTime  @default(now())
 
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
   @@index([email])
   @@index([expiresAt])
 }
@@ -142,6 +146,7 @@ model Project {
   documents    Document[]
   meetings     Meeting[]
   importJobs   ImportJob[]
+  invitations  InvitationToken[]
 
   @@index([warrantyEnd])
   @@index([serviceEndDate])

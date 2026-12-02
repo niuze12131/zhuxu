@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { MATRIX, can } from "@/lib/domain/permissions";
 import type { Action } from "@/lib/domain/permissions";
 import { getSessionUser, projectRole } from "@/lib/auth";
-import { AddMemberForm, RemoveMemberButton, RoleCell } from "./member-forms";
+import { AddMemberForm, InviteForm, InviteLinkBanner, RemoveMemberButton, RoleCell } from "./member-forms";
 
 const ROLE_NAME: Record<string, string> = { pm: "项目经理", member: "成员", viewer: "只读观察者" };
 const LEVEL_LABEL: Record<string, string> = { y: "●", own: "△ 仅本人", draft: "△ 仅草稿", n: "—" };
@@ -28,9 +28,10 @@ const ACTION_LABEL: Partial<Record<Action, string>> = {
   "admin.manage": "管理平台设置", "audit.view": "查看审计日志",
 };
 
-export default async function MembersPage() {
+export default async function MembersPage({ searchParams }: { searchParams: Promise<{ invite?: string; email?: string }> }) {
   const project = await currentProject();
   if (!project) return null;
+  const sp = await searchParams;
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, project.id) : null;
   const canManage = Boolean(membership && can(membership.role, "member.manage", { isAdmin: user?.isAdmin }));
@@ -62,7 +63,9 @@ export default async function MembersPage() {
 
       <div className="split">
         <div className="stack">
+          {sp.invite ? <InviteLinkBanner token={sp.invite} email={sp.email ?? ""} /> : null}
           {canManage ? <AddMemberForm projectId={project.id} candidates={candidates} roles={roles} /> : null}
+          {canManage ? <InviteForm projectId={project.id} roles={roles} /> : null}
           <div className="card">
             <div className="card-head"><div className="card-title">项目成员</div></div>
             <div className="card-body" style={{ padding: 0 }}>

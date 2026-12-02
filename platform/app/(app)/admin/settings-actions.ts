@@ -20,6 +20,7 @@ const orgSchema = z.object({
   timezone: z.string().trim().min(1).max(60),
   locale: z.string().trim().min(2).max(20),
   defaultTemplate: z.enum(["standard", "light", "full"]),
+  allowSelfRegister: z.enum(["0", "1"]),
 });
 
 export async function saveOrganization(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
@@ -30,11 +31,16 @@ export async function saveOrganization(_prev: SettingsState, formData: FormData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
   const d = parsed.data;
 
-  await prisma.organization.upsert({
-    where: { id: 1 },
-    update: { ...d, domain: d.domain || null },
-    create: { id: 1, ...d, domain: d.domain || null },
-  });
+  const data = {
+    name: d.name,
+    shortName: d.shortName,
+    domain: d.domain || null,
+    timezone: d.timezone,
+    locale: d.locale,
+    defaultTemplate: d.defaultTemplate,
+    allowSelfRegister: d.allowSelfRegister === "1",
+  };
+  await prisma.organization.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
   await prisma.auditLog.create({ data: { actorId: user.id, action: "update_organization", targetType: "organization", targetId: 1, detail: d.name } });
 
   revalidatePath("/", "layout");

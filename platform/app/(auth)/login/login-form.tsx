@@ -13,9 +13,9 @@ function SubmitButton() {
   );
 }
 
-export function LoginForm({ next, error }: { next: string; error?: string }) {
+export function LoginForm({ next, error, defaultEmail }: { next: string; error?: string; defaultEmail?: string }) {
   const [showPwd, setShowPwd] = useState(false);
-  const [email, setEmail] = useState("zhou.wei@zhuxu.cn");
+  const [email, setEmail] = useState(defaultEmail || "zhou.wei@zhuxu.cn");
   const [password, setPassword] = useState("zhuxu@2026");
   const [showHelp, setShowHelp] = useState(false);
 

@@ -2637,3 +2637,15 @@ table.data tbody tr {
   border-bottom: 1px solid var(--line-2);
   background: var(--paper);
 }
+
+/* ---------- 平台：登录页提示条 ---------- */
+.auth2-notice {
+  margin-bottom: 14px;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--brand-700);
+  background: var(--brand-50);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius-sm);
+}

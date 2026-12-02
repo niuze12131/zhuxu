@@ -23,8 +23,12 @@ export async function login(formData: FormData) {
 
   const { email, password, next } = parsed.data;
   const user = await prisma.user.findUnique({ where: { email } });
-  const ok = user && !user.disabledAt && (await bcrypt.compare(password, user.passwordHash));
-  if (!ok) redirect("/login?error=" + encodeURIComponent("邮箱或密码不正确"));
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    redirect("/login?error=" + encodeURIComponent("邮箱或密码不正确"));
+  }
+  if (user.disabledAt) {
+    redirect("/login?error=" + encodeURIComponent("账号待开通或已停用，请联系管理员"));
+  }
 
   const session = await createSession(user!.id, { device: "Chrome · 本机", ip: "127.0.0.1" });
   await prisma.$transaction([

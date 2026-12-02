@@ -18,7 +18,15 @@ const SKINS = [
 export function OrgForm({
   org,
 }: {
-  org: { name: string; shortName: string; domain: string | null; timezone: string; locale: string; defaultTemplate: string };
+  org: {
+    name: string;
+    shortName: string;
+    domain: string | null;
+    timezone: string;
+    locale: string;
+    defaultTemplate: string;
+    allowSelfRegister: boolean;
+  };
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveOrganization, {});
 
@@ -51,6 +59,13 @@ export function OrgForm({
             <option value="zh-CN">简体中文</option>
             <option value="zh-TW">繁體中文</option>
             <option value="en-US">English</option>
+          </select>
+        </label>
+        <label className="field">
+          <span className="field-label">自助注册</span>
+          <select className="select" name="allowSelfRegister" defaultValue={org.allowSelfRegister ? "1" : "0"}>
+            <option value="1">允许（注册后待管理员开通）</option>
+            <option value="0">关闭（仅邀请加入）</option>
           </select>
         </label>
         <label className="field">

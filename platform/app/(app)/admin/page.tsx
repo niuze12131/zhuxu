@@ -92,6 +92,7 @@ export default async function AdminPage({
                     timezone: org?.timezone ?? "Asia/Shanghai",
                     locale: org?.locale ?? "zh-CN",
                     defaultTemplate: org?.defaultTemplate ?? "standard",
+                    allowSelfRegister: org?.allowSelfRegister ?? true,
                   }}
                 />
               </div>
@@ -123,7 +124,12 @@ export default async function AdminPage({
             <section className="card">
               <div className="card-head">
                 <div className="card-title">成员与权限</div>
-                <div className="right"><span className="tiny dim">{users.length} 人 · 管理员 {users.filter((u) => u.isAdmin).length} 人</span></div>
+                <div className="right">
+                  <span className="tiny dim">
+                    {users.length} 人 · 管理员 {users.filter((u) => u.isAdmin).length} 人
+                    {users.some((u) => u.disabledAt) ? ` · 待开通/停用 ${users.filter((u) => u.disabledAt).length} 人` : ""}
+                  </span>
+                </div>
               </div>
               <div className="card-body" style={{ padding: 0 }}>
                 <table className="data">
@@ -144,7 +150,7 @@ export default async function AdminPage({
                           <td>{u.name}{self ? <span className="tiny dim">（我）</span> : null}</td>
                           <td className="mono sm dim">{u.email}</td>
                           <td>{u.isAdmin ? <span className="badge badge-green">管理员</span> : <span className="badge badge-gray">成员</span>}</td>
-                          <td>{u.disabledAt ? <span className="badge badge-red">已停用</span> : <span className="badge badge-blue">正常</span>}</td>
+                          <td>{u.disabledAt ? <span className="badge badge-amber">待开通 / 已停用</span> : <span className="badge badge-blue">正常</span>}</td>
                           <td className="col-actions">
                             {self ? <span className="tiny dim">不能修改自己</span> : (
                               <>
