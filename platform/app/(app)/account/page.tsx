@@ -13,6 +13,12 @@ export default async function AccountPage() {
   const jar = await cookies();
   const currentSid = Number(jar.get(SESSION_COOKIE)?.value);
 
+  const memberships = await prisma.projectMember.findMany({
+    where: { userId: user.id },
+    orderBy: { projectId: "asc" },
+    select: { role: { select: { code: true, name: true } }, jobTitle: true, project: { select: { id: true, code: true, name: true } } },
+  });
+
   const [pref, sessions, activeCount] = await Promise.all([
     prisma.userPreference.findUnique({ where: { userId: user.id } }),
     prisma.userSession.findMany({
@@ -44,6 +50,32 @@ export default async function AccountPage() {
           />
         </div>
         <div className="stack">
+          <div className="card">
+            <div className="card-head"><div className="card-title">我的角色</div><div className="right"><span className="tiny dim">{memberships.length} 个项目</span></div></div>
+            <div className="card-body">
+              <div className="acct-row">
+                <span className="acct-k">平台角色</span>
+                <span className="acct-v">{user.isAdmin ? <span className="badge badge-green">平台管理员</span> : <span className="badge badge-gray">普通成员</span>}</span>
+              </div>
+              {memberships.length === 0 ? <p className="sm dim" style={{ marginTop: 8 }}>还没有加入任何项目。</p> : null}
+              {memberships.map((m) => (
+                <div className="acct-row" key={m.project.id}>
+                  <span className="acct-k ellipsis">
+                    <a href="/portfolio">{m.project.name}</a>
+                    <span className="tiny dim mono" style={{ marginLeft: 6 }}>{m.project.code}</span>
+                  </span>
+                  <span className="acct-v">
+                    <span className={`badge ${m.role.code === "pm" ? "badge-green" : m.role.code === "member" ? "badge-blue" : "badge-gray"}`}>{m.role.name}</span>
+                    {m.jobTitle ? <span className="tiny dim" style={{ marginLeft: 6 }}>{m.jobTitle}</span> : null}
+                  </span>
+                </div>
+              ))}
+              <p className="tiny dim" style={{ marginTop: 8, lineHeight: 1.8 }}>
+                项目角色决定项目内能做什么；平台管理员额外可进「平台设置」。角色由项目经理在「成员与权限」里调整。
+              </p>
+            </div>
+          </div>
+
           <SessionList
             total={activeCount}
             sessions={sessions.map((s) => ({ id: s.id, device: s.device, ip: s.ip, location: s.location, lastActiveAt: fmtDT(s.lastActiveAt), current: s.id === currentSid }))}

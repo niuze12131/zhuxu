@@ -2,8 +2,10 @@ export const dynamic = "force-dynamic";
 
 import { currentProject } from "@/lib/data/work-packages";
 import { prisma } from "@/lib/db";
-import { MATRIX } from "@/lib/domain/permissions";
+import { MATRIX, can } from "@/lib/domain/permissions";
 import type { Action } from "@/lib/domain/permissions";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { AddMemberForm, RemoveMemberButton, RoleCell } from "./member-forms";
 
 const ROLE_NAME: Record<string, string> = { pm: "项目经理", member: "成员", viewer: "只读观察者" };
 const LEVEL_LABEL: Record<string, string> = { y: "●", own: "△ 仅本人", draft: "△ 仅草稿", n: "—" };
@@ -29,37 +31,89 @@ const ACTION_LABEL: Partial<Record<Action, string>> = {
 export default async function MembersPage() {
   const project = await currentProject();
   if (!project) return null;
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, project.id) : null;
+  const canManage = Boolean(membership && can(membership.role, "member.manage", { isAdmin: user?.isAdmin }));
+
+  const roles = await prisma.role.findMany({ orderBy: { id: "asc" }, select: { code: true, name: true } });
   const members = await prisma.projectMember.findMany({
     where: { projectId: project.id },
     orderBy: { id: "asc" },
-    select: { id: true, jobTitle: true, role: { select: { code: true, name: true } }, user: { select: { name: true, email: true } } },
+    select: { id: true, userId: true, jobTitle: true, role: { select: { code: true, name: true } }, user: { select: { name: true, email: true, isAdmin: true } } },
   });
+
+  const memberUserIds = new Set(members.map((m) => m.userId));
+  const candidates = (await prisma.user.findMany({
+    where: { disabledAt: null, id: { notIn: [...memberUserIds] } },
+    orderBy: { id: "asc" },
+    select: { id: true, name: true, email: true },
+  })).filter(() => canManage);
+
+  const pmTotal = members.filter((m) => m.role.code === "pm").length;
 
   return (
     <div>
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">成员与权限 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{members.length} 人</span></h1>
-          <div className="page-sub">三角色 · 36 行权限矩阵（服务端唯一判定出口）</div>
+          <div className="page-sub">三角色 · 36 行权限矩阵（服务端唯一判定出口）{canManage ? " · 你可管理成员" : " · 仅项目经理可管理"}</div>
         </div>
       </div>
 
       <div className="split">
         <div className="stack">
+          {canManage ? <AddMemberForm projectId={project.id} candidates={candidates} roles={roles} /> : null}
           <div className="card">
             <div className="card-head"><div className="card-title">项目成员</div></div>
             <div className="card-body" style={{ padding: 0 }}>
               <table className="data">
-                <thead><tr><th>姓名</th><th>邮箱</th><th style={{ width: 90 }}>角色</th><th style={{ width: 120 }}>岗位</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>姓名</th>
+                    <th>邮箱</th>
+                    <th style={{ width: 170 }}>项目角色</th>
+                    <th style={{ width: 120 }}>岗位</th>
+                    {canManage ? <th style={{ width: 120 }} className="col-actions">操作</th> : null}
+                  </tr>
+                </thead>
                 <tbody>
-                  {members.map((m) => (
-                    <tr key={m.id}>
-                      <td>{m.user.name}</td>
-                      <td className="mono sm dim">{m.user.email}</td>
-                      <td><span className={`badge ${m.role.code === "pm" ? "badge-green" : m.role.code === "member" ? "badge-blue" : "badge-gray"}`}>{ROLE_NAME[m.role.code] ?? m.role.name}</span></td>
-                      <td className="sm dim">{m.jobTitle ?? "—"}</td>
-                    </tr>
-                  ))}
+                  {members.map((m) => {
+                    const isSelf = m.userId === user?.id;
+                    const isLastPm = m.role.code === "pm" && pmTotal === 1;
+                    return (
+                      <tr key={m.id}>
+                        <td>
+                          {m.user.name}
+                          {isSelf ? <span className="tiny dim">（我）</span> : null}
+                          {m.user.isAdmin ? <span className="badge badge-green" style={{ marginLeft: 6 }}>平台管理员</span> : null}
+                        </td>
+                        <td className="mono sm dim">{m.user.email}</td>
+                        <td>
+                          <RoleCell
+                            projectId={project.id}
+                            memberId={m.id}
+                            current={m.role.code}
+                            roles={roles}
+                            canManage={canManage}
+                            isSelf={isSelf}
+                            isLastPm={isLastPm}
+                          />
+                        </td>
+                        <td className="sm dim">{m.jobTitle ?? "—"}</td>
+                        {canManage ? (
+                          <td className="col-actions">
+                            <RemoveMemberButton
+                              projectId={project.id}
+                              memberId={m.id}
+                              name={m.user.name}
+                              disabled={isSelf || isLastPm}
+                              reason={isSelf ? "不能移除自己" : isLastPm ? "至少保留一名项目经理" : undefined}
+                            />
+                          </td>
+                        ) : null}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -67,7 +121,7 @@ export default async function MembersPage() {
         </div>
         <div className="stack">
           <div className="card">
-            <div className="card-head"><div className="card-title">权限矩阵（节选）</div><div className="right"><span className="tiny dim">{Object.keys(MATRIX).length} 行 · 3 角色</span></div></div>
+            <div className="card-head"><div className="card-title">权限矩阵（节选）</div><div className="right"><span className="tiny dim">节选 {GROUP.reduce((n, g) => n + g.actions.length, 0)} / {Object.keys(MATRIX).length} 行 · 3 角色</span></div></div>
             <div className="card-body" style={{ padding: 0 }}>
               <table className="data" style={{ fontSize: 11 }}>
                 <thead><tr><th>操作</th><th style={{ width: 74 }}>项目经理</th><th style={{ width: 74 }}>成员</th><th style={{ width: 74 }}>观察者</th></tr></thead>

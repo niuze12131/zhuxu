@@ -47,6 +47,16 @@ test.describe("截图", () => {
     await page.screenshot({ path: "screenshots/45-new-project.png" });
   });
 
+  test("成员与角色", async ({ page }) => {
+    await login(page);
+    await page.goto("/members");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screenshots/46-members-roles.png" });
+    await page.goto("/account");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screenshots/47-account-roles.png" });
+  });
+
   test("登录页", async ({ page }) => {
     await page.goto("/login");
     await page.waitForTimeout(600);
