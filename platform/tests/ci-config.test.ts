@@ -215,3 +215,25 @@ describe("项目编辑与工作包编号", () => {
     expect(parseWpCode("XX-1")).toBeNull();
   });
 });
+
+describe("周报自然周", () => {
+  it("本周按周一起算，跨周边界正确", async () => {
+    const { cnWeekStart, addDays } = await import("../lib/date");
+    // 2026-12-03 周四（东八区）→ 本周一 11-30
+    const thu = new Date("2026-12-03T02:00:00.000Z"); // 北京 10:00
+    const monday = cnWeekStart(thu);
+    expect(new Date(monday.getTime() + 8 * 3600_000).toISOString().slice(0, 10)).toBe("2026-11-30");
+    // 12-04 属于同一周，不在下周
+    const fri = new Date("2026-12-04T02:00:00.000Z");
+    expect(cnWeekStart(fri).getTime()).toBe(monday.getTime());
+    // 下周一 12-07 属于下周
+    const nextMon = addDays(monday, 7);
+    expect(new Date(nextMon.getTime() + 8 * 3600_000).toISOString().slice(0, 10)).toBe("2026-12-07");
+  });
+
+  it("台账编号按前缀取最大值 +1", async () => {
+    const { nextCode } = await import("../lib/domain/ledgers");
+    expect(nextCode("REQ", ["REQ-01", "REQ-09", "REQ-03"])).toBe("REQ-10");
+    expect(nextCode("BUG", [])).toBe("BUG-01");
+  });
+});

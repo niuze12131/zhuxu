@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { currentProject } from "@/lib/data/work-packages";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 import { listDeliverables } from "@/lib/data/ledgers";
 import { fmtYMD } from "@/lib/format";
 
@@ -16,6 +18,9 @@ const KIND: Record<string, string> = { document: "文档", hardware: "硬件", a
 export default async function DeliverablesPage() {
   const project = await currentProject();
   if (!project) return null;
+  const viewer = await getSessionUser();
+  const membership = viewer ? await projectRole(viewer.id, project.id) : null;
+  const canCreate = Boolean(membership && can(membership.role, "project.editInfo", { isAdmin: viewer?.isAdmin }));
   const rows = await listDeliverables(project.id);
   const pending = rows.filter((r) => r.status === "pending").length;
   const submitted = rows.filter((r) => r.status === "submitted").length;
@@ -28,6 +33,7 @@ export default async function DeliverablesPage() {
           <h1 className="page-title">交付物验收 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{rows.length} 项</span></h1>
           <div className="page-sub">待提交 {pending} · 待验收 {submitted} · 已验收 {accepted} · 验收通过自动写入质保期</div>
         </div>
+        <div className="page-actions">{canCreate ? <Link className="btn btn-primary btn-sm" href="/deliverables/new">新增交付物</Link> : null}</div>
       </div>
 
       <div className="card">

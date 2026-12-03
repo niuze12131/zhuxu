@@ -26,12 +26,24 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       ),
     },
     {
-      title: "二、本周完成",
-      body: w.doneThisWeek.length ? (
-        <ul className="sm" style={{ lineHeight: 1.9 }}>
-          {w.doneThisWeek.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}</li>)}
-        </ul>
-      ) : <p className="sm dim">本周没有工作包被标记完成。</p>,
+      title: "二、本周完成与到期",
+      body: (
+        <>
+          {w.doneThisWeek.length ? (
+            <ul className="sm" style={{ lineHeight: 1.9 }}>
+              {w.doneThisWeek.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}</li>)}
+            </ul>
+          ) : <p className="sm dim">本周没有工作包被标记完成。</p>}
+          {w.dueThisWeek.length ? (
+            <>
+              <p className="sm" style={{ margin: "10px 0 2px" }}>本周到期未完成（{w.dueThisWeek.length} 项）：</p>
+              <ul className="sm" style={{ lineHeight: 1.9 }}>
+                {w.dueThisWeek.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}（{fmtMD(x.dueDate)}）</li>)}
+              </ul>
+            </>
+          ) : null}
+        </>
+      ),
     },
     {
       title: "三、下周计划",

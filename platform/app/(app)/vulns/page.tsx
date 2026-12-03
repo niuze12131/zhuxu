@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { currentProject } from "@/lib/data/work-packages";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 import { listVulns } from "@/lib/data/ledgers";
 import { VULN_LEVEL, VULN_STATUS } from "@/lib/domain/labels";
 import { fmtMD } from "@/lib/format";
@@ -11,6 +13,9 @@ import { PrintButton } from "@/components/print-button";
 export default async function VulnsPage() {
   const project = await currentProject();
   if (!project) return null;
+  const viewer = await getSessionUser();
+  const membership = viewer ? await projectRole(viewer.id, project.id) : null;
+  const canCreate = Boolean(membership && can(membership.role, "vuln.manage", { isAdmin: viewer?.isAdmin }));
   const rows = await listVulns(project.id);
   const open = rows.filter((r) => !["closed", "accepted"].includes(r.status)).length;
   const overdue = rows.filter((r) => new Date(r.dueAt) < new Date() && !["closed", "accepted"].includes(r.status)).length;
@@ -23,7 +28,7 @@ export default async function VulnsPage() {
           <div className="page-sub">未关闭 {open} · 逾期 {overdue} · 关闭需复测结论（仅项目经理）</div>
         </div>
       </div>
-      <div className="page-actions"><PrintButton />
+      <div className="page-actions">{canCreate ? <Link className="btn btn-primary btn-sm" href="/vulns/new">登记漏洞</Link> : null}<PrintButton />
           <ExportMenu type="vuln" /></div>
       <div className="card">
         <div className="card-body" style={{ padding: 0 }}>

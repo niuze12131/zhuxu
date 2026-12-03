@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { currentProject } from "@/lib/data/work-packages";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 import { listReqbugs } from "@/lib/data/ledgers";
 import { REQBUG_STATUS } from "@/lib/domain/labels";
 import { fmtYMD } from "@/lib/format";
@@ -21,6 +23,9 @@ export default async function ReqbugPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const project = await currentProject();
   if (!project) return null;
+  const viewer = await getSessionUser();
+  const membership = viewer ? await projectRole(viewer.id, project.id) : null;
+  const canCreate = Boolean(membership && can(membership.role, "reqbug.manage", { isAdmin: viewer?.isAdmin }));
   const all = await listReqbugs(project.id);
   const rows = sp.kind ? all.filter((r) => r.kind === sp.kind) : all;
   const reqCount = all.filter((r) => r.kind === "requirement").length;
@@ -33,7 +38,7 @@ export default async function ReqbugPage({ searchParams }: { searchParams: Promi
           <h1 className="page-title">需求登记 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{all.length} 条</span></h1>
           <div className="page-sub">需求 {reqCount} · 缺陷 {bugCount} · 关闭需版本与结论（仅项目经理）</div>
         </div>
-        <div className="page-actions"><PrintButton />
+        <div className="page-actions">{canCreate ? <Link className="btn btn-primary btn-sm" href="/reqbug/new">登记需求/缺陷</Link> : null}<PrintButton />
           <ExportMenu type="reqbug" /></div>
       </div>
 

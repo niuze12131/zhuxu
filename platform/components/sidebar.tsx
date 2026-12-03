@@ -31,7 +31,7 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
       { href: "/board", label: "看板", icon: "i-board" },
       { href: "/risks", label: "风险登记", icon: "i-alert" },
       { href: "/vulns", label: "漏洞登记", icon: "i-vuln" },
-      { href: "/reqbug", label: "需求登记", icon: "i-bug" },
+      { href: "/reqbug", label: "需求登记", icon: "i-clipboard" },
       { href: "/deliverables", label: "交付物验收", icon: "i-award" },
       { href: "/weekly", label: "周报", icon: "i-report" },
       { href: "/members", label: "成员与权限", icon: "i-shield" },

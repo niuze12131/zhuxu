@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/db";
+import { addDays, cnWeekStart } from "@/lib/date";
 import { reminderBuckets } from "@/lib/domain/reminders";
 
 const DAY = 86400000;
-const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 
 export async function buildWeekly(projectId: number, now = new Date()) {
   const project = await prisma.project.findUniqueOrThrow({
@@ -10,19 +10,27 @@ export async function buildWeekly(projectId: number, now = new Date()) {
     select: { id: true, name: true, code: true, health: true, startDate: true, dueDate: true, baselineVersion: true },
   });
 
-  const weekStart = new Date(startOfDay(now).getTime() - 6 * DAY);
-  const nextWeek = new Date(startOfDay(now).getTime() + 7 * DAY);
+  // 自然周：本周一 00:00 ~ 下周一 00:00（东八区）；下周 = 下周一 ~ 下周日
+  const weekStart = cnWeekStart(now);
+  const weekEnd = addDays(weekStart, 7);
+  const nextWeekStart = weekEnd;
+  const nextWeekEnd = addDays(weekEnd, 7);
 
-  const [total, done, overdue, doneThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, baseline] = await Promise.all([
+  const [total, done, overdue, doneThisWeek, dueThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, baseline] = await Promise.all([
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: now }, status: { code: { not: "done" } } } }),
     prisma.workPackage.findMany({
-      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" }, completedAt: { gte: weekStart } },
+      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" }, completedAt: { gte: weekStart, lt: weekEnd } },
       select: { code: true, subject: true }, take: 10,
     }),
     prisma.workPackage.findMany({
-      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: now, lte: nextWeek }, status: { code: { not: "done" } } },
+      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: weekStart, lt: weekEnd }, status: { code: { not: "done" } } },
+      orderBy: { dueDate: "asc" }, take: 10,
+      select: { code: true, subject: true, dueDate: true },
+    }),
+    prisma.workPackage.findMany({
+      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: nextWeekStart, lt: nextWeekEnd }, status: { code: { not: "done" } } },
       orderBy: { dueDate: "asc" }, take: 10,
       select: { code: true, subject: true, dueDate: true },
     }),
@@ -64,7 +72,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
 
   return {
     project, total, done, percent: total ? Math.round((done / total) * 100) : 0, overdue,
-    doneThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, deviations, reminders,
-    range: { from: weekStart, to: now },
+    doneThisWeek, dueThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, deviations, reminders,
+    range: { from: weekStart, to: addDays(weekEnd, -1) },
   };
 }

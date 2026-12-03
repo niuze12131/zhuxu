@@ -14,3 +14,25 @@ export function todayCN(): string {
 export function plusDaysCN(n: number): string {
   return ymdCN(new Date(Date.now() + n * 86400_000));
 }
+
+const DAY_MS = 86400000;
+const CN_OFFSET = 8 * 3600_000;
+
+/** 东八区的当天 00:00（返回 UTC 瞬时） */
+export function cnStartOfDay(d: Date): Date {
+  const shifted = new Date(d.getTime() + CN_OFFSET);
+  shifted.setUTCHours(0, 0, 0, 0);
+  return new Date(shifted.getTime() - CN_OFFSET);
+}
+
+/** 东八区、以周一为一周开始的本周 00:00（返回 UTC 瞬时） */
+export function cnWeekStart(d: Date): Date {
+  const start = cnStartOfDay(d);
+  const dow = new Date(start.getTime() + CN_OFFSET).getUTCDay(); // 0=周日
+  const delta = (dow + 6) % 7; // 周一=0 … 周日=6
+  return new Date(start.getTime() - delta * DAY_MS);
+}
+
+export function addDays(d: Date, n: number): Date {
+  return new Date(d.getTime() + n * DAY_MS);
+}

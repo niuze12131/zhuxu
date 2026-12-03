@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { currentProject } from "@/lib/data/work-packages";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 import { listRisks } from "@/lib/data/ledgers";
 import { RISK_CATEGORY, RISK_LEVEL, RISK_STATUS } from "@/lib/domain/labels";
 import { fmtMD } from "@/lib/format";
@@ -9,6 +11,9 @@ import { fmtMD } from "@/lib/format";
 export default async function RisksPage() {
   const project = await currentProject();
   if (!project) return null;
+  const viewer = await getSessionUser();
+  const membership = viewer ? await projectRole(viewer.id, project.id) : null;
+  const canCreate = Boolean(membership && can(membership.role, "risk.manage", { isAdmin: viewer?.isAdmin }));
   const rows = await listRisks(project.id);
   const open = rows.filter((r) => !["closed", "mitigated"].includes(r.status)).length;
 
@@ -26,6 +31,7 @@ export default async function RisksPage() {
           <h1 className="page-title">风险登记 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{rows.length} 条</span></h1>
           <div className="page-sub">未关闭 {open} · 风险 {rows.filter((r) => r.category === "risk").length} / 问题 {rows.filter((r) => r.category === "issue").length} · 等级由概率 × 影响建议</div>
         </div>
+        <div className="page-actions">{canCreate ? <Link className="btn btn-primary btn-sm" href="/risks/new">登记风险</Link> : null}</div>
       </div>
 
       <div className="split">
