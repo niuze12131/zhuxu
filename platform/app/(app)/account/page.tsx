@@ -6,6 +6,7 @@ import { fmtDT } from "@/lib/format";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/lib/auth";
 import { AccountForms, SessionList } from "./client";
+import { ProfileForm } from "./profile-forms";
 
 export default async function AccountPage() {
   const user = await getSessionUser();
@@ -17,6 +18,11 @@ export default async function AccountPage() {
     where: { userId: user.id },
     orderBy: { projectId: "asc" },
     select: { role: { select: { code: true, name: true } }, jobTitle: true, project: { select: { id: true, code: true, name: true } } },
+  });
+
+  const profileRow = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { name: true, email: true, username: true, phone: true, jobTitle: true, avatarKey: true },
   });
 
   const [pref, sessions, activeCount] = await Promise.all([
@@ -45,6 +51,16 @@ export default async function AccountPage() {
 
       <div className="split">
         <div className="stack">
+          <ProfileForm
+            profile={{
+              name: profileRow?.name ?? user.name,
+              email: profileRow?.email ?? user.email,
+              username: profileRow?.username ?? null,
+              phone: profileRow?.phone ?? null,
+              jobTitle: profileRow?.jobTitle ?? null,
+              avatarUrl: profileRow?.avatarKey ? `/api/avatars/${user.id}` : null,
+            }}
+          />
           <AccountForms
             skin={pref?.skin ?? "pixel"}
             pxtheme={pref?.pxtheme ?? "paper"}

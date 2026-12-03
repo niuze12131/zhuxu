@@ -173,3 +173,18 @@ describe("生产初始化脚本", () => {
     expect(src).toContain("跳过演示数据");
   });
 });
+
+describe("账户资料字段", () => {
+  it("User 模型包含 username/phone/jobTitle/avatarKey", () => {
+    const schema = read("prisma/schema.prisma");
+    for (const f of ["username", "phone", "jobTitle", "avatarKey"]) {
+      expect(schema).toContain(f);
+    }
+  });
+
+  it("头像接口需要登录，且按用户读取", () => {
+    const route = read("app/api/avatars/[id]/route.ts");
+    expect(route).toContain("getSessionUser");
+    expect(route).toContain("avatarKey");
+  });
+});

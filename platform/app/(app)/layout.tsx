@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="app">
       <IconSprite />
       <CommandPalette />
-      <Sidebar user={user} projects={projects} currentProject={currentProject ?? { id: 0, name: "未选择项目" }} />
+      <Sidebar user={{ id: user.id, name: user.name, isAdmin: user.isAdmin, avatarKey: user.avatarKey }} projects={projects} currentProject={currentProject ?? { id: 0, name: "未选择项目" }} />
       <main className="main">
         <Topbar user={user} />
         <div className="page-wrap">{children}</div>

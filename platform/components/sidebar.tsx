@@ -6,7 +6,7 @@ import { Icon } from "@/components/icons";
 import { ProjectSwitcher } from "@/components/project-switcher";
 
 type Props = {
-  user: { name: string; isAdmin: boolean };
+  user: { name: string; isAdmin: boolean; id: number; avatarKey: string | null };
   projects: { id: number; name: string; code: string }[];
   currentProject: { id: number; name: string };
 };
@@ -76,7 +76,12 @@ export function Sidebar({ user, projects, currentProject }: Props) {
         ))}
       </nav>
       <Link className="sidebar-foot" href="/account" title="我的账户：改密码、外观、通知偏好">
-        <span className="avatar avatar-sm a-1">{user.name.slice(0, 1)}</span>
+        {user.avatarKey ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="avatar avatar-sm a-1" src={`/api/avatars/${user.id}`} alt={user.name} style={{ objectFit: "cover" }} />
+        ) : (
+          <span className="avatar avatar-sm a-1">{user.name.slice(0, 1)}</span>
+        )}
         <span className="who">
           <b>{user.name}</b>
           <span>我的账户</span>
