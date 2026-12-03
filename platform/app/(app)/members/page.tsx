@@ -66,7 +66,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           {sp.invite ? <InviteLinkBanner token={sp.invite} email={sp.email ?? ""} /> : null}
           {canManage ? <AddMemberForm projectId={project.id} candidates={candidates} roles={roles} /> : null}
           {canManage ? <InviteForm projectId={project.id} roles={roles} /> : null}
-          <div className="card">
+          <div className="card" data-project-id={project.id}>
             <div className="card-head"><div className="card-title">项目成员</div></div>
             <div className="card-body" style={{ padding: 0 }}>
               <table className="data">
@@ -100,6 +100,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                             canManage={canManage}
                             isSelf={isSelf}
                             isLastPm={isLastPm}
+                            memberName={m.user.name}
                           />
                         </td>
                         <td className="sm dim">{m.jobTitle ?? "—"}</td>

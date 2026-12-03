@@ -81,31 +81,31 @@ test.describe("角色服务端校验", () => {
     await createFreshProject(page, "服务端PM校验");
     await page.goto("/members");
 
-    // 直接构造请求：把当前唯一 PM 改成 viewer
-    const row = page.locator("tbody tr").filter({ hasText: "（我）" }).first();
-    const memberId = await row.locator('select[name="role"]').evaluate((el) => {
-      const form = el.closest("form") as HTMLFormElement;
-      return (form.querySelector('input[name="memberId"]') as HTMLInputElement).value;
-    });
-    const projectId = await page.locator('form[action] input[name="projectId"]').first().inputValue().catch(() => "");
+    const card = page.locator(".card[data-project-id]").first();
+    const projectId = Number(await card.getAttribute("data-project-id"));
+    const self = page.locator("tbody tr").filter({ hasText: "（我）" }).first();
+    const memberId = Number(await self.locator('select[name="role"]').getAttribute("data-member-id"));
+    expect(projectId).toBeGreaterThan(0);
+    expect(memberId).toBeGreaterThan(0);
 
-    // 通过页面内 fetch 提交表单（模拟绕过 disabled 的直接调用）
-    const res = await page.evaluate(
-      async ({ memberId }) => {
-        const form = document.querySelector(`input[name="memberId"][value="${memberId}"]`)?.closest("form") as HTMLFormElement;
-        const fd = new FormData(form);
-        fd.set("role", "viewer");
-        const action = form.getAttribute("action") ?? location.pathname;
-        const r = await fetch(action, { method: "POST", body: fd });
-        return { status: r.status, action };
-      },
-      { memberId },
-    );
-    expect([200, 303]).toContain(res.status);
+    // 直接打 API（模拟绕过 disabled 的直接请求）
+    const res = await page.request.post("/api/members/role", {
+      data: { projectId, memberId, role: "viewer" },
+    });
+    expect(res.status()).toBe(400);
+    expect((await res.json()).error).toContain("至少保留一名项目经理");
 
     // 角色应仍是项目经理
     await page.reload();
-    const after = page.locator("tbody tr").filter({ hasText: "（我）" }).first();
-    await expect(after.locator('select[name="role"]')).toHaveValue("pm");
+    await expect(page.locator("tbody tr").filter({ hasText: "（我）" }).first().locator('select[name="role"]')).toHaveValue("pm");
+  });
+
+  test("非项目经理调用角色接口返回 403", async ({ page }) => {
+    await login(page, "member");
+    await page.goto("/dashboard");
+    const res = await page.request.post("/api/members/role", {
+      data: { projectId: 1, memberId: 1, role: "viewer" },
+    });
+    expect(res.status()).toBe(403);
   });
 });

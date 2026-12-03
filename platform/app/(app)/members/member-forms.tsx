@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { addMember, changeMemberRole, createInvite, removeMember } from "./actions";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { addMember, createInvite, removeMember } from "./actions";
 
 export function AddMemberForm({
   projectId,
@@ -72,6 +73,7 @@ export function RoleCell({
   canManage,
   isSelf,
   isLastPm,
+  memberName,
 }: {
   projectId: number;
   memberId: number;
@@ -80,31 +82,63 @@ export function RoleCell({
   canManage: boolean;
   isSelf: boolean;
   isLastPm: boolean;
+  memberName: string;
 }) {
+  const router = useRouter();
+  const [value, setValue] = useState(current);
+  const [pending, startTransition] = useTransition();
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  // 服务端数据变化时（例如别人改了）同步
+  useEffect(() => {
+    setValue(current);
+  }, [current]);
+
   if (!canManage) {
     return <span className="badge badge-outline">{roles.find((r) => r.code === current)?.name ?? current}</span>;
   }
 
+  const commit = (next: string) => {
+    const prev = value;
+    setValue(next); // 乐观更新，立即显示新角色
+    setMsg(null);
+    startTransition(async () => {
+      const res = await fetch("/api/members/role", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ projectId, memberId, role: next }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setValue(prev); // 失败回滚
+        setMsg({ kind: "err", text: data.error ?? "保存失败" });
+        return;
+      }
+      setMsg({ kind: "ok", text: `${memberName} → ${roles.find((r) => r.code === next)?.name ?? next}` });
+      router.refresh();
+    });
+  };
+
   return (
-    <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-      <form action={changeMemberRole}>
-        <input type="hidden" name="projectId" value={projectId} />
-        <input type="hidden" name="memberId" value={memberId} />
-        <select
-          className="select"
-          name="role"
-          defaultValue={current}
-          style={{ width: 120 }}
-          onChange={(e) => e.currentTarget.form?.requestSubmit()}
-          disabled={isLastPm}
-          title={isLastPm ? "项目里至少保留一名项目经理" : undefined}
-        >
-          {roles.map((r) => (
-            <option key={r.code} value={r.code} disabled={isLastPm && r.code !== "pm"}>{r.name}</option>
-          ))}
-        </select>
-      </form>
+    <span style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+      <select
+        className="select"
+        name="role"
+        value={value}
+        data-member-id={memberId}
+        style={{ width: 120 }}
+        onChange={(e) => commit(e.currentTarget.value)}
+        disabled={isLastPm || pending}
+        title={isLastPm ? "项目里至少保留一名项目经理" : undefined}
+        aria-label={`${memberName} 的项目角色`}
+      >
+        {roles.map((r) => (
+          <option key={r.code} value={r.code} disabled={isLastPm && r.code !== "pm"}>{r.name}</option>
+        ))}
+      </select>
       {isSelf ? <span className="tiny dim">（我）</span> : null}
+      {pending ? <span className="tiny dim">保存中…</span> : null}
+      {msg ? <span className="tiny" style={{ color: msg.kind === "ok" ? "var(--brand)" : "var(--red)" }}>{msg.text}</span> : null}
     </span>
   );
 }
