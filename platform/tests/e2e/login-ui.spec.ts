@@ -41,6 +41,9 @@ test.describe("登录页", () => {
     await page.goto("/login");
     await expect(page.locator('input[name="email"]')).toHaveValue("");
     await expect(page.locator('input[name="password"]')).toHaveValue("");
+    // 连占位提示也不显示，输入框保持完全空白
+    await expect(page.locator('input[name="email"]')).not.toHaveAttribute("placeholder", /.+/);
+    await expect(page.locator('input[name="password"]')).not.toHaveAttribute("placeholder", /.+/);
     await expect(page.locator("body")).not.toContainText("演示");
     await expect(page.locator("body")).not.toContainText("zhou.wei@zhuxu.cn");
   });

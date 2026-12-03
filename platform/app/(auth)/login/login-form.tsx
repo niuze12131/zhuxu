@@ -31,7 +31,6 @@ export function LoginForm({ next, error, defaultEmail }: { next: string; error?:
           autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="liuzeman 或 name@company.com"
           required
         />
       </label>
@@ -46,7 +45,6 @@ export function LoginForm({ next, error, defaultEmail }: { next: string; error?:
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
             required
           />
           <button
