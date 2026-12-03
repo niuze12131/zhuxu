@@ -52,6 +52,7 @@ model User {
   preference UserPreference?
   sessions  UserSession[]
   resetTokens PasswordResetToken[]
+  timeEntries TimeEntry[]
   members   ProjectMember[]
   watched   Watcher[]
 }
@@ -156,6 +157,7 @@ model Project {
   documents    Document[]
   meetings     Meeting[]
   importJobs   ImportJob[]
+  timeEntries  TimeEntry[]
   invitations  InvitationToken[]
 
   @@index([warrantyEnd])
@@ -256,6 +258,25 @@ model WorkPackage {
   @@index([projectId, statusId])
   @@index([projectId, dueDate])
   @@index([parentId, sortOrder])
+}
+
+/// 工时记录：谁在什么日期为哪个工作包投入了多少小时
+model TimeEntry {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  wpId      Int
+  userId    Int
+  hours     Float
+  spentOn   DateTime
+  note      String?
+  createdAt DateTime @default(now())
+
+  project Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  wp      WorkPackage @relation(fields: [wpId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([wpId, spentOn])
+  @@index([projectId, spentOn])
 }
 
 model WpRelation {
@@ -447,6 +468,7 @@ model Document {
 model Attachment {
   id         Int       @id @default(autoincrement())
   documentId Int?
+  wpId       Int?
   filename   String
   mimeType   String
   size       Int
@@ -457,8 +479,10 @@ model Attachment {
   createdAt  DateTime  @default(now())
 
   document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  wp       WorkPackage? @relation(fields: [wpId], references: [id], onDelete: Cascade)
 
   @@index([documentId])
+  @@index([wpId])
 }
 
 model Meeting {

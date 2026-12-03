@@ -2,11 +2,21 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getWpActivities, getWpAssignees, getWorkPackage, getWorkPackageCollab, getWpPriorities } from "@/lib/data/work-packages";
+import {
+  getParentCandidates,
+  getWpActivities,
+  getWpAssignees,
+  getWpAttachments,
+  getWpPriorities,
+  getWpTimeEntries,
+  getWorkPackage,
+  getWorkPackageCollab,
+} from "@/lib/data/work-packages";
 import { fmtDT, fmtMD, fmtYMD } from "@/lib/format";
 import { ymdCN } from "@/lib/date";
 import { WpEditor } from "./editor";
 import { RelationPanel, WatchButton } from "./collab";
+import { AttachmentPanel, TimePanel } from "./extras";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { DeleteWp } from "./delete-wp";
@@ -19,12 +29,15 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;
-  const [collab, members, priorities, activities, statuses] = await Promise.all([
+  const [collab, members, priorities, activities, statuses, attachments, times, parents] = await Promise.all([
     user ? getWorkPackageCollab(wp.id, user.id) : Promise.resolve(null),
     getWpAssignees(wp.projectId),
     getWpPriorities(),
     getWpActivities(wp.id),
     prisma.wpStatus.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } }),
+    getWpAttachments(wp.id),
+    getWpTimeEntries(wp.id, user?.id ?? 0),
+    getParentCandidates(wp.projectId, wp.id),
   ]);
 
   const editable = Boolean(membership && can(membership.role, "wp.edit", { isAdmin: user?.isAdmin }));
@@ -75,6 +88,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 <tbody>
                   <tr><td className="dim" style={{ width: 120 }}>编号</td><td className="mono">{wp.code}</td></tr>
                   <tr><td className="dim">类型</td><td>{wp.type.name}</td></tr>
+                  <tr><td className="dim">父工作包</td><td>{wp.parent ? <Link href={`/work-packages/${wp.parent.id}`}>{wp.parent.code} {wp.parent.subject}</Link> : "—"}</td></tr>
                   <tr><td className="dim">状态</td><td>{wp.status.name}</td></tr>
                   <tr><td className="dim">优先级</td><td>{wp.priority?.name ?? "—"}</td></tr>
                   <tr><td className="dim">负责人</td><td>{wp.assignee?.user.name ?? "未指派"}</td></tr>
@@ -100,6 +114,16 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
             </div>
           ) : null}
 
+          <AttachmentPanel wpId={wp.id} items={attachments.map((a) => ({ id: a.id, filename: a.filename, size: a.size, createdAt: a.createdAt.toISOString(), uploader: a.uploader }))} editable={editable} today={ymdCN(new Date())} />
+
+          <TimePanel
+            wpId={wp.id}
+            entries={times}
+            estimated={wp.estimatedHours ?? null}
+            today={ymdCN(new Date())}
+            canDeleteOthers={Boolean(membership && can(membership.role, "member.manage", { isAdmin: user?.isAdmin }))}
+          />
+
           <div className="card">
             <div className="card-head"><div className="card-title">变更记录</div><div className="right"><span className="tiny dim">最近 {activities.length} 条</span></div></div>
             <div className="card-body" style={{ display: "grid", gap: 6 }}>
@@ -124,6 +148,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
               statusCode: wp.status.code,
               priorityCode: wp.priority?.code ?? "",
               assigneeId: wp.assignee?.id ?? 0,
+              parentId: wp.parent?.id ?? 0,
               startDate: ymdCN(wp.startDate),
               dueDate: ymdCN(wp.dueDate),
               estimatedHours: wp.estimatedHours === null || wp.estimatedHours === undefined ? "" : String(wp.estimatedHours),
@@ -133,6 +158,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
             statuses={statuses}
             priorities={priorities.map((p) => ({ code: p.code, name: p.name }))}
             members={members.map((m) => ({ id: m.id, name: m.user.name }))}
+            parents={parents}
             editable={editable}
           />
 

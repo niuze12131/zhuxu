@@ -5,7 +5,7 @@ import { updateWorkPackage, type UpdateState } from "./actions";
 
 type Draft = {
   subject: string; description: string; status: string; priority: string;
-  assigneeId: string; startDate: string; dueDate: string; estimatedHours: string; progress: string; at: number;
+  assigneeId: string; parentId: string; startDate: string; dueDate: string; estimatedHours: string; progress: string; at: number;
 };
 
 const draftKey = (id: number) => `zx.draft.wp.${id}`;
@@ -15,6 +15,7 @@ export function WpEditor({
   statuses,
   priorities,
   members,
+  parents,
   editable,
 }: {
   wp: {
@@ -24,6 +25,7 @@ export function WpEditor({
     statusCode: string;
     priorityCode: string;
     assigneeId: number;
+    parentId: number;
     startDate: string;
     dueDate: string;
     estimatedHours: string;
@@ -33,6 +35,7 @@ export function WpEditor({
   statuses: { code: string; name: string }[];
   priorities: { code: string; name: string }[];
   members: { id: number; name: string }[];
+  parents: { id: number; code: string; subject: string }[];
   editable: boolean;
 }) {
   const [state, action, pending] = useActionState<UpdateState, FormData>(updateWorkPackage, {});
@@ -43,6 +46,7 @@ export function WpEditor({
     status: wp.statusCode,
     priority: wp.priorityCode,
     assigneeId: String(wp.assigneeId),
+    parentId: String(wp.parentId),
     startDate: wp.startDate,
     dueDate: wp.dueDate,
     estimatedHours: wp.estimatedHours,
@@ -147,6 +151,14 @@ export function WpEditor({
           <select className="select" name="priorityCode" value={form.priority} onChange={(e) => set("priority", e.target.value)}>
             <option value="">—</option>
             {priorities.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="field-label">父工作包</span>
+          <select className="select" name="parentId" value={form.parentId} onChange={(e) => set("parentId", e.target.value)}>
+            <option value="0">— 无（顶层）—</option>
+            {parents.map((p) => <option key={p.id} value={p.id}>{p.code} {p.subject}</option>)}
           </select>
         </label>
 

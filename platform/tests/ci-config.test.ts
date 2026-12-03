@@ -241,3 +241,12 @@ describe("周报自然周", () => {
     expect(nextCode("BUG", [])).toBe("BUG-01");
   });
 });
+
+describe("附件与工时模型", () => {
+  it("Attachment 支持挂载工作包，TimeEntry 有独立表", () => {
+    const schema = read("prisma/schema.prisma");
+    expect(schema).toMatch(/model Attachment \{[\s\S]*?wpId\s+Int\?/);
+    expect(schema).toContain("model TimeEntry");
+    expect(schema).toContain("@@index([wpId, spentOn])");
+  });
+});

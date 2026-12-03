@@ -64,6 +64,7 @@ export async function getWorkPackage(id: number) {
       status: { select: { code: true, name: true } },
       priority: { select: { code: true, name: true } },
       assignee: { select: { id: true, userId: true, user: { select: { name: true } } } },
+      parent: { select: { id: true, code: true, subject: true } },
       risk: true,
       _count: { select: { children: true, deliverables: true } },
     },
@@ -126,4 +127,58 @@ export async function getWpActivities(wpId: number) {
   });
   const nameOf = new Map(actors.map((a) => [a.id, a.name]));
   return rows.map((r) => ({ ...r, actorName: nameOf.get(r.actorId) ?? "系统" }));
+}
+
+/** 详情页附件 */
+export async function getWpAttachments(wpId: number) {
+  const rows = await prisma.attachment.findMany({
+    where: { wpId },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, filename: true, size: true, createdAt: true, uploadedBy: true },
+  });
+  const users = await prisma.user.findMany({
+    where: { id: { in: [...new Set(rows.map((r) => r.uploadedBy))] } },
+    select: { id: true, name: true },
+  });
+  const nameOf = new Map(users.map((u) => [u.id, u.name]));
+  return rows.map((r) => ({ id: r.id, filename: r.filename, size: r.size, createdAt: r.createdAt, uploader: nameOf.get(r.uploadedBy) ?? "—" }));
+}
+
+/** 详情页工时 */
+export async function getWpTimeEntries(wpId: number, currentUserId: number) {
+  const rows = await prisma.timeEntry.findMany({
+    where: { wpId },
+    orderBy: [{ spentOn: "desc" }, { id: "desc" }],
+    select: { id: true, userId: true, hours: true, spentOn: true, note: true, user: { select: { name: true } } },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    userId: r.userId,
+    userName: r.user.name,
+    hours: r.hours,
+    spentOn: r.spentOn.toISOString().slice(0, 10),
+    note: r.note,
+    mine: r.userId === currentUserId,
+  }));
+}
+
+/** 可选父工作包（同项目、排除自身与后代） */
+export async function getParentCandidates(projectId: number, wpId: number) {
+  const all = await prisma.workPackage.findMany({
+    where: { projectId, deletedAt: null, code: { startsWith: "WP-" } },
+    orderBy: { code: "asc" },
+    select: { id: true, code: true, subject: true, parentId: true },
+  });
+  const banned = new Set<number>([wpId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const w of all) {
+      if (w.parentId && banned.has(w.parentId) && !banned.has(w.id)) {
+        banned.add(w.id);
+        changed = true;
+      }
+    }
+  }
+  return all.filter((w) => !banned.has(w.id)).map((w) => ({ id: w.id, code: w.code, subject: w.subject }));
 }

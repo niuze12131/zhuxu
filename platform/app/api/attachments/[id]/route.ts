@@ -11,11 +11,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params;
   const att = await prisma.attachment.findUnique({
     where: { id: Number(id) },
-    select: { filename: true, mimeType: true, storageKey: true, document: { select: { projectId: true } } },
+    select: { filename: true, mimeType: true, storageKey: true, document: { select: { projectId: true } }, wp: { select: { projectId: true } } },
   });
   if (!att) return new Response("附件不存在", { status: 404 });
 
-  const projectId = att.document?.projectId;
+  const projectId = att.document?.projectId ?? att.wp?.projectId;
   if (projectId) {
     const m = await projectRole(user.id, projectId);
     if (!m) return new Response("无权访问", { status: 403 });
