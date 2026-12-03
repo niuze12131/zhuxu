@@ -29,3 +29,22 @@ test.describe("页面守卫", () => {
     await expect(page.locator(".page-title")).toContainText("团队负载");
   });
 });
+
+test.describe("团队负载视图", () => {
+  test("跨项目展示成员 × 4 周与利用率", async ({ page }) => {
+    await login(page, "pm");
+    await page.goto("/workload");
+    const head = page.locator("thead").first();
+    await expect(head).toContainText("本周");
+    await expect(head).toContainText("4 周合计");
+    await expect(head).toContainText("利用率");
+    // 种子里项目 1 有 6 名成员，跨项目视图应列出多人而不是只有自己
+    expect(await page.locator("tbody").first().locator("tr").count()).toBeGreaterThanOrEqual(5);
+  });
+
+  test("按项目拆分本周分配", async ({ page }) => {
+    await login(page, "pm");
+    await page.goto("/workload");
+    await expect(page.locator(".card-title").filter({ hasText: "本周按项目拆分" })).toBeVisible();
+  });
+});
