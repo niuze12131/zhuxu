@@ -31,27 +31,29 @@ test.describe("账户资料", () => {
     await expect(page.getByText("资料已保存")).toBeVisible();
   });
 
-  test("登录邮箱在基本信息里直接修改，与他人重复时拦截", async ({ page }) => {
-    await login(page);
+  test("普通成员可直接改登录邮箱（无需密码），重复邮箱被拦", async ({ page }) => {
+    await login(page, "member");
     await page.goto("/account");
 
-    // 合并到资料表单：页面上不再有独立的「登录邮箱」卡片
+    // 合并在基本信息里，没有独立「登录邮箱」卡片，也没有密码框
     await expect(page.locator(".card-title").filter({ hasText: "登录邮箱" })).toHaveCount(0);
     await expect(page.locator('input[name="currentPassword"]')).toHaveCount(0);
 
     // 与他人重复被拦
-    await page.fill('input[name="email"]', "lin.lan@zhuxu.cn");
+    await page.fill('input[name="email"]', "zhou.wei@zhuxu.cn");
     await page.getByRole("button", { name: "保存资料" }).click();
     await expect(page.getByText("该邮箱已被其他账号使用")).toBeVisible();
 
-    // 改成自己的新邮箱（不需要密码），再还原
-    await page.fill('input[name="email"]', "zhou.wei.new@zhuxu.cn");
+    // 改成自己的新邮箱，刷新仍生效
+    await page.reload();
+    await page.fill('input[name="email"]', "lin.lan.new@zhuxu.cn");
     await page.getByRole("button", { name: "保存资料" }).click();
     await expect(page.getByText("资料与登录邮箱已更新")).toBeVisible();
     await page.reload();
-    await expect(page.locator('input[name="email"]')).toHaveValue("zhou.wei.new@zhuxu.cn");
+    await expect(page.locator('input[name="email"]')).toHaveValue("lin.lan.new@zhuxu.cn");
 
-    await page.fill('input[name="email"]', "zhou.wei@zhuxu.cn");
+    // 还原
+    await page.fill('input[name="email"]', "lin.lan@zhuxu.cn");
     await page.getByRole("button", { name: "保存资料" }).click();
     await expect(page.getByText(/资料与登录邮箱已更新|资料已保存/)).toBeVisible();
   });
@@ -82,5 +84,36 @@ test.describe("账户资料", () => {
     await page.setInputFiles('input[name="avatar"]', { name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("hi") });
     await page.getByRole("button", { name: "保存头像" }).click();
     await expect(page.locator(".state-error")).toContainText("只支持图片文件");
+  });
+});
+
+test.describe("管理员换绑邮箱", () => {
+  test("管理员必须输入当前密码，成员不需要", async ({ browser }) => {
+    // 管理员
+    const adminCtx = await browser.newContext();
+    const admin = await adminCtx.newPage();
+    await login(admin);
+    await admin.goto("/account");
+    await expect(admin.locator('input[name="currentPassword"]')).toBeVisible();
+
+    await admin.fill('input[name="email"]', "zhou.wei.admin@zhuxu.cn");
+    await admin.getByRole("button", { name: "保存资料" }).click();
+    await expect(admin.getByText("管理员修改登录邮箱需要输入当前密码")).toBeVisible();
+
+    // 新开一次提交，避免上一条错误状态干扰
+    await admin.reload();
+    await admin.fill('input[name="email"]', "zhou.wei.admin@zhuxu.cn");
+    await admin.fill('input[name="currentPassword"]', "wrong-pass");
+    await admin.getByRole("button", { name: "保存资料" }).click();
+    await expect(admin.getByText("当前密码不正确")).toBeVisible();
+    await adminCtx.close();
+
+    // 普通成员：没有密码框
+    const memberCtx = await browser.newContext();
+    const member = await memberCtx.newPage();
+    await login(member, "member");
+    await member.goto("/account");
+    await expect(member.locator('input[name="currentPassword"]')).toHaveCount(0);
+    await memberCtx.close();
   });
 });

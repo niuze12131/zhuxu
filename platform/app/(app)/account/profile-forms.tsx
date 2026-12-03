@@ -5,8 +5,10 @@ import { removeAvatar, saveProfile, uploadAvatar, type FormState } from "./actio
 
 export function ProfileCard({
   profile,
+  isAdmin,
 }: {
   profile: { name: string; email: string; username: string | null; phone: string | null; jobTitle: string | null; avatarUrl: string | null };
+  isAdmin: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfile, {});
   const [avatarState, avatarAction, avatarPending] = useActionState<FormState, FormData>(uploadAvatar, {});
@@ -79,6 +81,12 @@ export function ProfileCard({
                 <span className="field-label">岗位（可选）</span>
                 <input className="input" name="jobTitle" defaultValue={profile.jobTitle ?? ""} placeholder="例如：项目经理" />
               </label>
+              {isAdmin ? (
+                <label className="field">
+                  <span className="field-label">当前密码（改邮箱时必填）</span>
+                  <input className="input" name="currentPassword" type="password" autoComplete="current-password" placeholder="仅管理员换绑邮箱时需要" />
+                </label>
+              ) : null}
             </div>
             {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}
             {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{state.message}</div> : null}

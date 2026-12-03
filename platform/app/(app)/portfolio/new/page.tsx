@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { canCreateProject } from "./actions";
+import { plusDaysCN, ymdCN } from "@/lib/date";
 import { CreateProjectForm } from "./form";
 
 export default async function NewProjectPage() {
@@ -16,8 +17,8 @@ export default async function NewProjectPage() {
   const year = new Date().getFullYear();
 
   const today = new Date();
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  const plusDays = (n: number) => iso(new Date(today.getTime() + n * 86400000));
+  const iso = (d: Date) => ymdCN(d);
+  const plusDays = (n: number) => plusDaysCN(n);
 
   return (
     <div>

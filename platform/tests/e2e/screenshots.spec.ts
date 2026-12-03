@@ -149,6 +149,16 @@ test.describe("截图", () => {
     }
   });
 
+  test("编辑项目与新建工作包", async ({ page }) => {
+    await login(page);
+    await page.goto("/overview/edit");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screenshots/52-project-edit.png" });
+    await page.goto("/work-packages/new");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screenshots/53-wp-new.png" });
+  });
+
   test("平台设置各分区", async ({ page }) => {
     await login(page);
     for (const tab of ["org", "appearance", "members", "dict"] as const) {

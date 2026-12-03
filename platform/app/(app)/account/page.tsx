@@ -72,6 +72,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <div className="settings-body">
           {tab === "profile" ? (
             <ProfileCard
+              isAdmin={user.isAdmin}
               profile={{
                 name: profileRow?.name ?? user.name,
                 email: profileRow?.email ?? user.email,

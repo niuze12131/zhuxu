@@ -104,6 +104,7 @@ const profileSchema = z.object({
   email: z.string().trim().toLowerCase().email("邮箱格式不正确"),
   phone: z.string().trim().max(20).optional(),
   jobTitle: z.string().trim().max(30).optional(),
+  currentPassword: z.string().optional(),
 });
 
 export async function saveProfile(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -119,6 +120,15 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   if (dup) return { error: "该邮箱已被其他账号使用" };
 
   const emailChanged = parsed.data.email !== user.email;
+
+  // 管理员账号换绑邮箱要验密，避免会话被盗后直接改登录凭证
+  if (emailChanged && user.isAdmin) {
+    const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+    if (!parsed.data.currentPassword) return { error: "管理员修改登录邮箱需要输入当前密码" };
+    if (!dbUser || !(await bcrypt.compare(parsed.data.currentPassword, dbUser.passwordHash))) {
+      return { error: "当前密码不正确" };
+    }
+  }
 
   await prisma.$transaction([
     prisma.user.update({

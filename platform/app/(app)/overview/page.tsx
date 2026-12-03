@@ -4,6 +4,8 @@ import Link from "next/link";
 import { currentProject } from "@/lib/data/work-packages";
 import { overview } from "@/lib/data/overview";
 import { fmtMD, fmtDT } from "@/lib/format";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 
 const HEALTH: Record<string, { label: string; badge: string }> = {
   normal: { label: "正常", badge: "badge-green" },
@@ -15,6 +17,9 @@ const LEVEL: Record<string, string> = { severe: "严重", high: "高", mid: "中
 export default async function OverviewPage() {
   const project = await currentProject();
   if (!project) return null;
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, project.id) : null;
+  const canEdit = Boolean(membership && can(membership.role, "project.editInfo", { isAdmin: user?.isAdmin }));
   const o = await overview(project.id);
   const health = HEALTH[o.project.health] ?? { label: o.project.health, badge: "badge-gray" };
   const percent = o.total ? Math.round((o.done / o.total) * 100) : 0;
@@ -31,6 +36,7 @@ export default async function OverviewPage() {
           </div>
         </div>
         <div className="page-actions">
+          {canEdit ? <Link className="btn btn-primary btn-sm" href="/overview/edit">编辑项目</Link> : null}
           <Link className="btn btn-ghost btn-sm" href="/weekly">查看周报</Link>
           <Link className="btn btn-ghost btn-sm" href="/gantt">时间线</Link>
         </div>

@@ -59,7 +59,7 @@ export default async function WorkPackagesPage({
           <ColumnSettings hidden={hiddenCols} />
           <ExportMenu type="wp" />
           <Link2 className="btn btn-ghost btn-sm" href="/work-packages/import">导入</Link2>
-          <button className="btn btn-primary btn-sm">新建工作包</button>
+          <Link className="btn btn-primary btn-sm" href="/work-packages/new">新建工作包</Link>
         </div>
       </div>
 

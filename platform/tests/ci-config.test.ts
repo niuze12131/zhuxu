@@ -188,3 +188,30 @@ describe("账户资料字段", () => {
     expect(route).toContain("avatarKey");
   });
 });
+
+describe("日期与时区", () => {
+  it("ymdCN 不因 UTC 偏移退一天", async () => {
+    const { ymdCN } = await import("../lib/date");
+    expect(ymdCN(new Date("2027-12-29T16:00:00.000Z"))).toBe("2027-12-30");
+    expect(ymdCN(null)).toBe("");
+  });
+});
+
+describe("项目编辑与工作包编号", () => {
+  it("项目编辑校验质保顺序", async () => {
+    const { projectEditSchema } = await import("../lib/domain/project-edit");
+    const base = {
+      name: "测试项目", client: "甲方", status: "active", health: "normal",
+      startDate: "2026-08-02", dueDate: "2026-12-30", warrantyStart: "", warrantyEnd: "", warrantySla: "",
+    };
+    expect(projectEditSchema.safeParse(base).success).toBe(true);
+    expect(projectEditSchema.safeParse({ ...base, warrantyStart: "2027-01-10", warrantyEnd: "2026-12-31" }).success).toBe(false);
+  });
+
+  it("工作包编号固定四位并递增", async () => {
+    const { formatWpCode, parseWpCode } = await import("../lib/domain/work-package");
+    expect(formatWpCode(903)).toBe("WP-0903");
+    expect(parseWpCode("WP-0903")).toBe(903);
+    expect(parseWpCode("XX-1")).toBeNull();
+  });
+});

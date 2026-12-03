@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useActionState } from "react";
 import { createProject, type CreateState } from "./actions";
 
@@ -78,7 +80,7 @@ export function CreateProjectForm({
         <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>
           {pending ? "创建中…" : "创建项目"}
         </button>
-        <a className="btn btn-ghost btn-sm" href="/portfolio">取消</a>
+        <Link className="btn btn-ghost btn-sm" href="/portfolio">取消</Link>
       </div>
       <p className="tiny dim">创建后可在「成员与权限」里继续加人；工作包、台账从零开始。</p>
     </form>
