@@ -52,11 +52,12 @@ test.describe("成员 / 文档 / 维保", () => {
     await expect(page.getByText("总体架构与接口方案 v1.0")).toBeVisible();
   });
 
-  test("维保台账展示质保状态与工单", async ({ page }) => {
+  test("维保台账展示质保状态（不含工单）", async ({ page }) => {
     await login(page);
     await page.goto("/warranty");
     await expect(page.locator(".page-title")).toContainText("维保管理");
     await expect(page.locator("tbody").first()).toContainText(/过保|临期|在保/);
-    await expect(page.getByText("园区东门闸机无法读卡")).toBeVisible();
+    // 「维保工单」已移除，页面不再出现工单区块
+    await expect(page.locator(".card-title").filter({ hasText: "维保工单" })).toHaveCount(0);
   });
 });
