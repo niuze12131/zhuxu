@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { login, submitForm } from "./helpers";
 
 test.describe("新建项目", () => {
   test("编号由系统按 PRJ-年度-序号 自动生成，连续创建递增", async ({ page }) => {
@@ -14,7 +14,7 @@ test.describe("新建项目", () => {
       await page.goto("/portfolio/new");
       await page.fill('input[name="name"]', name);
       await page.fill('input[name="client"]', "自动编号测试甲方");
-      await page.getByRole("button", { name: "创建项目" }).click();
+      await submitForm(page, "创建项目");
       await page.waitForURL(/\/overview\?created=\d+/, { timeout: 10_000 });
       await expect(page.locator(".nav-group").filter({ hasText: "当前项目" }).locator(".switch-name")).toContainText(name);
       await page.goto("/portfolio");
@@ -45,7 +45,7 @@ test.describe("新建项目", () => {
     });
     await page.fill('input[name="name"]', "伪造编号测试项目");
     await page.fill('input[name="client"]', "某甲方");
-    await page.getByRole("button", { name: "创建项目" }).click();
+    await submitForm(page, "创建项目");
     await page.waitForURL(/\/overview\?created=\d+/, { timeout: 10_000 });
 
     await page.goto("/portfolio");

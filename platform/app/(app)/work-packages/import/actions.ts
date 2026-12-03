@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { formatWpCode, maxWpSeq } from "@/lib/domain/work-package";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { asFile } from "@/lib/storage";
@@ -71,8 +72,8 @@ export async function runImport(_prev: ImportState, formData: FormData): Promise
   const prios = await prisma.priority.findMany({ select: { id: true, code: true } });
   const members = await prisma.projectMember.findMany({ where: { projectId: project.id }, select: { id: true, user: { select: { name: true } } } });
   const memberByName = new Map(members.map((x) => [x.user.name, x.id]));
-  const maxWp = await prisma.workPackage.findFirst({ where: { projectId: project.id, code: { startsWith: "WP-" } }, orderBy: { code: "desc" }, select: { code: true } });
-  let nextNo = maxWp ? Number(maxWp.code.slice(3)) + 1 : 2001;
+  const wpCodes = (await prisma.workPackage.findMany({ where: { code: { startsWith: "WP-" } }, select: { code: true } })).map((r) => r.code);
+  let nextNo = (maxWpSeq(wpCodes) || 2000) + 1;
 
   const errors: { line: number; message: string }[] = [];
   let ok = 0;
@@ -128,7 +129,7 @@ export async function runImport(_prev: ImportState, formData: FormData): Promise
 
     creates.push({
       projectId: project.id,
-      code: `WP-${nextNo++}`,
+      code: formatWpCode(nextNo++),
       subject,
       typeId: type.id,
       statusId: status.id,

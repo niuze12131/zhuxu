@@ -101,6 +101,10 @@ test.describe("账户入口", () => {
     await expect(foot).toBeVisible();
     await foot.click();
     await expect(page).toHaveURL(/\/account/);
+    // 账户页已拆分为分区，外观在独立 tab
+    await expect(page.locator(".settings-tab").filter({ hasText: "外观" })).toBeVisible();
+    await page.getByRole("link", { name: "外观", exact: true }).click();
+    await expect(page).toHaveURL(/tab=appearance/);
     await expect(page.locator(".card-title").filter({ hasText: "外观" })).toBeVisible();
   });
 });

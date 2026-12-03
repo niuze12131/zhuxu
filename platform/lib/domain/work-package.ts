@@ -20,6 +20,15 @@ export function formatWpCode(seq: number) {
 }
 
 export function parseWpCode(code: string): number | null {
-  const m = /^WP-(\d{4,5})$/.exec(code);
+  // 历史数据里有未补零的编号（如 WP-903），解析要兼容
+  const m = /^WP-(\d{1,6})$/.exec(code);
   return m ? Number(m[1]) : null;
+}
+
+/** 从一组编号里取最大序号（解析失败的忽略） */
+export function maxWpSeq(codes: string[]): number {
+  return codes.reduce((max, c) => {
+    const n = parseWpCode(c);
+    return n === null ? max : Math.max(max, n);
+  }, 0);
 }

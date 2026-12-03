@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { login, submitForm } from "./helpers";
 
 test.describe("台账建单", () => {
   test("登记风险：编号自动生成并出现在列表", async ({ page }) => {
@@ -11,7 +11,7 @@ test.describe("台账建单", () => {
     await page.fill('input[name="subject"]', "E2E 风险：备件到货延迟");
     await page.selectOption('select[name="category"]', "supplier");
     await page.selectOption('select[name="level"]', "high");
-    await page.getByRole("button", { name: "登记风险" }).click();
+    await submitForm(page, "登记风险");
 
     await expect(page).toHaveURL(/\/risks\?created=1/, { timeout: 10_000 });
     await expect(page.locator("tbody")).toContainText("E2E 风险：备件到货延迟");
@@ -25,7 +25,7 @@ test.describe("台账建单", () => {
     await page.fill('input[name="title"]', "E2E 漏洞：账号锁定缺失");
     await page.fill('input[name="asset"]', "园区门户");
     await page.fill('textarea[name="description"]', "连续失败未锁定");
-    await page.getByRole("button", { name: "登记漏洞" }).click();
+    await submitForm(page, "登记漏洞");
 
     await expect(page).toHaveURL(/\/vulns\?created=1/, { timeout: 10_000 });
     await expect(page.locator("tbody")).toContainText("E2E 漏洞：账号锁定缺失");
@@ -39,7 +39,7 @@ test.describe("台账建单", () => {
 
     await page.fill('input[name="title"]', "E2E 需求：报表按区域导出");
     await page.fill('input[name="module"]', "报表中心");
-    await page.getByRole("button", { name: "登记", exact: true }).click();
+    await submitForm(page, "登记");
 
     await expect(page).toHaveURL(/\/reqbug\?kind=requirement&created=1/, { timeout: 10_000 });
     await expect(page.locator("tbody")).toContainText("E2E 需求：报表按区域导出");
@@ -52,7 +52,7 @@ test.describe("台账建单", () => {
 
     await page.fill('input[name="title"]', "E2E 交付物：测试报告");
     await page.fill('input[name="plannedDate"]', "2026-12-20");
-    await page.getByRole("button", { name: "创建交付物" }).click();
+    await submitForm(page, "创建交付物");
 
     await expect(page).toHaveURL(/\/deliverables\?created=1/, { timeout: 10_000 });
     const row = page.locator("tbody tr").filter({ hasText: "E2E 交付物：测试报告" });
@@ -86,7 +86,7 @@ test.describe("周报分周", () => {
     await page.fill('input[name="subject"]', "E2E 周报归属");
     await page.fill('input[name="startDate"]', today);
     await page.fill('input[name="dueDate"]', today);
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await submitForm(page, "创建");
     await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
 
     await page.goto("/weekly");

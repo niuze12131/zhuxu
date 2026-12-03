@@ -5,7 +5,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
-import { formatWpCode, parseWpCode, wpCreateSchema } from "@/lib/domain/work-package";
+import { formatWpCode, maxWpSeq, wpCreateSchema } from "@/lib/domain/work-package";
 import { currentProject } from "@/lib/data/work-packages";
 
 export type CreateWpState = { error?: string };
@@ -48,12 +48,8 @@ export async function createWorkPackage(_prev: CreateWpState, formData: FormData
   for (let attempt = 0; attempt < 5 && !created; attempt++) {
     try {
       created = await prisma.$transaction(async (tx) => {
-        const last = await tx.workPackage.findFirst({
-          where: { code: { startsWith: "WP-" } },
-          orderBy: { code: "desc" },
-          select: { code: true },
-        });
-        const nextSeq = (last ? parseWpCode(last.code) ?? 0 : 100) + 1;
+        const codes = (await tx.workPackage.findMany({ where: { code: { startsWith: "WP-" } }, select: { code: true } })).map((r) => r.code);
+        const nextSeq = (maxWpSeq(codes) || 100) + 1;
 
         const wp = await tx.workPackage.create({
           data: {

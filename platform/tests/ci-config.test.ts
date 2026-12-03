@@ -208,11 +208,14 @@ describe("项目编辑与工作包编号", () => {
     expect(projectEditSchema.safeParse({ ...base, warrantyStart: "2027-01-10", warrantyEnd: "2026-12-31" }).success).toBe(false);
   });
 
-  it("工作包编号固定四位并递增", async () => {
-    const { formatWpCode, parseWpCode } = await import("../lib/domain/work-package");
+  it("工作包编号固定四位并递增，兼容历史未补零编号", async () => {
+    const { formatWpCode, maxWpSeq, parseWpCode } = await import("../lib/domain/work-package");
     expect(formatWpCode(903)).toBe("WP-0903");
     expect(parseWpCode("WP-0903")).toBe(903);
+    expect(parseWpCode("WP-903")).toBe(903);
     expect(parseWpCode("XX-1")).toBeNull();
+    // 混合格式取数值最大值，而不是字符串排序
+    expect(maxWpSeq(["WP-0902", "WP-903", "WP-0144"])).toBe(903);
   });
 });
 
