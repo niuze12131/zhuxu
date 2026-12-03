@@ -5,24 +5,24 @@ import { cookies } from "next/headers";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { can } from "@/lib/domain/permissions";
 import { projectCreateSchema } from "@/lib/domain/project-create";
 import { nextProjectCode } from "@/lib/domain/project-code";
 import { PROJECT_COOKIE } from "@/lib/data/projects";
 
 export type CreateState = { error?: string };
 
-/** 建项目权限：平台管理员，或任一项目的项目经理（复用 project.editInfo） */
-export async function canCreateProject(userId: number, isAdmin: boolean) {
-  if (isAdmin) return true;
-  const memberships = await prisma.projectMember.findMany({ where: { userId }, select: { role: { select: { code: true } } } });
-  return memberships.some((m) => can(m.role.code as "pm" | "member" | "viewer", "project.editInfo"));
+/**
+ * 建项目权限：任何已登录账号都可以建项目（产品要求）。
+ * 建完创建人自动成为该项目项目经理，因此不会出现「建了却没权限管」的情况。
+ */
+export async function canCreateProject(userId: number) {
+  return userId > 0;
 }
 
 export async function createProject(_prev: CreateState, formData: FormData): Promise<CreateState> {
   const user = await getSessionUser();
   if (!user) return { error: "登录已过期，请重新登录" };
-  if (!(await canCreateProject(user.id, user.isAdmin))) return { error: "只有项目经理或平台管理员可以新建项目" };
+  if (!(await canCreateProject(user.id))) return { error: "登录状态无效，请重新登录" };
 
   const parsed = projectCreateSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };

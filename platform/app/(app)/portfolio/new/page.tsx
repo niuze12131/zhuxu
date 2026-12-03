@@ -11,7 +11,7 @@ import { CreateProjectForm } from "./form";
 export default async function NewProjectPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (!(await canCreateProject(user.id, user.isAdmin))) redirect("/portfolio?denied=create");
+  if (!(await canCreateProject(user.id))) redirect("/portfolio?denied=create");
 
   const users = await prisma.user.findMany({ where: { disabledAt: null }, orderBy: { id: "asc" }, select: { id: true, name: true } });
   const year = new Date().getFullYear();

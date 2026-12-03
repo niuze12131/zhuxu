@@ -21,7 +21,7 @@ const HEALTH: Record<string, { label: string; badge: string }> = {
 
 export default async function PortfolioPage() {
   const user = await getSessionUser();
-  const canCreate = user ? await canCreateProject(user.id, user.isAdmin) : false;
+  const canCreate = user ? await canCreateProject(user.id) : false;
   // 非管理员只看自己参与的项目；管理员看全部
   const ids = user ? await scopedProjectIds(user.id, user.isAdmin) : [];
   const rows = user?.isAdmin ? await portfolio() : await portfolio(ids);

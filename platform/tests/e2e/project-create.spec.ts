@@ -55,11 +55,20 @@ test.describe("新建项目", () => {
     expect(code).not.toBe("PRJ-1999-001");
   });
 
-  test("只读观察者看不到新建入口，直连也被拦截", async ({ page }) => {
+  test("只读观察者也可以建项目，并成为该项目的项目经理", async ({ page }) => {
     await login(page, "viewer");
     await page.goto("/portfolio");
-    await expect(page.getByRole("link", { name: "新建项目" })).toHaveCount(0);
-    await page.goto("/portfolio/new");
-    await expect(page).toHaveURL(/\/portfolio\?denied=create/);
+    await expect(page.getByRole("link", { name: "新建项目" })).toBeVisible();
+    await page.getByRole("link", { name: "新建项目" }).click();
+    await expect(page).toHaveURL(/\/portfolio\/new/);
+
+    await page.fill('input[name="name"]', "观察者自建项目");
+    await page.fill('input[name="client"]', "某甲方");
+    await page.getByRole("button", { name: "创建项目" }).click();
+    await expect(page).toHaveURL(/\/overview\?created=\d+/, { timeout: 10_000 });
+
+    // 创建人自动是该项目 PM，因此成员页能看到管理能力
+    await page.goto("/members");
+    await expect(page.locator("tbody tr").filter({ hasText: "赵一鸣" }).first().locator('select[name="role"]')).toHaveValue("pm");
   });
 });
