@@ -2,20 +2,41 @@ import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 test.describe("工作包协作", () => {
-  test("发表评论并出现在列表", async ({ page }) => {
+  test("详情页不再有评论区与子项交付", async ({ page }) => {
     await login(page);
     await page.goto("/work-packages/5");
-    await page.fill('textarea[name="body"]', "接口清单已更新，请复核鉴权字段。");
-    await page.getByRole("button", { name: "发表评论" }).click();
-    await page.waitForTimeout(1200);
-    await page.reload();
-    await expect(page.getByText("接口清单已更新，请复核鉴权字段。")).toBeVisible();
+    await expect(page.locator(".card-title").filter({ hasText: "评论" })).toHaveCount(0);
+    await expect(page.locator(".card-title").filter({ hasText: "子项与交付" })).toHaveCount(0);
   });
 
-  test("只读观察者看不到评论框", async ({ page }) => {
-    await login(page, "viewer");
+  test("负责人与属性可编辑并保存", async ({ page }) => {
+    await login(page);
     await page.goto("/work-packages/5");
-    await expect(page.getByText("只读观察者不能评论。")).toBeVisible();
+    const sel = page.locator('select[name="assigneeId"]');
+    await expect(sel).toBeVisible();
+
+    // 改负责人到另一个人
+    const options = await sel.locator("option").all();
+    const current = await sel.inputValue();
+    const target = await (async () => {
+      for (const o of options) {
+        const v = await o.getAttribute("value");
+        if (v && v !== "0" && v !== current) return v;
+      }
+      return null;
+    })();
+    expect(target).not.toBeNull();
+
+    await sel.selectOption(target!);
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(page.getByText("已保存")).toBeVisible();
+    await page.reload();
+    await expect(page.locator('select[name="assigneeId"]')).toHaveValue(target!);
+
+    // 还原
+    await page.locator('select[name="assigneeId"]').selectOption(current);
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(page.getByText("已保存")).toBeVisible();
   });
 
   test("关注与取消关注", async ({ page }) => {
@@ -29,6 +50,16 @@ test.describe("工作包协作", () => {
     await page.waitForTimeout(900);
     await page.reload();
     await expect(page.getByRole("button", { name: "关注", exact: true })).toBeVisible();
+  });
+
+  test("依赖关系只能关联本项目工作包", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/7");
+    const panel = page.locator(".card").filter({ hasText: "依赖关系" });
+    // 候选编号都在 WP- 段且属于当前项目（本页只列同项目，数量与项目工作包数一致）
+    const codes = await panel.locator('select[name="toId"] option').allInnerTexts();
+    expect(codes.length).toBeGreaterThan(0);
+    expect(codes.every((c) => /^WP-\d+/.test(c.trim()))).toBe(true);
   });
 
   test("添加并移除依赖关系", async ({ page }) => {

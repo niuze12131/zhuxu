@@ -3,104 +3,200 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { updateWorkPackage, type UpdateState } from "./actions";
 
-type Draft = { status: string; progress: string; at: number };
+type Draft = {
+  subject: string; description: string; status: string; priority: string;
+  assigneeId: string; startDate: string; dueDate: string; estimatedHours: string; progress: string; at: number;
+};
 
 const draftKey = (id: number) => `zx.draft.wp.${id}`;
 
-export function WpEditor({ id, statusCode, progress, updatedAt }: { id: number; statusCode: string; progress: number; updatedAt: string }) {
+export function WpEditor({
+  wp,
+  statuses,
+  priorities,
+  members,
+  editable,
+}: {
+  wp: {
+    id: number;
+    subject: string;
+    description: string;
+    statusCode: string;
+    priorityCode: string;
+    assigneeId: number;
+    startDate: string;
+    dueDate: string;
+    estimatedHours: string;
+    progress: number;
+    updatedAt: string;
+  };
+  statuses: { code: string; name: string }[];
+  priorities: { code: string; name: string }[];
+  members: { id: number; name: string }[];
+  editable: boolean;
+}) {
   const [state, action, pending] = useActionState<UpdateState, FormData>(updateWorkPackage, {});
-  const [status, setStatus] = useState(statusCode);
-  const [progressValue, setProgressValue] = useState(String(progress));
+
+  const initial: Omit<Draft, "at"> = {
+    subject: wp.subject,
+    description: wp.description,
+    status: wp.statusCode,
+    priority: wp.priorityCode,
+    assigneeId: String(wp.assigneeId),
+    startDate: wp.startDate,
+    dueDate: wp.dueDate,
+    estimatedHours: wp.estimatedHours,
+    progress: String(wp.progress),
+  };
+
+  const [form, setForm] = useState(initial);
   const [draftAt, setDraftAt] = useState<number | null>(null);
   const restored = useRef(false);
+  const set = <K extends keyof typeof form>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  // 打开时恢复草稿（按用户 + 对象本地存）
+  // 本地草稿恢复
   useEffect(() => {
     if (restored.current) return;
     restored.current = true;
     try {
-      const raw = localStorage.getItem(draftKey(id));
+      const raw = localStorage.getItem(draftKey(wp.id));
       if (!raw) return;
       const d = JSON.parse(raw) as Draft;
-      if (d.status !== statusCode || d.progress !== String(progress)) {
-        setStatus(d.status);
-        setProgressValue(d.progress);
-        setDraftAt(d.at);
+      const { at, ...rest } = d;
+      if (JSON.stringify(rest) !== JSON.stringify(initial)) {
+        setForm(rest);
+        setDraftAt(at);
       }
-    } catch { /* 忽略损坏草稿 */ }
-  }, [id, statusCode, progress]);
+    } catch { /* 忽略 */ }
+  }, [wp.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 输入即存（简单去抖）
+  // 输入即存草稿
   useEffect(() => {
     if (!restored.current) return;
-    if (status === statusCode && progressValue === String(progress)) return;
+    if (JSON.stringify(form) === JSON.stringify(initial)) return;
     const t = setTimeout(() => {
       const at = Date.now();
-      localStorage.setItem(draftKey(id), JSON.stringify({ status, progress: progressValue, at } satisfies Draft));
+      localStorage.setItem(draftKey(wp.id), JSON.stringify({ ...form, at }));
       setDraftAt(at);
     }, 400);
     return () => clearTimeout(t);
-  }, [status, progressValue, id, statusCode, progress]);
+  }, [form]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 保存成功后清草稿
   useEffect(() => {
     if (state.ok) {
-      localStorage.removeItem(draftKey(id));
+      localStorage.removeItem(draftKey(wp.id));
       setDraftAt(null);
     }
-  }, [state.ok, id]);
+  }, [state.ok, wp.id]);
 
   const discard = () => {
-    localStorage.removeItem(draftKey(id));
+    localStorage.removeItem(draftKey(wp.id));
     setDraftAt(null);
-    setStatus(statusCode);
-    setProgressValue(String(progress));
+    setForm(initial);
   };
 
-  return (
-    <div className="card">
-      <div className="card-head"><div className="card-title">修改</div></div>
-      <div className="card-body">
-        <form action={action} style={{ display: "grid", gap: 10 }}>
-          <input type="hidden" name="id" value={id} />
-          <input type="hidden" name="baseVersionAt" value={updatedAt} />
-
-          <label className="field">
-            <span className="field-label">状态</span>
-            <select className="select" name="status" value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="not_started">未开始</option>
-              <option value="in_progress">进行中</option>
-              <option value="blocked">阻塞</option>
-              <option value="done">已完成</option>
-            </select>
-          </label>
-
-          <label className="field">
-            <span className="field-label">完成度</span>
-            <input className="input" type="number" min={0} max={100} name="progress" value={progressValue} onChange={(e) => setProgressValue(e.target.value)} />
-          </label>
-
-          {draftAt ? (
-            <div className="tiny" style={{ color: "var(--brand-700)", background: "var(--brand-50)", border: "1px solid var(--brand-line)", borderRadius: "var(--radius-xs)", padding: "6px 8px", display: "flex", gap: 8, alignItems: "center" }}>
-              <span>已恢复草稿（{new Date(draftAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}）</span>
-              <button className="btn btn-ghost btn-sm" type="button" onClick={discard}>放弃草稿</button>
-            </div>
-          ) : null}
-
-          {state.error ? (
-            <div className="state-error">
-              <span>{state.error}</span>
-              {state.conflict ? <button className="btn btn-ghost btn-sm" name="force" value="1">覆盖保存</button> : null}
-            </div>
-          ) : null}
-          {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>已保存</div> : null}
-
-          <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>
-            {pending ? "保存中…" : "保存"}
-          </button>
-          <span className="tiny dim">草稿自动保存在本机；保存使用乐观锁（updatedAt），冲突时可覆盖保存。</span>
-        </form>
+  if (!editable) {
+    return (
+      <div className="card">
+        <div className="card-head"><div className="card-title">属性</div></div>
+        <div className="card-body sm" style={{ display: "grid", gap: 8, lineHeight: 1.9 }}>
+          <div>状态：<b>{statuses.find((s) => s.code === wp.statusCode)?.name}</b></div>
+          <div>负责人：<b>{members.find((m) => m.id === wp.assigneeId)?.name ?? "未指派"}</b></div>
+          <div>优先级：<b>{priorities.find((p) => p.code === wp.priorityCode)?.name ?? "—"}</b></div>
+          <div>计划：{wp.startDate} → {wp.dueDate}</div>
+          <div>预估工时：{wp.estimatedHours || "—"} · 完成度 {wp.progress}%</div>
+          <p className="tiny dim">当前角色只读；如需修改请联系项目经理。</p>
+        </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <form action={action} className="card">
+      <input type="hidden" name="id" value={wp.id} />
+      <input type="hidden" name="baseVersionAt" value={wp.updatedAt} />
+      <div className="card-head">
+        <div className="card-title">属性</div>
+        <div className="right">
+          {draftAt ? <span className="tiny dim">草稿 {new Date(draftAt).toLocaleTimeString("zh-CN")}</span> : null}
+        </div>
+      </div>
+      <div className="card-body" style={{ display: "grid", gap: 10 }}>
+        <label className="field">
+          <span className="field-label">标题</span>
+          <input className="input" name="subject" value={form.subject} onChange={(e) => set("subject", e.target.value)} required />
+        </label>
+
+        <label className="field">
+          <span className="field-label">状态</span>
+          <select className="select" name="status" value={form.status} onChange={(e) => set("status", e.target.value)}>
+            {statuses.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="field-label">负责人</span>
+          <select className="select" name="assigneeId" value={form.assigneeId} onChange={(e) => set("assigneeId", e.target.value)}>
+            <option value="0">未指派</option>
+            {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="field-label">优先级</span>
+          <select className="select" name="priorityCode" value={form.priority} onChange={(e) => set("priority", e.target.value)}>
+            <option value="">—</option>
+            {priorities.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
+          </select>
+        </label>
+
+        <div className="set-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <label className="field">
+            <span className="field-label">开始</span>
+            <input className="input" type="date" name="startDate" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field-label">截止</span>
+            <input className="input" type="date" name="dueDate" value={form.dueDate} onChange={(e) => set("dueDate", e.target.value)} />
+          </label>
+        </div>
+
+        <div className="set-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <label className="field">
+            <span className="field-label">预估工时</span>
+            <input className="input" name="estimatedHours" type="number" min={0} max={9999} value={form.estimatedHours} onChange={(e) => set("estimatedHours", e.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field-label">完成度 %</span>
+            <input className="input" name="progress" type="number" min={0} max={100} value={form.progress} onChange={(e) => set("progress", e.target.value)} />
+          </label>
+        </div>
+
+        <label className="field">
+          <span className="field-label">描述</span>
+          <textarea className="input" name="description" rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} />
+        </label>
+
+        {draftAt ? (
+          <div className="tiny dim" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <span>已恢复草稿（{new Date(draftAt).toLocaleTimeString("zh-CN")}）</span>
+            <button className="btn btn-ghost btn-sm" type="button" onClick={discard}>放弃草稿</button>
+          </div>
+        ) : null}
+
+        {state.error ? (
+          <div className="state-error">
+            <span>{state.error}</span>
+            {state.conflict ? <button className="btn btn-ghost btn-sm" name="force" value="1">覆盖保存</button> : null}
+          </div>
+        ) : null}
+        {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>已保存</div> : null}
+
+        <button className="btn btn-primary btn-sm" type="submit" disabled={pending} style={{ justifySelf: "start" }}>
+          {pending ? "保存中…" : "保存"}
+        </button>
+        <p className="tiny dim">草稿自动保存在本机；保存使用乐观锁（updatedAt），冲突时可覆盖保存。</p>
+      </div>
+    </form>
   );
 }

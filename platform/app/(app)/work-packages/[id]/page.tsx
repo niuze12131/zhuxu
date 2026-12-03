@@ -2,13 +2,15 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getWorkPackage, getWorkPackageCollab } from "@/lib/data/work-packages";
-import { fmtMD, fmtYMD, fmtDT } from "@/lib/format";
+import { getWpActivities, getWpAssignees, getWorkPackage, getWorkPackageCollab, getWpPriorities } from "@/lib/data/work-packages";
+import { fmtDT, fmtMD, fmtYMD } from "@/lib/format";
+import { ymdCN } from "@/lib/date";
 import { WpEditor } from "./editor";
-import { CommentPanel, RelationPanel, WatchButton } from "./collab";
+import { RelationPanel, WatchButton } from "./collab";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { DeleteWp } from "./delete-wp";
+import { prisma } from "@/lib/db";
 
 export default async function WorkPackageDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,10 +19,15 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;
-  const collab = user ? await getWorkPackageCollab(wp.id, user.id) : null;
-  const names = collab ? Object.fromEntries(collab.nameOf) : {};
+  const [collab, members, priorities, activities, statuses] = await Promise.all([
+    user ? getWorkPackageCollab(wp.id, user.id) : Promise.resolve(null),
+    getWpAssignees(wp.projectId),
+    getWpPriorities(),
+    getWpActivities(wp.id),
+    prisma.wpStatus.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } }),
+  ]);
+
   const editable = Boolean(membership && can(membership.role, "wp.edit", { isAdmin: user?.isAdmin }));
-  const canComment = Boolean(membership && can(membership.role, "comment.create", { isAdmin: user?.isAdmin }));
   const canDelete = Boolean(membership && can(membership.role, "wp.delete", { isAdmin: user?.isAdmin }));
 
   return (
@@ -39,6 +46,8 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
             {fmtYMD(wp.startDate)} → {fmtYMD(wp.dueDate)}
             <span className="dim">·</span>
             负责人 {wp.assignee?.user.name ?? "未指派"}
+            <span className="dim">·</span>
+            <span className={`badge ${wp.status.code === "done" ? "badge-green" : wp.status.code === "blocked" ? "badge-red" : "badge-blue"}`}>{wp.status.name}</span>
           </div>
         </div>
         <div className="page-actions">
@@ -53,24 +62,80 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
           <div className="card">
             <div className="card-head"><div className="card-title">描述</div></div>
             <div className="card-body">
-              <p className="sm" style={{ lineHeight: 1.8, color: "var(--text-2)" }}>
-                {wp.description || "暂无描述。"}
+              <p className="sm" style={{ lineHeight: 1.8, color: "var(--text-2)", whiteSpace: "pre-wrap" }}>
+                {wp.description || "暂无描述，可在右侧「属性」里补充。"}
               </p>
-              {wp.risk ? (
-                <div className="state-error" style={{ marginTop: 12 }}>
-                  <span>该工作包关联风险记录：{wp.risk.category === "risk" ? "风险" : "问题"} · 等级 {wp.risk.level} · 应对截止 {wp.risk.dueDate ? fmtMD(wp.risk.dueDate) : "—"}</span>
-                </div>
-              ) : null}
             </div>
           </div>
+
           <div className="card">
-            <div className="card-head"><div className="card-title">子项与交付</div></div>
-            <div className="card-body sm" style={{ color: "var(--text-2)" }}>
-              子工作包 {wp._count.children} · 交付物 {wp._count.deliverables}
+            <div className="card-head"><div className="card-title">基础信息</div></div>
+            <div className="card-body" style={{ padding: 0 }}>
+              <table className="data" style={{ fontSize: 12 }}>
+                <tbody>
+                  <tr><td className="dim" style={{ width: 120 }}>编号</td><td className="mono">{wp.code}</td></tr>
+                  <tr><td className="dim">类型</td><td>{wp.type.name}</td></tr>
+                  <tr><td className="dim">状态</td><td>{wp.status.name}</td></tr>
+                  <tr><td className="dim">优先级</td><td>{wp.priority?.name ?? "—"}</td></tr>
+                  <tr><td className="dim">负责人</td><td>{wp.assignee?.user.name ?? "未指派"}</td></tr>
+                  <tr><td className="dim">计划</td><td>{fmtMD(wp.startDate)} → {fmtMD(wp.dueDate)}</td></tr>
+                  <tr><td className="dim">预估工时</td><td>{wp.estimatedHours ?? "—"}</td></tr>
+                  <tr><td className="dim">完成度</td><td>{wp.progress}%</td></tr>
+                  <tr><td className="dim">创建 / 更新</td><td className="sm">{fmtDT(wp.createdAt)} / {fmtDT(wp.updatedAt)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {wp.risk ? (
+            <div className="card">
+              <div className="card-head"><div className="card-title">关联风险</div></div>
+              <div className="card-body sm" style={{ lineHeight: 1.9, color: "var(--text-2)" }}>
+                {wp.risk.category === "risk" ? "风险" : "问题"} · 等级 {wp.risk.level}
+                {wp.risk.dueDate ? ` · 应对截止 ${fmtMD(wp.risk.dueDate)}` : ""}
+                <div className="tiny dim" style={{ marginTop: 4 }}>
+                  <Link href="/risks">前往风险登记查看矩阵与应对措施</Link>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="card">
+            <div className="card-head"><div className="card-title">变更记录</div><div className="right"><span className="tiny dim">最近 {activities.length} 条</span></div></div>
+            <div className="card-body" style={{ display: "grid", gap: 6 }}>
+              {activities.length === 0 ? <span className="sm dim">暂无变更记录。</span> : null}
+              {activities.map((a) => (
+                <div key={a.id} className="sm" style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
+                  <span className="tiny dim" style={{ minWidth: 118 }}>{fmtDT(a.createdAt)}</span>
+                  <span style={{ flex: 1 }}>{a.summary ?? a.action}</span>
+                  <span className="tiny dim">{a.actorName}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
+
         <div className="stack">
+          <WpEditor
+            wp={{
+              id: wp.id,
+              subject: wp.subject,
+              description: wp.description ?? "",
+              statusCode: wp.status.code,
+              priorityCode: wp.priority?.code ?? "",
+              assigneeId: wp.assignee?.id ?? 0,
+              startDate: ymdCN(wp.startDate),
+              dueDate: ymdCN(wp.dueDate),
+              estimatedHours: wp.estimatedHours === null || wp.estimatedHours === undefined ? "" : String(wp.estimatedHours),
+              progress: wp.progress,
+              updatedAt: wp.updatedAt.toISOString(),
+            }}
+            statuses={statuses}
+            priorities={priorities.map((p) => ({ code: p.code, name: p.name }))}
+            members={members.map((m) => ({ id: m.id, name: m.user.name }))}
+            editable={editable}
+          />
+
           {collab ? (
             <RelationPanel
               wpId={wp.id}
@@ -80,20 +145,8 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
               editable={editable}
             />
           ) : null}
-          <WpEditor
-            id={wp.id}
-            statusCode={wp.status.code}
-            progress={wp.progress}
-            updatedAt={wp.updatedAt.toISOString()}
-          />
         </div>
       </div>
-
-      {collab ? (
-        <div style={{ marginTop: 12 }}>
-          <CommentPanel wpId={wp.id} comments={collab.comments.map((c) => ({ ...c, createdAt: c.createdAt.toISOString() }))} names={names} canComment={canComment} />
-        </div>
-      ) : null}
     </div>
   );
 }

@@ -63,7 +63,7 @@ export async function getWorkPackage(id: number) {
       type: { select: { code: true, name: true } },
       status: { select: { code: true, name: true } },
       priority: { select: { code: true, name: true } },
-      assignee: { select: { id: true, user: { select: { name: true } } } },
+      assignee: { select: { id: true, userId: true, user: { select: { name: true } } } },
       risk: true,
       _count: { select: { children: true, deliverables: true } },
     },
@@ -82,7 +82,12 @@ export async function getWorkPackageCollab(wpId: number, userId: number) {
     prisma.wpRelation.findMany({ where: { toId: wpId }, select: { id: true, from: { select: { id: true, code: true, subject: true, status: { select: { name: true } } } } } }),
     prisma.wpRelation.findMany({ where: { fromId: wpId }, select: { id: true, to: { select: { id: true, code: true, subject: true, status: { select: { name: true } } } } } }),
     prisma.workPackage.findMany({
-      where: { deletedAt: null, code: { startsWith: "WP-" }, id: { not: wpId } },
+      where: {
+        deletedAt: null,
+        code: { startsWith: "WP-" },
+        id: { not: wpId },
+        projectId: (await prisma.workPackage.findUnique({ where: { id: wpId }, select: { projectId: true } }))?.projectId ?? -1,
+      },
       orderBy: { code: "asc" },
       take: 200,
       select: { id: true, code: true, subject: true },
@@ -91,4 +96,34 @@ export async function getWorkPackageCollab(wpId: number, userId: number) {
   ]);
   const nameOf = new Map(actors.map((a) => [a.id, a.name]));
   return { comments, watching: Boolean(watcher), predecessors, successors, candidates, nameOf };
+}
+
+/** 详情页可选的负责人（该项目成员） */
+export async function getWpAssignees(projectId: number) {
+  return prisma.projectMember.findMany({
+    where: { projectId },
+    orderBy: { id: "asc" },
+    select: { id: true, user: { select: { name: true } } },
+  });
+}
+
+/** 详情页可选优先级 */
+export async function getWpPriorities() {
+  return prisma.priority.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } });
+}
+
+/** 工作包变更记录 */
+export async function getWpActivities(wpId: number) {
+  const rows = await prisma.activity.findMany({
+    where: { targetType: "work_package", targetId: wpId },
+    orderBy: { createdAt: "desc" },
+    take: 12,
+    select: { id: true, action: true, summary: true, createdAt: true, actorId: true },
+  });
+  const actors = await prisma.user.findMany({
+    where: { id: { in: [...new Set(rows.map((r) => r.actorId))] } },
+    select: { id: true, name: true },
+  });
+  const nameOf = new Map(actors.map((a) => [a.id, a.name]));
+  return rows.map((r) => ({ ...r, actorName: nameOf.get(r.actorId) ?? "系统" }));
 }
