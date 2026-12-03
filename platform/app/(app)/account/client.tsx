@@ -23,69 +23,75 @@ const EVENTS: { key: string; label: string }[] = [
   { key: "weekly", label: "每周摘要" },
 ];
 
-export function AccountForms({ skin, pxtheme, notify }: { skin: string; pxtheme: string; notify: Record<string, boolean> }) {
+export function PasswordForm() {
   const [pwd, pwdAction, pwdPending] = useActionState<FormState, FormData>(changePassword, {});
-
   return (
-    <>
-      <div className="card">
-        <div className="card-head"><div className="card-title">修改密码</div></div>
-        <div className="card-body">
-          <form action={pwdAction} style={{ display: "grid", gap: 8 }}>
-            <input className="input" type="password" name="current" placeholder="当前密码" />
-            <input className="input" type="password" name="next" placeholder="新密码（至少 10 位，含字母与数字）" />
-            <input className="input" type="password" name="confirm" placeholder="确认新密码" />
-            <button className="btn btn-primary btn-sm" type="submit" disabled={pwdPending} style={{ justifySelf: "start" }}>
-              {pwdPending ? "更新中…" : "更新密码"}
-            </button>
-            {pwd.error ? <div className="state-error"><span>{pwd.error}</span></div> : null}
-            {pwd.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{pwd.message}</div> : null}
-          </form>
-        </div>
+    <div className="card">
+      <div className="card-head"><div className="card-title">修改密码</div><div className="right"><span className="tiny dim">改密后其他设备立即失效</span></div></div>
+      <div className="card-body">
+        <form action={pwdAction} style={{ display: "grid", gap: 8, maxWidth: 420 }}>
+          <input className="input" type="password" name="current" placeholder="当前密码" autoComplete="current-password" />
+          <input className="input" type="password" name="next" placeholder="新密码（至少 10 位，含字母与数字）" autoComplete="new-password" />
+          <input className="input" type="password" name="confirm" placeholder="确认新密码" autoComplete="new-password" />
+          <button className="btn btn-primary btn-sm" type="submit" disabled={pwdPending} style={{ justifySelf: "start" }}>
+            {pwdPending ? "更新中…" : "更新密码"}
+          </button>
+          {pwd.error ? <div className="state-error"><span>{pwd.error}</span></div> : null}
+          {pwd.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{pwd.message}</div> : null}
+        </form>
       </div>
+    </div>
+  );
+}
 
-      <div className="card">
-        <div className="card-head"><div className="card-title">外观</div><div className="right"><span className="tiny dim">9 套 · 存 UserPreference</span></div></div>
-        <div className="card-body">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-            {SKINS.map((s) => {
-              const on = s.skin === skin && (s.skin !== "pixel" || s.pxtheme === (pxtheme || "paper"));
-              return (
-                <form key={`${s.skin}-${s.pxtheme}`} action={saveSkin}>
-                  <input type="hidden" name="skin" value={s.skin} />
-                  <input type="hidden" name="pxtheme" value={s.pxtheme} />
-                  <button className={`btn btn-ghost btn-sm ${on ? "is-on" : ""}`} style={{ width: "100%", justifyContent: "center", borderColor: on ? "var(--brand)" : undefined }}>
-                    {s.name}
-                  </button>
-                </form>
-              );
-            })}
-          </div>
+export function AppearancePicker({ skin, pxtheme }: { skin: string; pxtheme: string }) {
+  return (
+    <div className="card">
+      <div className="card-head"><div className="card-title">外观</div><div className="right"><span className="tiny dim">9 套 · 存 UserPreference</span></div></div>
+      <div className="card-body">
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+          {SKINS.map((s) => {
+            const on = s.skin === skin && (s.skin !== "pixel" || s.pxtheme === (pxtheme || "paper"));
+            return (
+              <form key={`${s.skin}-${s.pxtheme}`} action={saveSkin}>
+                <input type="hidden" name="skin" value={s.skin} />
+                <input type="hidden" name="pxtheme" value={s.pxtheme} />
+                <button className={`btn btn-ghost btn-sm ${on ? "is-on" : ""}`} style={{ width: "100%", justifyContent: "center", borderColor: on ? "var(--brand)" : undefined }}>
+                  {s.name}
+                </button>
+              </form>
+            );
+          })}
         </div>
+        <p className="tiny dim" style={{ marginTop: 10 }}>个人偏好优先于组织默认；可在「平台设置 → 全局外观」修改组织默认。</p>
       </div>
+    </div>
+  );
+}
 
-      <div className="card">
-        <div className="card-head"><div className="card-title">通知</div><div className="right"><span className="tiny dim">站内始终开启</span></div></div>
-        <div className="card-body">
-          <form action={saveNotify}>
-            <table className="data" style={{ fontSize: 11.5 }}>
-              <thead><tr><th>事件</th><th style={{ width: 60 }}>站内</th><th style={{ width: 60 }}>邮件</th><th style={{ width: 60 }}>IM</th></tr></thead>
-              <tbody>
-                {EVENTS.map((e) => (
-                  <tr key={e.key}>
-                    <td>{e.label}</td>
-                    <td><input type="checkbox" checked disabled /></td>
-                    <td><input type="checkbox" name={`email.${e.key}`} defaultChecked={notify[`${e.key}.email`] ?? e.key !== "comment"} /></td>
-                    <td><input type="checkbox" name={`im.${e.key}`} defaultChecked={notify[`${e.key}.im`] ?? e.key === "comment"} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <button className="btn btn-primary btn-sm" type="submit" style={{ marginTop: 10 }}>保存通知偏好</button>
-          </form>
-        </div>
+export function NotifyMatrix({ notify }: { notify: Record<string, boolean> }) {
+  return (
+    <div className="card">
+      <div className="card-head"><div className="card-title">通知</div><div className="right"><span className="tiny dim">站内始终开启 · 邮件/IM 按通道配置</span></div></div>
+      <div className="card-body">
+        <form action={saveNotify}>
+          <table className="data" style={{ fontSize: 11.5 }}>
+            <thead><tr><th>事件</th><th style={{ width: 60 }}>站内</th><th style={{ width: 60 }}>邮件</th><th style={{ width: 60 }}>IM</th></tr></thead>
+            <tbody>
+              {EVENTS.map((e) => (
+                <tr key={e.key}>
+                  <td>{e.label}</td>
+                  <td><input type="checkbox" checked disabled /></td>
+                  <td><input type="checkbox" name={`email.${e.key}`} defaultChecked={notify[`${e.key}.email`] ?? e.key !== "comment"} /></td>
+                  <td><input type="checkbox" name={`im.${e.key}`} defaultChecked={notify[`${e.key}.im`] ?? e.key === "comment"} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button className="btn btn-primary btn-sm" type="submit" style={{ marginTop: 10 }}>保存通知偏好</button>
+        </form>
       </div>
-    </>
+    </div>
   );
 }
 

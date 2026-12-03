@@ -52,7 +52,7 @@ test.describe("截图", () => {
     await page.goto("/members");
     await page.waitForTimeout(500);
     await page.screenshot({ path: "screenshots/46-members-roles.png" });
-    await page.goto("/account");
+    await page.goto("/account?tab=roles");
     await page.waitForTimeout(500);
     await page.screenshot({ path: "screenshots/47-account-roles.png" });
   });
@@ -142,8 +142,11 @@ test.describe("截图", () => {
 
   test("我的账户", async ({ page }) => {
     await login(page);
-    await page.goto("/account");
-    await page.screenshot({ path: "screenshots/29-account.png" });
+    for (const tab of ["profile", "security", "appearance", "notify", "roles"] as const) {
+      await page.goto(`/account?tab=${tab}`);
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `screenshots/29-account-${tab}.png` });
+    }
   });
 
   test("平台设置各分区", async ({ page }) => {

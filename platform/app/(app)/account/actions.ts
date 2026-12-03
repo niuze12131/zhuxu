@@ -101,6 +101,7 @@ export async function revokeOtherSessions(): Promise<void> {
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, "姓名至少 2 个字").max(20),
+  email: z.string().trim().toLowerCase().email("邮箱格式不正确"),
   phone: z.string().trim().max(20).optional(),
   jobTitle: z.string().trim().max(30).optional(),
 });
@@ -114,39 +115,22 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   const phone = parsed.data.phone || null;
   if (phone && !/^[\d+\-\s()]{5,20}$/.test(phone)) return { error: "手机号格式不正确" };
 
-  await prisma.$transaction([
-    prisma.user.update({ where: { id: user.id }, data: { name: parsed.data.name, phone, jobTitle: parsed.data.jobTitle || null } }),
-    prisma.auditLog.create({ data: { actorId: user.id, action: "update_profile", targetType: "user", targetId: user.id, detail: parsed.data.name } }),
-  ]);
-  revalidatePath("/", "layout");
-  return { ok: true, message: "资料已保存" };
-}
-
-const emailSchema = z.object({
-  email: z.string().trim().toLowerCase().email("邮箱格式不正确"),
-  currentPassword: z.string().min(1, "请输入当前密码确认"),
-});
-
-export async function changeEmail(_prev: FormState, formData: FormData): Promise<FormState> {
-  const user = await getSessionUser();
-  if (!user) return { error: "登录已过期" };
-  const parsed = emailSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
-
-  const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
-  if (!dbUser || !(await bcrypt.compare(parsed.data.currentPassword, dbUser.passwordHash))) {
-    return { error: "当前密码不正确" };
-  }
-
   const dup = await prisma.user.findFirst({ where: { email: parsed.data.email, id: { not: user.id } }, select: { id: true } });
   if (dup) return { error: "该邮箱已被其他账号使用" };
 
+  const emailChanged = parsed.data.email !== user.email;
+
   await prisma.$transaction([
-    prisma.user.update({ where: { id: user.id }, data: { email: parsed.data.email } }),
-    prisma.auditLog.create({ data: { actorId: user.id, action: "change_email", targetType: "user", targetId: user.id, detail: parsed.data.email } }),
+    prisma.user.update({
+      where: { id: user.id },
+      data: { name: parsed.data.name, email: parsed.data.email, phone, jobTitle: parsed.data.jobTitle || null },
+    }),
+    prisma.auditLog.create({
+      data: { actorId: user.id, action: emailChanged ? "change_email" : "update_profile", targetType: "user", targetId: user.id, detail: emailChanged ? parsed.data.email : parsed.data.name },
+    }),
   ]);
-  revalidatePath("/account");
-  return { ok: true, message: "登录邮箱已更新" };
+  revalidatePath("/", "layout");
+  return { ok: true, message: emailChanged ? "资料与登录邮箱已更新" : "资料已保存" };
 }
 
 export async function uploadAvatar(_prev: FormState, formData: FormData): Promise<FormState> {

@@ -4,7 +4,7 @@ import { login } from "./helpers";
 test.describe("账号设置", () => {
   test("改密校验：弱密码被拒", async ({ page }) => {
     await login(page);
-    await page.goto("/account");
+    await page.goto("/account?tab=security");
     await page.fill('input[name="current"]', "zhuxu@2026");
     await page.fill('input[name="next"]', "short");
     await page.fill('input[name="confirm"]', "short");
@@ -14,7 +14,7 @@ test.describe("账号设置", () => {
 
   test("当前密码错误被拒", async ({ page }) => {
     await login(page);
-    await page.goto("/account");
+    await page.goto("/account?tab=security");
     await page.fill('input[name="current"]', "wrong-password");
     await page.fill('input[name="next"]', "NewPassword123");
     await page.fill('input[name="confirm"]', "NewPassword123");
@@ -24,7 +24,7 @@ test.describe("账号设置", () => {
 
   test("切换皮肤写入偏好并生效", async ({ page }) => {
     await login(page);
-    await page.goto("/account");
+    await page.goto("/account?tab=appearance");
     await page.getByRole("button", { name: "霓虹" }).click();
     await page.waitForTimeout(900);
     await expect(page.locator("html")).toHaveAttribute("data-skin", "neon");
@@ -38,7 +38,7 @@ test.describe("账号设置", () => {
 
   test("通知偏好保存后回显", async ({ page }) => {
     await login(page);
-    await page.goto("/account");
+    await page.goto("/account?tab=notify");
     await page.locator('input[name="email.status"]').check();
     await page.getByRole("button", { name: "保存通知偏好" }).click();
     await page.waitForTimeout(800);
@@ -102,7 +102,7 @@ test.describe("账户设备管理", () => {
     await login(other);
     await other.close();
 
-    await page.goto("/account");
+    await page.goto("/account?tab=security");
     const card = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "登录设备" }) });
     await expect(card).toContainText("显示最近");
     const rows = card.locator(".card-body > div");

@@ -31,21 +31,29 @@ test.describe("账户资料", () => {
     await expect(page.getByText("资料已保存")).toBeVisible();
   });
 
-  test("改邮箱必须验证当前密码，且不能与他人重复", async ({ page }) => {
+  test("登录邮箱在基本信息里直接修改，与他人重复时拦截", async ({ page }) => {
     await login(page);
     await page.goto("/account");
 
-    // 密码错误
-    await page.fill('input[name="email"]', "zhou.wei.new@zhuxu.cn");
-    await page.fill('input[name="currentPassword"]', "wrong-password");
-    await page.getByRole("button", { name: "更新邮箱" }).click();
-    await expect(page.getByText("当前密码不正确")).toBeVisible();
+    // 合并到资料表单：页面上不再有独立的「登录邮箱」卡片
+    await expect(page.locator(".card-title").filter({ hasText: "登录邮箱" })).toHaveCount(0);
+    await expect(page.locator('input[name="currentPassword"]')).toHaveCount(0);
 
-    // 邮箱已被占用
+    // 与他人重复被拦
     await page.fill('input[name="email"]', "lin.lan@zhuxu.cn");
-    await page.fill('input[name="currentPassword"]', "zhuxu@2026");
-    await page.getByRole("button", { name: "更新邮箱" }).click();
+    await page.getByRole("button", { name: "保存资料" }).click();
     await expect(page.getByText("该邮箱已被其他账号使用")).toBeVisible();
+
+    // 改成自己的新邮箱（不需要密码），再还原
+    await page.fill('input[name="email"]', "zhou.wei.new@zhuxu.cn");
+    await page.getByRole("button", { name: "保存资料" }).click();
+    await expect(page.getByText("资料与登录邮箱已更新")).toBeVisible();
+    await page.reload();
+    await expect(page.locator('input[name="email"]')).toHaveValue("zhou.wei.new@zhuxu.cn");
+
+    await page.fill('input[name="email"]', "zhou.wei@zhuxu.cn");
+    await page.getByRole("button", { name: "保存资料" }).click();
+    await expect(page.getByText(/资料与登录邮箱已更新|资料已保存/)).toBeVisible();
   });
 
   test("上传头像后账户与侧栏都显示，移除后恢复首字", async ({ page }) => {

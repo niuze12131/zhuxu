@@ -1,22 +1,24 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { changeEmail, removeAvatar, saveProfile, uploadAvatar, type FormState } from "./actions";
+import { removeAvatar, saveProfile, uploadAvatar, type FormState } from "./actions";
 
-export function ProfileForm({
+export function ProfileCard({
   profile,
 }: {
   profile: { name: string; email: string; username: string | null; phone: string | null; jobTitle: string | null; avatarUrl: string | null };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfile, {});
-  const [emailState, emailAction, emailPending] = useActionState<FormState, FormData>(changeEmail, {});
   const [avatarState, avatarAction, avatarPending] = useActionState<FormState, FormData>(uploadAvatar, {});
   const [preview, setPreview] = useState<string | null>(null);
 
   return (
     <>
       <div className="card">
-        <div className="card-head"><div className="card-title">个人资料</div><div className="right"><span className="tiny dim">显示在侧栏与成员列表</span></div></div>
+        <div className="card-head">
+          <div className="card-title">个人资料</div>
+          <div className="right"><span className="tiny dim">姓名、头像与联系方式</span></div>
+        </div>
         <div className="card-body">
           <div className="avatar-row">
             <div className="avatar-big">
@@ -54,13 +56,8 @@ export function ProfileForm({
           </div>
           {avatarState.error ? <div className="state-error" style={{ marginTop: 10 }}><span>{avatarState.error}</span></div> : null}
           {avatarState.ok ? <div className="tiny" style={{ color: "var(--brand)", marginTop: 8 }}>{avatarState.message}</div> : null}
-        </div>
-      </div>
 
-      <div className="card">
-        <div className="card-head"><div className="card-title">基本信息</div></div>
-        <div className="card-body">
-          <form action={action} className="set-form">
+          <form action={action} className="set-form" style={{ marginTop: 16 }}>
             <div className="set-grid">
               <label className="field">
                 <span className="field-label">姓名</span>
@@ -69,6 +66,10 @@ export function ProfileForm({
               <label className="field">
                 <span className="field-label">登录用户名</span>
                 <input className="input mono" value={profile.username ?? "（未设置，仅邮箱登录）"} readOnly style={{ background: "var(--canvas)" }} />
+              </label>
+              <label className="field">
+                <span className="field-label">登录邮箱</span>
+                <input className="input" name="email" type="email" defaultValue={profile.email} required />
               </label>
               <label className="field">
                 <span className="field-label">手机号（可选）</span>
@@ -83,29 +84,6 @@ export function ProfileForm({
             {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{state.message}</div> : null}
             <div className="set-actions">
               <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "保存中…" : "保存资料"}</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="card-head"><div className="card-title">登录邮箱</div><div className="right"><span className="tiny dim">改邮箱需要验证密码</span></div></div>
-        <div className="card-body">
-          <form action={emailAction} className="set-form">
-            <div className="set-grid">
-              <label className="field">
-                <span className="field-label">新邮箱</span>
-                <input className="input" name="email" type="email" defaultValue={profile.email} required />
-              </label>
-              <label className="field">
-                <span className="field-label">当前密码</span>
-                <input className="input" name="currentPassword" type="password" autoComplete="current-password" required />
-              </label>
-            </div>
-            {emailState.error ? <div className="state-error"><span>{emailState.error}</span></div> : null}
-            {emailState.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{emailState.message}</div> : null}
-            <div className="set-actions">
-              <button className="btn btn-primary btn-sm" type="submit" disabled={emailPending}>{emailPending ? "更新中…" : "更新邮箱"}</button>
             </div>
           </form>
         </div>

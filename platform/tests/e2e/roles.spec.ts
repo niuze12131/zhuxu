@@ -66,7 +66,7 @@ test.describe("成员与角色管理", () => {
 
   test("账户页展示平台角色与各项目角色", async ({ page }) => {
     await login(page);
-    await page.goto("/account");
+    await page.goto("/account?tab=roles");
     const card = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "我的角色" }) });
     await expect(card).toContainText("平台角色");
     await expect(card).toContainText("平台管理员");
