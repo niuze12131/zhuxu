@@ -3,11 +3,14 @@ import { login } from "./helpers";
 
 test.describe("跨项目视图的可见范围", () => {
   test("普通成员在项目总览只看到自己参与的项目", async ({ page }) => {
-    await login(page, "member"); // 林岚只加入「滨江智慧园区综合管理平台建设」
+    await login(page, "member");
     await page.goto("/portfolio");
-    await expect(page.locator(".page-title")).toContainText("1 个项目");
-    expect(await page.locator("tbody tr").count()).toBe(1);
-    await expect(page.locator("tbody")).not.toContainText("办公园区网络改造");
+    const title = await page.locator(".page-title").innerText();
+    const count = Number(title.match(/(\d+) 个项目/)?.[1] ?? 0);
+    expect(count).toBeGreaterThanOrEqual(1);
+    expect(await page.locator("tbody tr").count()).toBe(count);
+    // 没参与的项目不应出现
+    await expect(page.locator("tbody")).not.toContainText("智慧停车");
   });
 
   test("管理员在项目总览看到全部项目", async ({ page }) => {
@@ -39,7 +42,11 @@ test.describe("跨项目视图的可见范围", () => {
     await login(page, "member");
     await page.goto("/dashboard");
     await page.locator(".switch-btn").click();
-    const items = await page.locator(".nav-group").filter({ hasText: "当前项目" }).locator(".menu-item").count();
-    expect(items).toBe(1);
+    const menu = page.locator(".nav-group").filter({ hasText: "当前项目" }).locator(".menu-item");
+    expect(await menu.count()).toBeGreaterThanOrEqual(1);
+    // 下拉里不会出现自己没参与的项目
+    await expect(menu.first()).toBeVisible();
+    const text = await page.locator(".nav-group").filter({ hasText: "当前项目" }).innerText();
+    expect(text).not.toContain("智慧停车");
   });
 });

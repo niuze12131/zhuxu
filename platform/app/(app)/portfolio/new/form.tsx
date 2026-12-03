@@ -7,16 +7,20 @@ import { createProject, type CreateState } from "./actions";
 
 export function CreateProjectForm({
   users,
+  pms,
   year,
   today,
   plus90,
   defaultManagerId,
+  defaultPmId,
 }: {
   users: { id: number; name: string }[];
+  pms: { id: number; name: string }[];
   year: number;
   today: string;
   plus90: string;
   defaultManagerId: number;
+  defaultPmId?: number;
 }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(createProject, {});
 
@@ -36,6 +40,13 @@ export function CreateProjectForm({
         <label className="field">
           <span className="field-label">甲方 / 客户<span className="req">*</span></span>
           <input className="input" name="client" placeholder="例如：滨江高新区管委会" required />
+        </label>
+        <label className="field">
+          <span className="field-label">项目经理<span className="req">*</span></span>
+          <select className="select" name="pmId" defaultValue={defaultPmId ?? 0} required>
+            {pms.length === 0 ? <option value={0} disabled>请先在平台设置里指定全局项目经理</option> : null}
+            {pms.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+          </select>
         </label>
         <label className="field">
           <span className="field-label">项目负责人<span className="req">*</span></span>
@@ -82,7 +93,9 @@ export function CreateProjectForm({
         </button>
         <Link className="btn btn-ghost btn-sm" href="/portfolio">取消</Link>
       </div>
-      <p className="tiny dim">创建后可在「成员与权限」里继续加人；工作包、台账从零开始。</p>
+      <p className="tiny dim">
+            项目经理必须由全局角色为「项目经理」的账号担任；创建人不会自动成为项目经理。项目角色由平台设置里的全局角色决定。
+          </p>
     </form>
   );
 }

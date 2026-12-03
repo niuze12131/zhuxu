@@ -128,6 +128,7 @@ describe("编号不接受外部输入", () => {
       name: "测试项目",
       client: "测试甲方",
       managerId: "1",
+      pmId: "1",
       status: "planning",
       health: "normal",
       startDate: "2026-12-01",

@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { MATRIX, can } from "@/lib/domain/permissions";
 import type { Action } from "@/lib/domain/permissions";
 import { getSessionUser, projectRole } from "@/lib/auth";
-import { AddMemberForm, InviteForm, InviteLinkBanner, RemoveMemberButton, RoleCell } from "./member-forms";
+import { AddMemberForm, InviteForm, InviteLinkBanner, RemoveMemberButton, RoleBadge } from "./member-forms";
 
 const ROLE_NAME: Record<string, string> = { pm: "项目经理", member: "成员", viewer: "只读观察者" };
 const LEVEL_LABEL: Record<string, string> = { y: "●", own: "△ 仅本人", draft: "△ 仅草稿", n: "—" };
@@ -36,7 +36,6 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const membership = user ? await projectRole(user.id, project.id) : null;
   const canManage = Boolean(membership && can(membership.role, "member.manage", { isAdmin: user?.isAdmin }));
 
-  const roles = await prisma.role.findMany({ orderBy: { id: "asc" }, select: { code: true, name: true } });
   const members = await prisma.projectMember.findMany({
     where: { projectId: project.id },
     orderBy: { id: "asc" },
@@ -64,8 +63,8 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       <div className="split">
         <div className="stack">
           {sp.invite ? <InviteLinkBanner token={sp.invite} email={sp.email ?? ""} /> : null}
-          {canManage ? <AddMemberForm projectId={project.id} candidates={candidates} roles={roles} /> : null}
-          {canManage ? <InviteForm projectId={project.id} roles={roles} /> : null}
+          {canManage ? <AddMemberForm projectId={project.id} candidates={candidates} /> : null}
+          {canManage ? <InviteForm projectId={project.id} /> : null}
           <div className="card" data-project-id={project.id}>
             <div className="card-head"><div className="card-title">项目成员</div></div>
             <div className="card-body" style={{ padding: 0 }}>
@@ -74,7 +73,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                   <tr>
                     <th>姓名</th>
                     <th>邮箱</th>
-                    <th style={{ width: 170 }}>项目角色</th>
+                    <th style={{ width: 170 }}>项目角色<div className="tiny dim" style={{ fontWeight: 400 }}>由全局角色决定</div></th>
                     <th style={{ width: 120 }}>岗位</th>
                     {canManage ? <th style={{ width: 120 }} className="col-actions">操作</th> : null}
                   </tr>
@@ -92,16 +91,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                         </td>
                         <td className="mono sm dim">{m.user.email}</td>
                         <td>
-                          <RoleCell
-                            projectId={project.id}
-                            memberId={m.id}
-                            current={m.role.code}
-                            roles={roles}
-                            canManage={canManage}
-                            isSelf={isSelf}
-                            isLastPm={isLastPm}
-                            memberName={m.user.name}
-                          />
+                          <RoleBadge role={m.role} note={m.role.code === "pm" ? "可管理项目" : undefined} />
                         </td>
                         <td className="sm dim">{m.jobTitle ?? "—"}</td>
                         {canManage ? (

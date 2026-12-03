@@ -19,10 +19,7 @@ export async function acceptInvite(_prev: InviteState, formData: FormData): Prom
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
   const d = parsed.data;
 
-  const role = await prisma.role.findUnique({ where: { code: invite.roleCode }, select: { id: true } });
-  if (!role) return { error: "角色不存在，请联系管理员" };
-
-  const existing = await prisma.user.findUnique({ where: { email: invite.email }, select: { id: true, disabledAt: true } });
+  const existing = await prisma.user.findUnique({ where: { email: invite.email }, select: { id: true, disabledAt: true, globalRole: true } });
   if (existing && !existing.disabledAt) return { error: "该邮箱已有可用账号，请直接登录" };
 
   const passwordHash = await bcrypt.hash(d.password, 10);
@@ -41,6 +38,10 @@ export async function acceptInvite(_prev: InviteState, formData: FormData): Prom
 
     const already = await tx.projectMember.findFirst({ where: { projectId: invite.projectId, userId: user.id }, select: { id: true } });
     if (!already) {
+      // 项目角色由账号的全局角色决定
+      const roleCode = existing?.globalRole === "pm" ? "pm" : "member";
+      const role = await tx.role.findUnique({ where: { code: roleCode }, select: { id: true } });
+      if (!role) throw new Error("角色字典缺失");
       await tx.projectMember.create({ data: { projectId: invite.projectId, userId: user.id, roleId: role.id, jobTitle: null } });
     }
 

@@ -12,21 +12,22 @@ async function main() {
   });
 
   const pass = await bcrypt.hash("zhuxu@2026", 10);
+  // [姓名, 邮箱, 是否平台管理员, 全局角色]
   const users = [
-    ["周维", "zhou.wei@zhuxu.cn", true],
-    ["林岚", "lin.lan@zhuxu.cn", false],
-    ["陈默", "chen.mo@zhuxu.cn", false],
-    ["苏昊", "su.hao@zhuxu.cn", false],
-    ["何静", "he.jing@zhuxu.cn", false],
-    ["赵一鸣", "zhao.yiming@zhuxu.cn", false],
+    ["周维", "zhou.wei@zhuxu.cn", true, "pm"],
+    ["林岚", "lin.lan@zhuxu.cn", false, "member"],
+    ["陈默", "chen.mo@zhuxu.cn", false, "member"],
+    ["苏昊", "su.hao@zhuxu.cn", false, "member"],
+    ["何静", "he.jing@zhuxu.cn", false, "member"],
+    ["赵一鸣", "zhao.yiming@zhuxu.cn", false, "member"],
   ] as const;
 
   const ids: Record<string, number> = {};
-  for (const [name, email, isAdmin] of users) {
+  for (const [name, email, isAdmin, globalRole] of users) {
     const u = await prisma.user.upsert({
       where: { email },
       update: {},
-      create: { name, email, passwordHash: pass, isAdmin, orgId: org.id, preference: { create: { notify: {
+      create: { name, email, passwordHash: pass, isAdmin, globalRole, orgId: org.id, preference: { create: { notify: {
         "assign.site": true, "assign.email": true, "assign.im": false,
         "due.site": true, "due.email": true, "due.im": false,
         "comment.site": true, "comment.email": false, "comment.im": true,

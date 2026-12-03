@@ -15,7 +15,7 @@ test.describe("新建项目", () => {
       await page.fill('input[name="name"]', name);
       await page.fill('input[name="client"]', "自动编号测试甲方");
       await submitForm(page, "创建项目");
-      await page.waitForURL(/\/overview\?created=\d+/, { timeout: 10_000 });
+      await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
       await expect(page.locator(".nav-group").filter({ hasText: "当前项目" }).locator(".switch-name")).toContainText(name);
       await page.goto("/portfolio");
       const code = await page.locator("tbody tr").filter({ hasText: name }).locator("td").first().innerText();
@@ -46,7 +46,7 @@ test.describe("新建项目", () => {
     await page.fill('input[name="name"]', "伪造编号测试项目");
     await page.fill('input[name="client"]', "某甲方");
     await submitForm(page, "创建项目");
-    await page.waitForURL(/\/overview\?created=\d+/, { timeout: 10_000 });
+    await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
 
     await page.goto("/portfolio");
     const row = page.locator("tbody tr").filter({ hasText: "伪造编号测试项目" });
@@ -55,20 +55,26 @@ test.describe("新建项目", () => {
     expect(code).not.toBe("PRJ-1999-001");
   });
 
-  test("只读观察者也可以建项目，并成为该项目的项目经理", async ({ page }) => {
+  test("非 PM 也能建项目，但必须指定项目经理", async ({ page }) => {
     await login(page, "viewer");
     await page.goto("/portfolio");
     await expect(page.getByRole("link", { name: "新建项目" })).toBeVisible();
     await page.getByRole("link", { name: "新建项目" }).click();
     await expect(page).toHaveURL(/\/portfolio\/new/);
 
+    await expect(page.locator('select[name="pmId"]')).toBeVisible();
     await page.fill('input[name="name"]', "观察者自建项目");
     await page.fill('input[name="client"]', "某甲方");
+    await page.locator('select[name="pmId"]').selectOption({ label: "周维" });
     await page.getByRole("button", { name: "创建项目" }).click();
-    await expect(page).toHaveURL(/\/overview\?created=\d+/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
 
-    // 创建人自动是该项目 PM，因此成员页能看到管理能力
+    // 创建人不会被自动加为项目经理；指定人（周维）才是 PM
+    await page.goto("/portfolio");
+    await page.locator("tbody tr").filter({ hasText: "观察者自建项目" }).getByRole("link").first().click();
+    await page.waitForTimeout(600);
     await page.goto("/members");
-    await expect(page.locator("tbody tr").filter({ hasText: "赵一鸣" }).first().locator('select[name="role"]')).toHaveValue("pm");
+    const pmRow = page.locator("tbody tr").filter({ hasText: "周维" }).first();
+    await expect(pmRow).toContainText("项目经理");
   });
 });

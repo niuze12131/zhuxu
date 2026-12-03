@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 const SHOTS = process.env.SHOTS === "1";
@@ -44,6 +44,7 @@ test.describe("截图", () => {
     await page.screenshot({ path: "screenshots/44-portfolio-new.png" });
     await page.getByRole("link", { name: "新建项目" }).click();
     await page.waitForTimeout(600);
+    await expect(page.locator('select[name="pmId"]')).toBeVisible();
     await page.screenshot({ path: "screenshots/45-new-project.png" });
   });
 

@@ -1,17 +1,14 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { addMember, createInvite, removeMember } from "./actions";
 
 export function AddMemberForm({
   projectId,
   candidates,
-  roles,
 }: {
   projectId: number;
   candidates: { id: number; name: string; email: string }[];
-  roles: { code: string; name: string }[];
 }) {
   const [open, setOpen] = useState(false);
 
@@ -39,12 +36,12 @@ export function AddMemberForm({
                 ))}
               </select>
             </label>
-            <label className="field">
+            <div className="field">
               <span className="field-label">项目角色</span>
-              <select className="select" name="role" defaultValue="member">
-                {roles.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
-              </select>
-            </label>
+              <div className="input" style={{ background: "var(--canvas)", color: "var(--text-2)", display: "flex", alignItems: "center" }}>
+                由账号的全局角色决定
+              </div>
+            </div>
             <label className="field">
               <span className="field-label">岗位（可选）</span>
               <input className="input" name="jobTitle" placeholder="例如：前端负责人" />
@@ -53,92 +50,25 @@ export function AddMemberForm({
           <div className="set-actions">
             <button className="btn btn-primary btn-sm" type="submit" disabled={candidates.length === 0}>加入项目</button>
           </div>
-          <p className="tiny dim">项目经理可管成员与验收；成员能编辑自己负责的对象；观察者只读。</p>
+          <p className="tiny dim">项目角色跟随账号的全局角色（项目经理 / 成员），在「平台设置 → 成员与权限」里调整。</p>
         </form>
         </div>
       ) : (
         <div className="card-body sm dim">
-          把已有账号加入本项目并指定角色。当前项目共 {roles.length} 种角色可选。
+          把已有账号加入本项目；项目角色按对方的全局角色自动确定。
         </div>
       )}
     </div>
   );
 }
 
-export function RoleCell({
-  projectId,
-  memberId,
-  current,
-  roles,
-  canManage,
-  isSelf,
-  isLastPm,
-  memberName,
-}: {
-  projectId: number;
-  memberId: number;
-  current: string;
-  roles: { code: string; name: string }[];
-  canManage: boolean;
-  isSelf: boolean;
-  isLastPm: boolean;
-  memberName: string;
-}) {
-  const router = useRouter();
-  const [value, setValue] = useState(current);
-  const [pending, startTransition] = useTransition();
-  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-
-  // 服务端数据变化时（例如别人改了）同步
-  useEffect(() => {
-    setValue(current);
-  }, [current]);
-
-  if (!canManage) {
-    return <span className="badge badge-outline">{roles.find((r) => r.code === current)?.name ?? current}</span>;
-  }
-
-  const commit = (next: string) => {
-    const prev = value;
-    setValue(next); // 乐观更新，立即显示新角色
-    setMsg(null);
-    startTransition(async () => {
-      const res = await fetch("/api/members/role", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ projectId, memberId, role: next }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        setValue(prev); // 失败回滚
-        setMsg({ kind: "err", text: data.error ?? "保存失败" });
-        return;
-      }
-      setMsg({ kind: "ok", text: `${memberName} → ${roles.find((r) => r.code === next)?.name ?? next}` });
-      router.refresh();
-    });
-  };
-
+export function RoleBadge({ role, note }: { role: { code: string; name: string }; note?: string }) {
   return (
     <span style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-      <select
-        className="select"
-        name="role"
-        value={value}
-        data-member-id={memberId}
-        style={{ width: 120 }}
-        onChange={(e) => commit(e.currentTarget.value)}
-        disabled={isLastPm || pending}
-        title={isLastPm ? "项目里至少保留一名项目经理" : undefined}
-        aria-label={`${memberName} 的项目角色`}
-      >
-        {roles.map((r) => (
-          <option key={r.code} value={r.code} disabled={isLastPm && r.code !== "pm"}>{r.name}</option>
-        ))}
-      </select>
-      {isSelf ? <span className="tiny dim">（我）</span> : null}
-      {pending ? <span className="tiny dim">保存中…</span> : null}
-      {msg ? <span className="tiny" style={{ color: msg.kind === "ok" ? "var(--brand)" : "var(--red)" }}>{msg.text}</span> : null}
+      <span className={`badge ${role.code === "pm" ? "badge-green" : role.code === "member" ? "badge-blue" : "badge-gray"}`}>
+        {role.name}
+      </span>
+      {note ? <span className="tiny dim">{note}</span> : null}
     </span>
   );
 }
@@ -181,7 +111,7 @@ export function RemoveMemberButton({
   );
 }
 
-export function InviteForm({ projectId, roles }: { projectId: number; roles: { code: string; name: string }[] }) {
+export function InviteForm({ projectId }: { projectId: number }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -202,12 +132,6 @@ export function InviteForm({ projectId, roles }: { projectId: number; roles: { c
                 <input className="input" name="email" type="email" placeholder="name@company.com" required />
               </label>
               <label className="field">
-                <span className="field-label">项目角色</span>
-                <select className="select" name="role" defaultValue="member">
-                  {roles.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
-                </select>
-              </label>
-              <label className="field">
                 <span className="field-label">有效期（天）</span>
                 <input className="input" name="days" type="number" min={1} max={30} defaultValue={7} />
               </label>
@@ -215,7 +139,7 @@ export function InviteForm({ projectId, roles }: { projectId: number; roles: { c
             <div className="set-actions">
               <button className="btn btn-primary btn-sm" type="submit">生成邀请链接</button>
             </div>
-            <p className="tiny dim">生成后把链接发给对方；对方用该邮箱设置密码即自动加入并激活账号。链接一次性有效。</p>
+            <p className="tiny dim">对方设置密码后自动加入并激活账号；项目角色按其全局角色自动确定。链接一次性有效。</p>
           </form>
         </div>
       ) : (

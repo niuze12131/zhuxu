@@ -157,3 +157,42 @@ export async function createResetLink(formData: FormData): Promise<void> {
   revalidatePath("/admin");
   redirect(`/admin?tab=members&reset=${encodeURIComponent(raw)}&email=${encodeURIComponent(target.email)}`);
 }
+
+/** 设置账号的全局角色（pm/member）；会影响其在所有项目里的项目角色 */
+export async function saveGlobalRole(formData: FormData): Promise<void> {
+  const user = await requireAdmin();
+  if (!user) return;
+  const targetId = Number(formData.get("userId"));
+  const role = String(formData.get("globalRole") ?? "");
+  if (!targetId || !["pm", "member"].includes(role)) return;
+
+  const target = await prisma.user.findUnique({ where: { id: targetId }, select: { name: true } });
+  if (!target) return;
+
+  const [pmRole, memberRole] = await Promise.all([
+    prisma.role.findUnique({ where: { code: "pm" }, select: { id: true } }),
+    prisma.role.findUnique({ where: { code: "member" }, select: { id: true } }),
+  ]);
+  if (!pmRole || !memberRole) return;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({ where: { id: targetId }, data: { globalRole: role } });
+    // 同步其已加入项目的角色；降级前确保项目里还有别的 PM
+    const memberships = await tx.projectMember.findMany({ where: { userId: targetId }, select: { id: true, projectId: true } });
+    for (const m of memberships) {
+      if (role === "member") {
+        const otherPm = await tx.projectMember.count({
+          where: { projectId: m.projectId, role: { code: "pm" }, userId: { not: targetId } },
+        });
+        if (otherPm === 0) continue; // 保留其 PM 身份，避免项目失去经理
+      }
+      await tx.projectMember.update({
+        where: { id: m.id },
+        data: { roleId: role === "pm" ? pmRole.id : memberRole.id },
+      });
+    }
+    await tx.auditLog.create({ data: { actorId: user.id, action: "change_global_role", targetType: "user", targetId, detail: `${target.name} → ${role}` } });
+  });
+
+  revalidatePath("/admin");
+}

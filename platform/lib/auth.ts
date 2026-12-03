@@ -8,6 +8,7 @@ export type SessionUser = {
   name: string;
   email: string;
   username: string | null;
+  globalRole: "pm" | "member";
   avatarKey: string | null;
   isAdmin: boolean;
   /** null = 未自定义外观，继承组织默认 */
@@ -60,6 +61,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     name: session.user.name,
     email: session.user.email,
     username: session.user.username ?? null,
+    globalRole: (session.user.globalRole as "pm" | "member") ?? "member",
     avatarKey: session.user.avatarKey ?? null,
     isAdmin: session.user.isAdmin,
     skin: session.user.preference?.skinCustomized ? session.user.preference.skin : null,

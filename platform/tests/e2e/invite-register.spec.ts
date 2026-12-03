@@ -46,7 +46,6 @@ test.describe("邀请开通", () => {
     const inviteCard = page.locator(".card").filter({ hasText: "邀请新成员" });
     await inviteCard.getByRole("button", { name: "展开" }).click();
     await inviteCard.locator('input[name="email"]').fill(email);
-    await inviteCard.locator('select[name="role"]').selectOption("viewer");
     await inviteCard.getByRole("button", { name: "生成邀请链接" }).click();
 
     const banner = page.locator(".card").filter({ hasText: "邀请链接已生成" });
@@ -73,11 +72,11 @@ test.describe("邀请开通", () => {
     await expect(guest).toHaveURL(/\/dashboard/, { timeout: 10_000 });
     await ctx.close();
 
-    // 成员列表里能看到（按唯一邮箱定位），角色为观察者
+    // 成员列表里能看到（按唯一邮箱定位），角色按其全局角色为「成员」
     await page.reload();
     const row = page.locator("tbody tr").filter({ hasText: email });
     await expect(row).toBeVisible();
-    await expect(row.locator('select[name="role"]')).toHaveValue("viewer");
+    await expect(row).toContainText("成员");
   });
 
   test("无效邀请链接给出不可用提示", async ({ page }) => {

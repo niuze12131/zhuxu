@@ -28,8 +28,13 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
   const d = parsed.data;
 
-  const manager = await prisma.user.findUnique({ where: { id: d.managerId }, select: { id: true } });
+  const [manager, pmUser] = await Promise.all([
+    prisma.user.findUnique({ where: { id: d.managerId }, select: { id: true, globalRole: true } }),
+    prisma.user.findUnique({ where: { id: d.pmId }, select: { id: true, globalRole: true, disabledAt: true } }),
+  ]);
   if (!manager) return { error: "负责人不存在" };
+  if (!pmUser || pmUser.disabledAt) return { error: "指定的项目经理不可用" };
+  if (pmUser.globalRole !== "pm") return { error: "指定的人不是全局项目经理，请先在平台设置里调整其角色" };
 
   const pmRole = await prisma.role.findUnique({ where: { code: "pm" }, select: { id: true } });
   if (!pmRole) return { error: "缺少项目经理角色，请先初始化字典" };
@@ -61,15 +66,18 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
           select: { id: true, code: true },
         });
 
-        // 负责人与创建人都进项目成员（PM），保证建完即可见
-        const memberIds = [...new Set([manager.id, user.id])];
-        for (const userId of memberIds) {
+        // 指定项目经理进项目（PM）；负责人按全局角色入项目
+        const memberRole = await tx.role.findUnique({ where: { code: "member" }, select: { id: true } });
+        await tx.projectMember.create({
+          data: { projectId: project.id, userId: pmUser.id, roleId: pmRole.id, jobTitle: "项目经理" },
+        });
+        if (manager.id !== pmUser.id) {
           await tx.projectMember.create({
             data: {
               projectId: project.id,
-              userId,
-              roleId: pmRole.id,
-              jobTitle: userId === manager.id ? "项目经理" : "项目创建人",
+              userId: manager.id,
+              roleId: manager.globalRole === "pm" ? pmRole.id : (memberRole?.id ?? pmRole.id),
+              jobTitle: "项目负责人",
             },
           });
         }
@@ -95,5 +103,5 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
   const jar = await cookies();
   jar.set(PROJECT_COOKIE, String(created.id), { path: "/", maxAge: 60 * 60 * 24 * 90, sameSite: "lax" });
 
-  redirect(`/overview?created=${created.id}`);
+  redirect(`/portfolio?created=${created.id}`);
 }

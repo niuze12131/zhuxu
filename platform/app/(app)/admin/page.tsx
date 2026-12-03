@@ -12,7 +12,7 @@ import { AuditFiltersBar } from "./audit-filters";
 import { IntegrationForm } from "./integration-form";
 import { OrgForm, AppearanceForm } from "./settings-forms";
 import { restoreItem, runCleanup } from "./actions";
-import { toggleAdmin, toggleDisabled, saveDictItem, createResetLink } from "./settings-actions";
+import { toggleAdmin, toggleDisabled, saveDictItem, createResetLink, saveGlobalRole } from "./settings-actions";
 import { PurgeButton } from "./purge-button";
 
 const TABS = [
@@ -48,7 +48,7 @@ export default async function AdminPage({
     prisma.organization.findUnique({ where: { id: 1 } }),
     prisma.user.findMany({
       orderBy: [{ isAdmin: "desc" }, { id: "asc" }],
-      select: { id: true, name: true, email: true, isAdmin: true, disabledAt: true, createdAt: true },
+      select: { id: true, name: true, email: true, isAdmin: true, disabledAt: true, createdAt: true, globalRole: true },
     }),
     prisma.wpType.findMany({ orderBy: { sort: "asc" } }),
     prisma.wpStatus.findMany({ orderBy: { sort: "asc" } }),
@@ -147,6 +147,7 @@ export default async function AdminPage({
                     <tr>
                       <th>姓名</th>
                       <th>邮箱</th>
+                      <th style={{ width: 120 }}>全局角色</th>
                       <th style={{ width: 90 }}>平台权限</th>
                       <th style={{ width: 80 }}>状态</th>
                       <th style={{ width: 200 }}>操作</th>
@@ -159,7 +160,27 @@ export default async function AdminPage({
                         <tr key={u.id}>
                           <td>{u.name}{self ? <span className="tiny dim">（我）</span> : null}</td>
                           <td className="mono sm dim">{u.email}</td>
-                          <td>{u.isAdmin ? <span className="badge badge-green">管理员</span> : <span className="badge badge-gray">成员</span>}</td>
+                          <td>
+                            {u.id === user.id ? (
+                              <span className={`badge ${u.globalRole === "pm" ? "badge-green" : "badge-gray"}`}>{u.globalRole === "pm" ? "项目经理" : "成员"}</span>
+                            ) : (
+                              <form action={saveGlobalRole} style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+                                <input type="hidden" name="userId" value={u.id} />
+                                <select
+                                  className="select"
+                                  name="globalRole"
+                                  defaultValue={u.globalRole}
+                                  style={{ width: 96 }}
+                                  aria-label={`${u.name} 的全局角色`}
+                                >
+                                  <option value="pm">项目经理</option>
+                                  <option value="member">成员</option>
+                                </select>
+                                <button className="btn btn-ghost btn-sm" type="submit">保存</button>
+                              </form>
+                            )}
+                          </td>
+                          <td>{u.isAdmin ? <span className="badge badge-green">管理员</span> : <span className="badge badge-gray">普通</span>}</td>
                           <td>{u.disabledAt ? <span className="badge badge-amber">待开通 / 已停用</span> : <span className="badge badge-blue">正常</span>}</td>
                           <td className="col-actions">
                             {self ? <span className="tiny dim">不能修改自己</span> : (

@@ -36,6 +36,8 @@ model User {
   email        String   @unique
   // 可选登录名：可直接用 liuzeman 登录，不强制邮箱
   username     String?  @unique
+  // 全局角色：pm=项目经理，member=成员（项目内角色由此派生）
+  globalRole   String   @default("member")
   phone        String?
   jobTitle     String?
   avatarKey    String?

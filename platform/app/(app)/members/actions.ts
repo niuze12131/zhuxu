@@ -25,13 +25,16 @@ async function pmCount(projectId: number, excludeMemberId?: number) {
 export async function addMember(formData: FormData): Promise<void> {
   const projectId = Number(formData.get("projectId"));
   const userId = Number(formData.get("userId"));
-  const roleCode = String(formData.get("role") ?? "member");
   const jobTitle = String(formData.get("jobTitle") ?? "").trim() || null;
   if (!projectId || !userId) return;
 
   const g = await guard(projectId);
   if ("error" in g) return;
 
+  // 项目内角色由账号的全局角色决定，不再手选
+  const target = await prisma.user.findUnique({ where: { id: userId }, select: { globalRole: true } });
+  if (!target) return;
+  const roleCode = target.globalRole === "pm" ? "pm" : "member";
   const role = await prisma.role.findUnique({ where: { code: roleCode }, select: { id: true } });
   if (!role) return;
 
@@ -44,41 +47,6 @@ export async function addMember(formData: FormData): Promise<void> {
     prisma.activity.create({ data: { projectId, actorId: g.user.id, action: "member.add", targetType: "project", targetId: projectId, summary: `加入项目成员` } }),
   ]);
   revalidatePath("/members");
-}
-
-export type MemberActionResult = { ok?: boolean; error?: string };
-
-export async function changeMemberRole(formData: FormData): Promise<MemberActionResult> {
-  const projectId = Number(formData.get("projectId"));
-  const memberId = Number(formData.get("memberId"));
-  const roleCode = String(formData.get("role") ?? "");
-  if (!projectId || !memberId || !roleCode) return { error: "参数不完整" };
-
-  const g = await guard(projectId);
-  if ("error" in g) return { error: g.error };
-
-  const member = await prisma.projectMember.findFirst({
-    where: { id: memberId, projectId },
-    select: { id: true, role: { select: { code: true } }, user: { select: { name: true } } },
-  });
-  if (!member) return { error: "成员不存在" };
-
-  // 不允许把最后一名项目经理降级
-  if (member.role.code === "pm" && roleCode !== "pm" && (await pmCount(projectId, member.id)) === 0) {
-    return { error: "项目至少保留一名项目经理" };
-  }
-
-  const role = await prisma.role.findUnique({ where: { code: roleCode }, select: { id: true, name: true } });
-  if (!role) return { error: "角色不存在" };
-
-  await prisma.$transaction([
-    prisma.projectMember.update({ where: { id: member.id }, data: { roleId: role.id } }),
-    prisma.auditLog.create({
-      data: { actorId: g.user.id, action: "change_member_role", targetType: "project", targetId: projectId, detail: `${member.user.name}: ${member.role.code} → ${roleCode}` },
-    }),
-  ]);
-  revalidatePath("/members");
-  return { ok: true };
 }
 
 export async function removeMember(formData: FormData): Promise<void> {
@@ -112,7 +80,6 @@ export async function removeMember(formData: FormData): Promise<void> {
 export async function createInvite(formData: FormData): Promise<void> {
   const projectId = Number(formData.get("projectId"));
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const roleCode = String(formData.get("role") ?? "member");
   const days = Number(formData.get("days") ?? 7);
   if (!projectId || !email) return;
 
@@ -120,7 +87,8 @@ export async function createInvite(formData: FormData): Promise<void> {
   if ("error" in g) return;
 
   const { hashToken, newToken } = await import("@/lib/domain/account");
-  const role = await prisma.role.findUnique({ where: { code: roleCode }, select: { id: true, code: true } });
+  // 角色在「接受邀请」时按账号的全局角色决定，这里先占位 member
+  const role = await prisma.role.findUnique({ where: { code: "member" }, select: { id: true, code: true } });
   if (!role) return;
 
   const raw = newToken();

@@ -5,6 +5,7 @@ export const projectCreateSchema = z
     name: z.string().trim().min(2, "项目名称至少 2 个字").max(60),
     client: z.string().trim().min(2, "甲方/客户至少 2 个字").max(60),
     managerId: z.coerce.number().int().positive("请选择项目负责人"),
+    pmId: z.coerce.number().int().positive("请指定项目经理"),
     status: z.enum(["planning", "active", "delivered", "paused"]),
     health: z.enum(["normal", "at_risk", "critical"]),
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "开始日期格式为 YYYY-MM-DD"),
