@@ -2378,18 +2378,6 @@ table.data tbody tr {
 .auth2-submit:disabled { opacity: .65; cursor: progress; }
 .auth2-submit:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-.auth2-demo {
-  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-  font-size: 11px; color: var(--text-3);
-  border-top: 1px dashed var(--line); padding-top: 12px;
-}
-.auth2-demo-fill {
-  font: inherit; font-size: 11px; color: var(--brand);
-  background: color-mix(in srgb, var(--brand) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--brand) 26%, transparent);
-  border-radius: 999px; padding: 3px 10px; cursor: pointer;
-}
-.auth2-demo-fill:hover { background: color-mix(in srgb, var(--brand) 14%, transparent); }
 
 .auth2-foot {
   display: flex; justify-content: space-between; gap: 8px;

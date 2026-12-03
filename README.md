@@ -285,5 +285,5 @@ http://127.0.0.1:4321/index.html?theme=dark&accent=teal&pixel=0
 - [docs/10-实现进度与路线图.md](docs/10-实现进度与路线图.md)：页面实现状态、横切能力、与原型差异、已知限制、M8–M10 路线图
 - [platform/RUNBOOK.md](platform/RUNBOOK.md)：运行手册（启动 / 数据库 / 测试 / Docker 部署 / 运维 / 已知限制）
 - [platform/README.md](platform/README.md)：M1 骨架 + M2 + M3（工作包、台账三页、提醒聚合、保存视图、批量与撤销、交付物验收写质保期、看板与时间线双视图；132 条测试全绿）
-- 演示账号 `zhou.wei@zhuxu.cn` / `zhuxu@2026`，`pnpm dev` → http://localhost:3100
+- 生产首次部署后用 `node scripts/init-production.mjs --username liuzeman --name 刘泽曼 --yes` 建管理员；开发演示数据用 `SEED_DEMO=1 npm run db:seed`
 - 原型仍冻结在 `prototype/`，作为视觉与交互参照

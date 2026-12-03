@@ -15,8 +15,8 @@ function SubmitButton() {
 
 export function LoginForm({ next, error, defaultEmail }: { next: string; error?: string; defaultEmail?: string }) {
   const [showPwd, setShowPwd] = useState(false);
-  const [email, setEmail] = useState(defaultEmail || "zhou.wei@zhuxu.cn");
-  const [password, setPassword] = useState("zhuxu@2026");
+  const [email, setEmail] = useState(defaultEmail ?? "");
+  const [password, setPassword] = useState("");
 
   return (
     <form action={login} className="auth2-form-body">
@@ -76,19 +76,6 @@ export function LoginForm({ next, error, defaultEmail }: { next: string; error?:
 
       <SubmitButton />
 
-      <div className="auth2-demo">
-        <span>演示环境</span>
-        <button
-          type="button"
-          className="auth2-demo-fill"
-          onClick={() => {
-            setEmail("zhou.wei@zhuxu.cn");
-            setPassword("zhuxu@2026");
-          }}
-        >
-          填入 zhou.wei@zhuxu.cn / zhuxu@2026
-        </button>
-      </div>
     </form>
   );
 }

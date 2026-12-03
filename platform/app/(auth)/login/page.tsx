@@ -27,7 +27,7 @@ export default async function LoginPage({
             </span>
           </div>
           <h1>登录</h1>
-          <p>使用工作邮箱登录项目管理平台</p>
+          <p>使用用户名或工作邮箱登录项目管理平台</p>
         </header>
 
         {notice ? <div className="auth2-notice">{notice}</div> : null}

@@ -37,13 +37,12 @@ test.describe("登录页", () => {
     await expect(pwd).toHaveAttribute("type", "password");
   });
 
-  test("一键填入演示账号并登录成功", async ({ page }) => {
+  test("账号密码默认为空，不预填、不暴露演示账号", async ({ page }) => {
     await page.goto("/login");
-    await page.fill('input[name="email"]', "");
-    await page.getByRole("button", { name: /填入 zhou.wei/ }).click();
-    await expect(page.locator('input[name="email"]')).toHaveValue("zhou.wei@zhuxu.cn");
-    await page.getByRole("button", { name: "登录", exact: true }).click();
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.locator('input[name="email"]')).toHaveValue("");
+    await expect(page.locator('input[name="password"]')).toHaveValue("");
+    await expect(page.locator("body")).not.toContainText("演示");
+    await expect(page.locator("body")).not.toContainText("zhou.wei@zhuxu.cn");
   });
 
   test("密码错误时表单内提示", async ({ page }) => {
