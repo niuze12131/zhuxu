@@ -23,7 +23,13 @@ export function CommandPalette() {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    // 顶栏搜索框点击时也打开面板
+    const onOpen = () => { setOpen((v) => !v); setQ(""); setIdx(0); };
+    window.addEventListener("zhuxu:open-command", onOpen);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("zhuxu:open-command", onOpen);
+    };
   }, []);
 
   useEffect(() => {

@@ -54,7 +54,7 @@ export async function GET(req: Request) {
 
   const ACTIONS: { label: string; meta: string; href: string; keywords: string }[] = [
     { label: "新建项目", meta: "操作", href: "/portfolio/new", keywords: "新建 创建 项目 project new" },
-    { label: "新建工作包", meta: "操作", href: "/work-packages?new=1", keywords: "新建 创建 工作包 new" },
+    { label: "新建工作包", meta: "操作", href: "/work-packages/new", keywords: "新建 创建 工作包 new" },
     { label: "导入工作包（CSV / XLSX）", meta: "操作", href: "/work-packages/import", keywords: "导入 import xlsx csv" },
     { label: "导出工作包", meta: "操作", href: "/api/export?type=wp&format=xlsx", keywords: "导出 export 下载" },
     { label: "生成周报", meta: "操作", href: "/weekly", keywords: "周报 weekly 报告" },
