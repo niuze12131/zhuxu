@@ -4,6 +4,7 @@ import Link from "next/link";
 import { portfolio } from "@/lib/data/portfolio";
 import { getSessionUser } from "@/lib/auth";
 import { canCreateProject } from "./new/actions";
+import { scopedProjectIds } from "@/lib/data/scope";
 import { fmtYMD } from "@/lib/format";
 
 const STATUS: Record<string, { label: string; badge: string }> = {
@@ -21,7 +22,9 @@ const HEALTH: Record<string, { label: string; badge: string }> = {
 export default async function PortfolioPage() {
   const user = await getSessionUser();
   const canCreate = user ? await canCreateProject(user.id, user.isAdmin) : false;
-  const rows = await portfolio();
+  // 非管理员只看自己参与的项目；管理员看全部
+  const ids = user ? await scopedProjectIds(user.id, user.isAdmin) : [];
+  const rows = user?.isAdmin ? await portfolio() : await portfolio(ids);
   const active = rows.filter((r) => r.status === "active").length;
   const atRisk = rows.filter((r) => r.health !== "normal").length;
   const expiring = rows.filter((r) => r.warranty.key === "expiring" || r.warranty.key === "expired").length;

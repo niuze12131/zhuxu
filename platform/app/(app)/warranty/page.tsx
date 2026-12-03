@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import { prisma } from "@/lib/db";
 import { warrantyState } from "@/lib/data/portfolio";
+import { getSessionUser } from "@/lib/auth";
+import { scopedProjectIds } from "@/lib/data/scope";
 import { fmtYMD } from "@/lib/format";
 
 const TICKET: Record<string, { label: string; badge: string }> = {
@@ -11,12 +13,17 @@ const TICKET: Record<string, { label: string; badge: string }> = {
 };
 
 export default async function WarrantyPage() {
+  const user = await getSessionUser();
+  const ids = user ? await scopedProjectIds(user.id, user.isAdmin) : [];
   const projects = await prisma.project.findMany({
-    where: { OR: [{ warrantyEnd: { not: null } }, { serviceEndDate: { not: null } }] },
+    where: {
+      id: { in: ids },
+      OR: [{ warrantyEnd: { not: null } }, { serviceEndDate: { not: null } }],
+    },
     orderBy: { warrantyEnd: "asc" },
     select: { id: true, code: true, name: true, warrantyEnd: true, serviceEndDate: true, warrantySla: true, warrantyOwnerId: true },
   });
-  const tickets = await prisma.maintenanceTicket.findMany({ orderBy: { openedAt: "desc" }, take: 10 });
+  const tickets = await prisma.maintenanceTicket.findMany({ where: { projectId: { in: ids } }, orderBy: { openedAt: "desc" }, take: 10 });
   const owners = await prisma.user.findMany({ where: { id: { in: [...new Set(tickets.map((t) => t.ownerId).filter(Boolean))] as number[] } }, select: { id: true, name: true } });
   const ownerName = new Map(owners.map((o) => [o.id, o.name]));
 

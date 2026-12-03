@@ -1,11 +1,13 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { currentProject } from "@/lib/data/work-packages";
 import { reminderBuckets, BUCKET_LABEL, BUCKET_ORDER } from "@/lib/domain/reminders";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { scopedProjectIds } from "@/lib/data/scope";
 import { fmtMD } from "@/lib/format";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
 import { ignoreReminder, restoreReminder } from "./actions";
 
 const KIND_LABEL: Record<string, string> = {
@@ -26,6 +28,11 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   const project = await currentProject();
   if (!project) return <div className="empty-state"><h3>还没有项目</h3></div>;
 
+  // 只有项目成员（或平台管理员）能看该项目的提醒
+  const membership = user ? await projectRole(user.id, project.id) : null;
+  const myProjectIds = user ? await scopedProjectIds(user.id, user.isAdmin) : [];
+  if (!membership || !myProjectIds.includes(project.id)) redirect("/dashboard?denied=reminders");
+
   const { all, buckets } = await reminderBuckets(project.id);
   const acks = user
     ? await prisma.reminderAck.findMany({ where: { userId: user.id }, select: { key: true, ackedAt: true } })
@@ -33,7 +40,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   const ackMap = new Map(acks.map((a) => [a.key, a.ackedAt]));
   const keyOf = (r: { kind: string; id: string }) => `${r.kind}:${r.id}`;
   const ignoredCount = all.filter((r) => ackMap.has(keyOf(r))).length;
-  const visible = (r: { kind: string; id: string }) => showIgnored || !ackMap.has(keyOf(r));
+  const isVisible = (r: { kind: string; id: string }) => showIgnored || !ackMap.has(keyOf(r));
   const overdue = buckets.get("overdue")!.length;
   const today = buckets.get("today")!.length;
   const week = buckets.get("week")!.length;
@@ -76,7 +83,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
       <div className="card">
         <div className="card-body" style={{ padding: 0 }}>
           {BUCKET_ORDER.map((key) => {
-            const rows = buckets.get(key)!.filter(visible);
+            const rows = buckets.get(key)!.filter(isVisible);
             if (!rows.length) return null;
             return (
               <div key={key}>

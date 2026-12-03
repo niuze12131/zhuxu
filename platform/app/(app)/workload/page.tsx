@@ -3,21 +3,23 @@ export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
+import { currentProject } from "@/lib/data/work-packages";
 
 export default async function WorkloadPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  const project = await prisma.project.findFirst({ where: { archivedAt: null }, orderBy: { id: "asc" }, select: { id: true } });
-  const m = project ? await projectRole(user.id, project.id) : null;
+  const project = await currentProject();
+  if (!project) redirect("/portfolio");
+  const m = await projectRole(user.id, project.id);
   if (!m || m.role !== "pm") redirect("/dashboard?denied=workload");
 
   const members = await prisma.projectMember.findMany({
-    where: { projectId: project!.id },
+    where: { projectId: project.id },
     select: { id: true, role: { select: { name: true } }, user: { select: { name: true } } },
   });
   const load = await prisma.workPackage.groupBy({
     by: ["assigneeId"],
-    where: { projectId: project!.id, deletedAt: null, estimatedHours: { not: null } },
+    where: { projectId: project.id, deletedAt: null, estimatedHours: { not: null } },
     _sum: { estimatedHours: true },
   });
   const byId = new Map(load.map((l) => [l.assigneeId, l._sum.estimatedHours ?? 0]));

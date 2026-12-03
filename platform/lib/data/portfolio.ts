@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/db";
 
-export async function portfolio() {
+export async function portfolio(projectIds?: number[]) {
+  const inScope = projectIds ?? null;
+  const scope = inScope ? { id: { in: inScope } } : {};
   const projects = await prisma.project.findMany({
-    where: { archivedAt: null },
+    where: { archivedAt: null, ...scope },
     orderBy: [{ status: "asc" }, { dueDate: "asc" }],
     select: {
       id: true, code: true, name: true, client: true, status: true, health: true,
@@ -12,9 +14,9 @@ export async function portfolio() {
   });
 
   const [wps, risks, vulns] = await Promise.all([
-    prisma.workPackage.groupBy({ by: ["projectId"], where: { deletedAt: null, code: { startsWith: "WP-" } }, _count: { _all: true } }),
-    prisma.riskDetail.findMany({ where: { wp: { deletedAt: null } }, select: { wp: { select: { projectId: true } }, status: true } }),
-    prisma.vulnRecord.findMany({ where: { deletedAt: null }, select: { projectId: true, status: true } }),
+    prisma.workPackage.groupBy({ by: ["projectId"], where: { deletedAt: null, code: { startsWith: "WP-" }, ...(inScope ? { projectId: { in: inScope } } : {}) }, _count: { _all: true } }),
+    prisma.riskDetail.findMany({ where: { wp: { deletedAt: null, ...(inScope ? { projectId: { in: inScope } } : {}) } }, select: { wp: { select: { projectId: true } }, status: true } }),
+    prisma.vulnRecord.findMany({ where: { deletedAt: null, ...(inScope ? { projectId: { in: inScope } } : {}) }, select: { projectId: true, status: true } }),
   ]);
 
   const wpCount = new Map(wps.map((w) => [w.projectId, w._count._all]));
