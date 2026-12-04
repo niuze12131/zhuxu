@@ -73,40 +73,55 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <div className="split">
-        <div className="stack">
+      <div className="stack">
           <div className="card">
-            <div className="card-head"><div className="card-title">基础信息</div></div>
-            <div className="card-body" style={{ padding: 0 }}>
-              <table className="data" style={{ fontSize: 12 }}>
-                <tbody>
-                  <tr><td className="dim" style={{ width: 120 }}>编号</td><td className="mono">{wp.code}</td></tr>
-                  <tr><td className="dim">类型</td><td>{wp.type.name}</td></tr>
-                  <tr><td className="dim">父工作包</td><td>{wp.parent ? <Link href={`/work-packages/${wp.parent.id}`}>{wp.parent.code} {wp.parent.subject}</Link> : "—"}</td></tr>
-                  <tr><td className="dim">状态</td><td>{wp.status.name}</td></tr>
-                  <tr><td className="dim">优先级</td><td>{wp.priority?.name ?? "—"}</td></tr>
-                  <tr><td className="dim">负责人</td><td>{wp.assignee?.user.name ?? "未指派"}</td></tr>
-                  <tr><td className="dim">计划</td><td>{fmtMD(wp.startDate)} → {fmtMD(wp.dueDate)}</td></tr>
-                  <tr><td className="dim">预估工时</td><td>{wp.estimatedHours ?? "—"}</td></tr>
-                  <tr><td className="dim">完成度</td><td>{wp.progress}%</td></tr>
-                  <tr><td className="dim">创建 / 更新</td><td className="sm">{fmtDT(wp.createdAt)} / {fmtDT(wp.updatedAt)}</td></tr>
-                </tbody>
-              </table>
+            <div className="card-head">
+              <div className="card-title">基础信息</div>
+              <div className="right"><span className="tiny dim">更新于 {fmtDT(wp.updatedAt)}</span></div>
+            </div>
+            <div className="card-body">
+              <div className="kv-row tiny dim" style={{ marginBottom: 12 }}>
+                <span className="mono">{wp.code}</span>
+                <span>·</span>
+                <span>{wp.type.name}</span>
+                <span>·</span>
+                <span>创建于 {fmtDT(wp.createdAt)}</span>
+              </div>
+
+              <WpEditor
+                wp={{
+                  id: wp.id,
+                  subject: wp.subject,
+                  statusCode: wp.status.code,
+                  priorityCode: wp.priority?.code ?? "",
+                  assigneeId: wp.assignee?.id ?? 0,
+                  parentId: wp.parent?.id ?? 0,
+                  startDate: ymdCN(wp.startDate),
+                  dueDate: ymdCN(wp.dueDate),
+                  estimatedHours: wp.estimatedHours === null || wp.estimatedHours === undefined ? "" : String(wp.estimatedHours),
+                  progress: wp.progress,
+                  updatedAt: wp.updatedAt.toISOString(),
+                }}
+                statuses={statuses}
+                priorities={priorities.map((p) => ({ code: p.code, name: p.name }))}
+                members={members.map((m) => ({ id: m.id, name: m.user.name }))}
+                parents={parents}
+                editable={editable}
+              />
+
+              {collab ? (
+                <div className="embed-block">
+                  <RelationPanel
+                    wpId={wp.id}
+                    predecessors={collab.predecessors.map((r) => ({ id: r.from.id, code: r.from.code, subject: r.from.subject, status: r.from.status.name }))}
+                    successors={collab.successors.map((r) => ({ id: r.to.id, code: r.to.code, subject: r.to.subject, status: r.to.status.name }))}
+                    candidates={collab.candidates}
+                    editable={editable}
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
-
-          {wp.risk ? (
-            <div className="card">
-              <div className="card-head"><div className="card-title">关联风险</div></div>
-              <div className="card-body sm" style={{ lineHeight: 1.9, color: "var(--text-2)" }}>
-                {wp.risk.category === "risk" ? "风险" : "问题"} · 等级 {wp.risk.level}
-                {wp.risk.dueDate ? ` · 应对截止 ${fmtMD(wp.risk.dueDate)}` : ""}
-                <div className="tiny dim" style={{ marginTop: 4 }}>
-                  <Link href="/risks">前往风险登记查看矩阵与应对措施</Link>
-                </div>
-              </div>
-            </div>
-          ) : null}
 
           <NotePanel
             wpId={wp.id}
@@ -138,40 +153,6 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
               ))}
             </div>
           </div>
-        </div>
-
-        <div className="stack">
-          <WpEditor
-            wp={{
-              id: wp.id,
-              subject: wp.subject,
-              statusCode: wp.status.code,
-              priorityCode: wp.priority?.code ?? "",
-              assigneeId: wp.assignee?.id ?? 0,
-              parentId: wp.parent?.id ?? 0,
-              startDate: ymdCN(wp.startDate),
-              dueDate: ymdCN(wp.dueDate),
-              estimatedHours: wp.estimatedHours === null || wp.estimatedHours === undefined ? "" : String(wp.estimatedHours),
-              progress: wp.progress,
-              updatedAt: wp.updatedAt.toISOString(),
-            }}
-            statuses={statuses}
-            priorities={priorities.map((p) => ({ code: p.code, name: p.name }))}
-            members={members.map((m) => ({ id: m.id, name: m.user.name }))}
-            parents={parents}
-            editable={editable}
-          />
-
-          {collab ? (
-            <RelationPanel
-              wpId={wp.id}
-              predecessors={collab.predecessors.map((r) => ({ id: r.from.id, code: r.from.code, subject: r.from.subject, status: r.from.status.name }))}
-              successors={collab.successors.map((r) => ({ id: r.to.id, code: r.to.code, subject: r.to.subject, status: r.to.status.name }))}
-              candidates={collab.candidates}
-              editable={editable}
-            />
-          ) : null}
-        </div>
       </div>
     </div>
   );

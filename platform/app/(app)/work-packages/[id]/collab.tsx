@@ -31,9 +31,12 @@ export function RelationPanel({
   editable: boolean;
 }) {
   return (
-    <div className="card">
-      <div className="card-head"><div className="card-title">依赖关系</div><div className="right"><span className="tiny dim">前置 {predecessors.length} · 后置 {successors.length}</span></div></div>
-      <div className="card-body" style={{ display: "grid", gap: 8 }}>
+    <div>
+      <div className="embed-head">
+        <span className="card-title">依赖关系</span>
+        <span className="tiny dim">前置 {predecessors.length} · 后置 {successors.length}</span>
+      </div>
+      <div style={{ display: "grid", gap: 8 }}>
         {predecessors.length === 0 && successors.length === 0 ? <span className="sm dim">暂无依赖。</span> : null}
         {predecessors.map((r) => (
           <div key={`p-${r.id}`} className="row" style={{ display: "flex", gap: 8, alignItems: "center" }}>

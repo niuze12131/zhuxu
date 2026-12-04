@@ -55,7 +55,7 @@ test.describe("工作包协作", () => {
   test("依赖关系只能关联本项目工作包", async ({ page }) => {
     await login(page);
     await page.goto("/work-packages/7");
-    const panel = page.locator(".card").filter({ hasText: "依赖关系" });
+    const panel = page.locator(".embed-block").filter({ hasText: "依赖关系" });
     // 候选编号都在 WP- 段且属于当前项目（本页只列同项目，数量与项目工作包数一致）
     const codes = await panel.locator('select[name="toId"] option').allInnerTexts();
     expect(codes.length).toBeGreaterThan(0);
@@ -65,12 +65,12 @@ test.describe("工作包协作", () => {
   test("添加并移除依赖关系", async ({ page }) => {
     await login(page);
     await page.goto("/work-packages/7");
-    const panel = page.locator(".card").filter({ hasText: "依赖关系" });
+    const panel = page.locator(".embed-block").filter({ hasText: "依赖关系" });
     await panel.locator('select[name="toId"]').selectOption({ index: 1 });
     await panel.getByRole("button", { name: "添加" }).click();
     await page.waitForTimeout(1000);
     await page.reload();
-    const again = page.locator(".card").filter({ hasText: "依赖关系" });
+    const again = page.locator(".embed-block").filter({ hasText: "依赖关系" });
     await expect(again).toContainText(/前置 1|后置 1/);
     await again.getByRole("button", { name: "移除" }).first().click();
     await page.waitForTimeout(1000);

@@ -64,3 +64,19 @@ test.describe("工作包属性编辑权限", () => {
     await expect(panel.locator('textarea[name="body"]')).toHaveCount(0);
   });
 });
+
+test.describe("详情页单列布局", () => {
+  test("基础信息可编辑，依赖关系内嵌其中，没有独立属性卡", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/14");
+
+    await expect(page.locator(".card-title").filter({ hasText: /^属性$/ })).toHaveCount(0);
+
+    const basics = page.locator(".card").filter({ hasText: "基础信息" }).first();
+    await expect(basics.locator('input[name="subject"]')).toBeVisible();
+    await expect(basics).toContainText("依赖关系");
+    // 单列：内容卡片占满页面宽度
+    const width = await basics.evaluate((el) => el.getBoundingClientRect().width);
+    expect(width).toBeGreaterThan(1100);
+  });
+});
