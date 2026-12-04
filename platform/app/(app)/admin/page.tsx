@@ -12,7 +12,8 @@ import { AuditFiltersBar } from "./audit-filters";
 import { IntegrationForm } from "./integration-form";
 import { OrgForm, AppearanceForm } from "./settings-forms";
 import { restoreItem, runCleanup } from "./actions";
-import { toggleAdmin, toggleDisabled, saveDictItem, createResetLink, saveGlobalRole } from "./settings-actions";
+import { toggleAdmin, toggleDisabled, saveDictItem, createResetLink } from "./settings-actions";
+import { GlobalRoleSelect } from "./global-role-select";
 import { PurgeButton } from "./purge-button";
 
 const TABS = [
@@ -161,22 +162,8 @@ export default async function AdminPage({
                           <td>{u.name}{self ? <span className="tiny dim">（我）</span> : null}</td>
                           <td className="mono sm dim">{u.email}</td>
                           <td>
-                            {/* 全局角色：管理员可改所有人，包括自己 */}
-                            <form action={saveGlobalRole} style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
-                              <input type="hidden" name="userId" value={u.id} />
-                              <select
-                                className="select"
-                                name="globalRole"
-                                defaultValue={u.globalRole}
-                                style={{ width: 96 }}
-                                aria-label={`${u.name} 的全局角色`}
-                              >
-                                <option value="pm">项目经理</option>
-                                <option value="member">成员</option>
-                                <option value="viewer">只读观察者</option>
-                              </select>
-                              <button className="btn btn-ghost btn-sm" type="submit">保存</button>
-                            </form>
+                            {/* 全局角色：管理员可改所有人，包括自己；受控 + 乐观更新 */}
+                            <GlobalRoleSelect userId={u.id} name={u.name} current={u.globalRole} isSelf={u.id === user.id} />
                           </td>
                           <td>{u.isAdmin ? <span className="badge badge-green">管理员</span> : <span className="badge badge-gray">普通</span>}</td>
                           <td>{u.disabledAt ? <span className="badge badge-amber">待开通 / 已停用</span> : <span className="badge badge-blue">正常</span>}</td>

@@ -43,8 +43,7 @@ test.describe("项目角色由全局角色决定", () => {
     await login(page);
     await page.goto("/admin?tab=members");
     const row = page.locator("tbody tr").filter({ hasText: "陈默" }).first();
-    await row.locator('select[name="globalRole"]').selectOption("pm");
-    await row.getByRole("button", { name: "保存" }).click();
+    await row.locator('select[data-role-user]').selectOption("pm");
     await page.waitForTimeout(1200);
 
     await page.goto("/members");
@@ -54,8 +53,7 @@ test.describe("项目角色由全局角色决定", () => {
     // 还原
     await page.goto("/admin?tab=members");
     const back = page.locator("tbody tr").filter({ hasText: "陈默" }).first();
-    await back.locator('select[name="globalRole"]').selectOption("member");
-    await back.getByRole("button", { name: "保存" }).click();
+    await back.locator('select[data-role-user]').selectOption("member");
     await page.waitForTimeout(1000);
   });
 

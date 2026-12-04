@@ -5,7 +5,7 @@ test.describe("全局角色（含只读观察者）", () => {
   test("平台设置的全局角色有三种：项目经理/成员/只读观察者", async ({ page }) => {
     await login(page);
     await page.goto("/admin?tab=members");
-    const opts = await page.locator('select[name="globalRole"]').first().locator("option").allInnerTexts();
+    const opts = await page.locator('select[data-role-user]').first().locator("option").allInnerTexts();
     expect(opts).toEqual(["项目经理", "成员", "只读观察者"]);
   });
 
@@ -13,8 +13,7 @@ test.describe("全局角色（含只读观察者）", () => {
     await login(page);
     await page.goto("/admin?tab=members");
     const row = page.locator("tbody tr").filter({ hasText: "何静" }).first();
-    await row.locator('select[name="globalRole"]').selectOption("viewer");
-    await row.getByRole("button", { name: "保存" }).click();
+    await row.locator('select[data-role-user]').selectOption("viewer");
     await page.waitForTimeout(1200);
 
     await page.goto("/members");
@@ -24,8 +23,7 @@ test.describe("全局角色（含只读观察者）", () => {
     // 还原
     await page.goto("/admin?tab=members");
     const back = page.locator("tbody tr").filter({ hasText: "何静" }).first();
-    await back.locator('select[name="globalRole"]').selectOption("member");
-    await back.getByRole("button", { name: "保存" }).click();
+    await back.locator('select[data-role-user]').selectOption("member");
     await page.waitForTimeout(1000);
   });
 
@@ -54,21 +52,22 @@ test.describe("管理员可改自己的全局角色", () => {
     await login(page);
     await page.goto("/admin?tab=members");
     const selfRow = page.locator("tbody tr").filter({ hasText: "（我）" }).first();
-    const sel = selfRow.locator('select[name="globalRole"]');
+    const sel = selfRow.locator("select[data-role-user]");
     await expect(sel).toBeVisible();
 
     const before = await sel.inputValue();
     await sel.selectOption("member");
-    await selfRow.getByRole("button", { name: "保存" }).click();
-    await page.waitForTimeout(1200);
+    // 不刷新页面，下拉应立即显示新角色
+    await expect(sel).toHaveValue("member", { timeout: 3_000 });
+    await page.waitForTimeout(800);
+    await expect(sel).toHaveValue("member");
 
     await page.reload();
-    await expect(page.locator("tbody tr").filter({ hasText: "（我）" }).first().locator('select[name="globalRole"]')).toHaveValue("member");
+    await expect(page.locator("tbody tr").filter({ hasText: "（我）" }).first().locator("select[data-role-user]")).toHaveValue("member");
 
     // 还原
     const back = page.locator("tbody tr").filter({ hasText: "（我）" }).first();
-    await back.locator('select[name="globalRole"]').selectOption(before);
-    await back.getByRole("button", { name: "保存" }).click();
+    await back.locator("select[data-role-user]").selectOption(before);
     await page.waitForTimeout(1000);
   });
 });

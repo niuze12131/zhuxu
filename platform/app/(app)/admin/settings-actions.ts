@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { setFlash } from "@/lib/flash";
 import { redirect } from "next/navigation";
+import { applyGlobalRole } from "@/lib/domain/global-role";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
@@ -159,40 +160,16 @@ export async function createResetLink(formData: FormData): Promise<void> {
   redirect(`/admin?tab=members&reset=${encodeURIComponent(raw)}&email=${encodeURIComponent(target.email)}`);
 }
 
-/** 设置账号的全局角色（pm/member）；会影响其在所有项目里的项目角色 */
+/** 设置账号的全局角色（含自己）；同步项目内角色 */
 export async function saveGlobalRole(formData: FormData): Promise<void> {
   const user = await requireAdmin();
   if (!user) return;
   const targetId = Number(formData.get("userId"));
   const role = String(formData.get("globalRole") ?? "");
-  if (!targetId || !["pm", "member", "viewer"].includes(role)) return;
+  if (!targetId || !role) return;
 
-  const target = await prisma.user.findUnique({ where: { id: targetId }, select: { name: true } });
-  if (!target) return;
-
-  const roles = await prisma.role.findMany({ where: { code: { in: ["pm", "member", "viewer"] } }, select: { code: true, id: true } });
-  const roleIdOf = new Map(roles.map((r) => [r.code, r.id]));
-  if (!roleIdOf.get("pm") || !roleIdOf.get("member") || !roleIdOf.get("viewer")) return;
-
-  await prisma.$transaction(async (tx) => {
-    await tx.user.update({ where: { id: targetId }, data: { globalRole: role } });
-    // 同步其已加入项目的角色；降级前确保项目里还有别的 PM
-    const memberships = await tx.projectMember.findMany({ where: { userId: targetId }, select: { id: true, projectId: true } });
-    for (const m of memberships) {
-      if (role !== "pm") {
-        const otherPm = await tx.projectMember.count({
-          where: { projectId: m.projectId, role: { code: "pm" }, userId: { not: targetId } },
-        });
-        const isOnlyPm = otherPm === 0 && (await tx.projectMember.findUnique({ where: { id: m.id }, select: { role: { select: { code: true } } } }))?.role.code === "pm";
-        if (isOnlyPm) continue; // 保留其 PM 身份，避免项目失去经理
-      }
-      await tx.projectMember.update({
-        where: { id: m.id },
-        data: { roleId: roleIdOf.get(role)! },
-      });
-    }
-    await tx.auditLog.create({ data: { actorId: user.id, action: "change_global_role", targetType: "user", targetId, detail: `${target.name} → ${role}` } });
-  });
-
+  const res = await applyGlobalRole(user.id, targetId, role);
+  if ("error" in res) await setFlash("error", res.error);
+  else await setFlash("ok", `${res.name} 的全局角色已更新`);
   revalidatePath("/admin");
 }
