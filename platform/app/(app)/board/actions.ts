@@ -35,3 +35,45 @@ export async function advanceStatus(formData: FormData): Promise<void> {
   ]);
   revalidatePath("/board");
 }
+
+/** 拖拽改状态：目标列即目标状态 */
+export async function moveCard(id: number, statusCode: string): Promise<{ ok?: boolean; error?: string }> {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" };
+
+  const wp = await prisma.workPackage.findUnique({
+    where: { id },
+    select: { projectId: true, code: true, assigneeId: true, progress: true, status: { select: { code: true, name: true } } },
+  });
+  if (!wp || !wp.code.startsWith("WP-")) return { error: "工作包不存在" };
+  if (wp.status.code === statusCode) return { ok: true };
+
+  const m = await projectRole(user.id, wp.projectId);
+  if (!m) return { error: "无权访问该项目" };
+  const member = await prisma.projectMember.findFirst({ where: { projectId: wp.projectId, userId: user.id }, select: { id: true } });
+  const own = !!wp.assigneeId && member?.id === wp.assigneeId;
+  if (!can(m.role, "wp.changeStatus", { isAdmin: user.isAdmin, isOwner: own })) {
+    return { error: "当前角色不能改该工作包状态" };
+  }
+
+  const next = await prisma.wpStatus.findUnique({ where: { code: statusCode }, select: { id: true, name: true } });
+  if (!next) return { error: "目标状态不存在" };
+
+  const progress = statusCode === "done" ? 100 : statusCode === "not_started" ? 0 : wp.progress;
+
+  await prisma.$transaction([
+    prisma.workPackage.update({
+      where: { id },
+      data: { statusId: next.id, progress, completedAt: statusCode === "done" ? new Date() : null },
+    }),
+    prisma.activity.create({
+      data: {
+        projectId: wp.projectId, actorId: user.id, action: "wp.move", targetType: "work_package", targetId: id,
+        summary: `${wp.code} ${wp.status.name} → ${next.name}`,
+      },
+    }),
+  ]);
+
+  revalidatePath("/board");
+  return { ok: true };
+}

@@ -20,12 +20,13 @@ test.describe("看板", () => {
     await expect(page.locator("tbody")).toHaveCount(0);
   });
 
-  test("卡片可推进状态", async ({ page }) => {
+  test("卡片可拖拽改状态", async ({ page }) => {
     await login(page);
     await page.goto("/board");
     const card = page.locator(".bcard").filter({ hasText: "WP-0132" });
     await expect(card).toContainText("未开始");
-    await card.getByRole("button", { name: /推进到/ }).click();
+    const target = page.locator(".board-col").nth(1);
+    await card.dragTo(target);
     await page.waitForTimeout(900);
     await page.reload();
     await expect(page.locator(".bcard").filter({ hasText: "WP-0132" })).toContainText("进行中");
@@ -45,5 +46,21 @@ test.describe("时间线", () => {
     await page.goto("/gantt?scope=reg");
     await expect(page.locator(".page-title")).toContainText("条登记事项");
     await expect(page.getByRole("link", { name: /工作包/ }).first()).toBeVisible();
+  });
+});
+
+test.describe("看板拖拽权限", () => {
+  test("观察者卡片不可拖动，也没有推进按钮", async ({ page }) => {
+    await login(page, "viewer");
+    await page.goto("/board");
+    const movable = await page.locator(".bcard.is-movable").count();
+    expect(movable).toBe(0);
+    await expect(page.getByRole("button", { name: /推进到/ })).toHaveCount(0);
+  });
+
+  test("登记事项视图为只读看板", async ({ page }) => {
+    await login(page);
+    await page.goto("/board?view=reg");
+    expect(await page.locator(".bcard.is-movable").count()).toBe(0);
   });
 });

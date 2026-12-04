@@ -2671,3 +2671,9 @@ table.data tbody tr {
   border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
+
+/* ---------- 平台：看板拖拽 ---------- */
+.bcard.is-movable { cursor: grab; }
+.bcard.is-movable:active { cursor: grabbing; }
+.bcard.is-dragging { opacity: 0.45; }
+.board-col.is-drop { outline: 2px dashed var(--brand); outline-offset: -4px; background: color-mix(in srgb, var(--brand) 5%, transparent); }

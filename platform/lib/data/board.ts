@@ -23,19 +23,21 @@ export type Card = {
   level?: string;
   kind: "wp" | "risk" | "vuln" | "req" | "bug";
   href: string;
+  assigneeId?: number | null;
 };
 
 export async function wpBoard(projectId: number) {
   const rows = await prisma.workPackage.findMany({
     where: { projectId, deletedAt: null, code: { startsWith: "WP-" } },
     orderBy: [{ sortOrder: "asc" }],
-    select: { id: true, code: true, subject: true, dueDate: true, progress: true, type: { select: { code: true } }, status: { select: { code: true, name: true } }, assignee: { select: { user: { select: { name: true } } } } },
+    select: { id: true, code: true, subject: true, dueDate: true, progress: true, assigneeId: true, type: { select: { code: true } }, status: { select: { code: true, name: true } }, assignee: { select: { user: { select: { name: true } } } } },
   });
   const cols = new Map(WP_COLUMNS.map((c) => [c.key, [] as Card[]]));
   for (const r of rows) {
     cols.get(r.status.code)?.push({
       id: String(r.id), code: r.code, title: r.subject, due: r.dueDate,
       meta: `${r.status.name} · ${r.assignee?.user.name ?? "未指派"} · ${r.progress}%`, kind: "wp", href: `/work-packages/${r.id}`,
+      assigneeId: r.assigneeId,
     });
   }
   return cols;
