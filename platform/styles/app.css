@@ -2729,3 +2729,8 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
   background: var(--line);
 }
 .hier-children .hier-node { position: relative; }
+
+/* ---------- 平台：工作包列表层级 ---------- */
+.wp-tree { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+.wp-tree-branch { color: var(--text-4); font-family: var(--font-mono); margin-left: -12px; }
+.wp-tree-dot { width: 6px; height: 6px; border-radius: 2px; background: color-mix(in srgb, var(--brand) 45%, transparent); flex: none; }

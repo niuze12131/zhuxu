@@ -14,6 +14,24 @@ export type WpFilters = {
 export const PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 500;
 
+export type WpListRow = {
+  id: number;
+  code: string;
+  subject: string;
+  startDate: Date;
+  dueDate: Date;
+  progress: number;
+  updatedAt: Date;
+  estimatedHours: number | null;
+  type: { code: string; name: string };
+  status: { code: string; name: string };
+  priority: { code: string; name: string } | null;
+  assignee: { id: number; user: { name: string } } | null;
+  parentId: number | null;
+  depth: number;
+  hasChildren: boolean;
+};
+
 export async function listWorkPackages(f: WpFilters) {
   const page = Math.max(1, f.page ?? 1);
   const size = Math.min(MAX_PAGE_SIZE, Math.max(1, f.pageSize ?? PAGE_SIZE));
@@ -23,21 +41,16 @@ export async function listWorkPackages(f: WpFilters) {
     code: { startsWith: "WP-" },
     ...(f.status ? { status: { code: f.status } } : {}),
     ...(f.assignee ? { assigneeId: f.assignee } : {}),
-    ...(f.q
-      ? { OR: [{ subject: { contains: f.q } }, { code: { contains: f.q } }] }
-      : {}),
+    ...(f.q ? { OR: [{ subject: { contains: f.q } }, { code: { contains: f.q } }] } : {}),
   };
 
-  const [total, rows, statuses, members] = await Promise.all([
-    prisma.workPackage.count({ where }),
+  const [rows, statuses, members] = await Promise.all([
     prisma.workPackage.findMany({
       where,
       orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-      skip: (page - 1) * size,
-      take: size,
       select: {
         id: true, code: true, subject: true, startDate: true, dueDate: true,
-        progress: true, updatedAt: true, estimatedHours: true,
+        progress: true, updatedAt: true, estimatedHours: true, parentId: true,
         type: { select: { code: true, name: true } },
         status: { select: { code: true, name: true } },
         priority: { select: { code: true, name: true } },
@@ -51,7 +64,31 @@ export async function listWorkPackages(f: WpFilters) {
     }),
   ]);
 
-  return { page, size, total, pageCount: Math.max(1, Math.ceil(total / size)), rows, statuses, members };
+  // 建树：父在前、子在后；父级不在结果集里时按顶层处理
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const childrenOf = new Map<number | null, typeof rows>();
+  for (const r of rows) {
+    const parentKey = r.parentId && byId.has(r.parentId) ? r.parentId : null;
+    const list = childrenOf.get(parentKey) ?? [];
+    list.push(r);
+    childrenOf.set(parentKey, list);
+  }
+  const byCode = (a: (typeof rows)[number], b: (typeof rows)[number]) => a.code.localeCompare(b.code, "zh-CN");
+  for (const list of childrenOf.values()) list.sort(byCode);
+
+  const roots = (childrenOf.get(null) ?? []).sort(byCode);
+  const pageCount = Math.max(1, Math.ceil(roots.length / size));
+  const pageRoots = roots.slice((page - 1) * size, page * size);
+
+  const flat: WpListRow[] = [];
+  const walk = (node: (typeof rows)[number], depth: number) => {
+    const kids = childrenOf.get(node.id) ?? [];
+    flat.push({ ...node, depth, hasChildren: kids.length > 0 });
+    for (const k of kids) walk(k, depth + 1);
+  };
+  for (const r of pageRoots) walk(r, 0);
+
+  return { page, size, total: rows.length, pageCount, rows: flat, statuses, members };
 }
 
 export async function getWorkPackage(id: number) {

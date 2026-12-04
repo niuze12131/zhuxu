@@ -7,7 +7,6 @@ import {
   getWpActivities,
   getWpAssignees,
   getWpAttachments,
-  getWpChildren,
   getWpNotes,
   getWpPriorities,
   getWpTimeEntries,
@@ -31,7 +30,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;
-  const [collab, members, priorities, activities, statuses, attachments, times, parents, notes, children] = await Promise.all([
+  const [collab, members, priorities, activities, statuses, attachments, times, parents, notes] = await Promise.all([
     user ? getWorkPackageCollab(wp.id, user.id) : Promise.resolve(null),
     getWpAssignees(wp.projectId),
     getWpPriorities(),
@@ -41,7 +40,6 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
     getWpTimeEntries(wp.id, user?.id ?? 0),
     getParentCandidates(wp.projectId, wp.id),
     getWpNotes(wp.id, user?.id ?? 0),
-    getWpChildren(wp.id),
   ]);
 
   // 属性编辑：项目经理与成员可改，只读观察者不可
@@ -119,53 +117,6 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 parentLabel={wp.parent ? `${wp.parent.code} ${wp.parent.subject}` : ""}
                 editable={editable}
               />
-
-              {(wp.parent || children.length > 0) ? (
-                <div className="embed-block">
-                  <div className="embed-head">
-                    <span className="card-title">层级关系</span>
-                    <span className="tiny dim">
-                      {children.length > 0 ? `${children.filter((c) => c.statusCode === "done" || c.progress >= 100).length}/${children.length} 子项完成` : "顶层工作包"}
-                    </span>
-                  </div>
-
-                  <div className="hier">
-                    {wp.parent ? (
-                      <>
-                        <Link className="hier-node" href={`/work-packages/${wp.parent.id}`}>
-                          <div className="tiny dim mono">{wp.parent.code}</div>
-                          <div className="sm">{wp.parent.subject}</div>
-                        </Link>
-                        <div className="hier-link" />
-                      </>
-                    ) : null}
-
-                    <div className="hier-node is-current">
-                      <div className="tiny dim mono">{wp.code}</div>
-                      <div className="sm">{wp.subject}</div>
-                      <div className="tiny dim">{wp.status.name} · {wp.progress}%</div>
-                    </div>
-
-                    {children.length > 0 ? (
-                      <>
-                        <div className="hier-link" />
-                        <div className="hier-children">
-                          <span className="hier-bar" style={{ left: `${100 / (2 * children.length)}%`, right: `${100 / (2 * children.length)}%` }} />
-                          {children.map((c) => (
-                            <Link key={c.id} className="hier-node" href={`/work-packages/${c.id}`}>
-                              <div className="tiny dim mono">{c.code}</div>
-                              <div className="sm">{c.subject}</div>
-                              <div className="tiny dim">
-                                {c.statusName} · {c.progress}%
-                              </div>
-                            </Link>
-                          ))}
-                        </div>
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
 
             </div>
           </div>

@@ -97,7 +97,11 @@ export default async function WorkPackagesPage({
                     <Link href={`/work-packages?${new URLSearchParams({ ...Object.fromEntries(qs), peek: String(w.id) }).toString()}`}>{w.code}</Link>
                   </td>
                   <td>
-                    <Link href={`/work-packages?${new URLSearchParams({ ...Object.fromEntries(qs), peek: String(w.id) }).toString()}`} className="strong">{w.subject}</Link>
+                    <span className="wp-tree" style={{ paddingLeft: w.depth * 20 }}>
+                      {w.depth > 0 ? <span className="wp-tree-branch" aria-hidden>└</span> : null}
+                      {w.hasChildren ? <span className="wp-tree-dot" aria-hidden /> : null}
+                      <Link href={`/work-packages?${new URLSearchParams({ ...Object.fromEntries(qs), peek: String(w.id) }).toString()}`} className="strong">{w.subject}</Link>
+                    </span>
                   </td>
                   <td><span className="badge badge-outline">{w.type.name}</span></td>
                   <td><span className={`badge ${w.status.code === "done" ? "badge-green" : w.status.code === "blocked" ? "badge-red" : "badge-blue"}`}>{w.status.name}</span></td>
