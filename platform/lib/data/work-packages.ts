@@ -205,3 +205,14 @@ export async function getWpNotes(wpId: number, currentUserId: number) {
     mine: r.authorId === currentUserId,
   }));
 }
+
+
+/** 子工作包列表 */
+export async function getWpChildren(parentId: number) {
+  const rows = await prisma.workPackage.findMany({
+    where: { parentId, deletedAt: null },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    select: { id: true, code: true, subject: true, progress: true, status: { select: { code: true, name: true } } },
+  });
+  return rows.map((r) => ({ id: r.id, code: r.code, subject: r.subject, progress: r.progress, statusCode: r.status.code, statusName: r.status.name }));
+}

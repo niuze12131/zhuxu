@@ -47,54 +47,25 @@ test.describe("工作包附件 / 工时 / 父级", () => {
     await expect(page.locator(".card").filter({ hasText: "工时记录" }).first()).toContainText("还没有工时记录");
   });
 
-  test("可选择父工作包，保存后基础信息显示层级", async ({ page }) => {
+  test("通过 ?parent 创建子包，详情页显示父级链接且不可再改", async ({ page }) => {
     await login(page);
-    await page.goto("/work-packages/3");
-    const sel = page.locator('select[name="parentId"]');
-    const option = await sel.locator("option").nth(1).getAttribute("value");
-    const label = (await sel.locator("option").nth(1).innerText()).trim();
-    await sel.selectOption(option!);
-    await page.getByRole("button", { name: "保存", exact: true }).click();
-    await expect(page.getByText("已保存")).toBeVisible();
+    // 用一个新建的父包，避免受其它用例影响
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 父包（extras）");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
+    const parentId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
+    const parentCode = (await page.locator(".page-sub").innerText()).match(/WP-\d+/)?.[0] ?? "";
 
-    await page.reload();
-    await expect(page.locator('select[name="parentId"]')).toHaveValue(option!);
-    await expect(page.locator(".card").filter({ hasText: "基础信息" })).toContainText(label.split(" ")[0]);
+    await page.goto(`/work-packages/new?parent=${parentId}`);
+    await page.fill('input[name="subject"]', "E2E 子包（extras）");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
 
-    // 还原为顶层
-    await page.locator('select[name="parentId"]').selectOption("0");
-    await page.getByRole("button", { name: "保存", exact: true }).click();
-    await expect(page.getByText("已保存")).toBeVisible();
-  });
-
-  test("父级候选不包含自己与自己的子项", async ({ page }) => {
-    await login(page);
-
-    // 1) 自己不能作为自己的父级
-    await page.goto("/work-packages/3");
-    const opts = await page.locator('select[name="parentId"] option').evaluateAll((els) =>
-      els.map((e) => (e as HTMLOptionElement).value),
-    );
-    expect(opts).not.toContain("3");
-
-    // 2) 设置 wp3 的父级为某工作包 A
-    const sel = page.locator('select[name="parentId"]');
-    const parentId = await sel.locator("option").nth(1).getAttribute("value");
-    await sel.selectOption(parentId!);
-    await page.getByRole("button", { name: "保存", exact: true }).click();
-    await expect(page.getByText("已保存")).toBeVisible();
-
-    // 3) A 的父级候选里不应出现 wp3（会形成环）
-    await page.goto(`/work-packages/${parentId}`);
-    const parentOpts = await page.locator('select[name="parentId"] option').evaluateAll((els) =>
-      els.map((e) => (e as HTMLOptionElement).value),
-    );
-    expect(parentOpts).not.toContain("3");
-
-    // 清理：wp3 改回顶层
-    await page.goto("/work-packages/3");
-    await page.locator('select[name="parentId"]').selectOption("0");
-    await page.getByRole("button", { name: "保存", exact: true }).click();
-    await expect(page.getByText("已保存")).toBeVisible();
+    // 子包详情显示父级链接，且没有父级下拉
+    await expect(page.locator(".kv-row")).toContainText("父级");
+    await expect(page.locator(`a[href="/work-packages/${parentId}"]`)).toBeVisible();
+    await expect(page.locator('select[name="parentId"]')).toHaveCount(0);
+    void parentCode;
   });
 });

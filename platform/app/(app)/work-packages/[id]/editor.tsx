@@ -5,7 +5,7 @@ import { updateWorkPackage, type UpdateState } from "./actions";
 
 type Draft = {
   subject: string; status: string; priority: string;
-  assigneeId: string; parentId: string; startDate: string; dueDate: string; estimatedHours: string; progress: string; at: number;
+  assigneeId: string; startDate: string; dueDate: string; estimatedHours: string; progress: string; at: number;
 };
 
 const draftKey = (id: number) => `zx.draft.wp.${id}`;
@@ -16,6 +16,7 @@ export function WpEditor({
   priorities,
   members,
   parents,
+  parentLabel,
   editable,
 }: {
   wp: {
@@ -24,7 +25,6 @@ export function WpEditor({
     statusCode: string;
     priorityCode: string;
     assigneeId: number;
-    parentId: number;
     startDate: string;
     dueDate: string;
     estimatedHours: string;
@@ -35,6 +35,7 @@ export function WpEditor({
   priorities: { code: string; name: string }[];
   members: { id: number; name: string }[];
   parents: { id: number; code: string; subject: string }[];
+  parentLabel: string;
   editable: boolean;
 }) {
   const [state, action, pending] = useActionState<UpdateState, FormData>(updateWorkPackage, {});
@@ -44,7 +45,6 @@ export function WpEditor({
     status: wp.statusCode,
     priority: wp.priorityCode,
     assigneeId: String(wp.assigneeId),
-    parentId: String(wp.parentId),
     startDate: wp.startDate,
     dueDate: wp.dueDate,
     estimatedHours: wp.estimatedHours,
@@ -99,14 +99,12 @@ export function WpEditor({
   };
 
   if (!editable) {
-    const parent = parents.find((p) => p.id === wp.parentId);
     return (
       <div className="kv-grid">
         <div><span className="dim">标题</span>{wp.subject}</div>
         <div><span className="dim">状态</span>{statuses.find((s) => s.code === wp.statusCode)?.name}</div>
         <div><span className="dim">负责人</span>{members.find((m) => m.id === wp.assigneeId)?.name ?? "未指派"}</div>
         <div><span className="dim">优先级</span>{priorities.find((p) => p.code === wp.priorityCode)?.name ?? "—"}</div>
-        <div><span className="dim">父工作包</span>{parent ? `${parent.code} ${parent.subject}` : "—"}</div>
         <div><span className="dim">计划</span>{wp.startDate} → {wp.dueDate}</div>
         <div><span className="dim">预估工时</span>{wp.estimatedHours || "—"}</div>
         <div><span className="dim">完成度</span>{wp.progress}%</div>
@@ -145,14 +143,6 @@ export function WpEditor({
           <select className="select" name="priorityCode" value={form.priority} onChange={(e) => set("priority", e.target.value)}>
             <option value="">—</option>
             {priorities.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
-          </select>
-        </label>
-
-        <label className="field">
-          <span className="field-label">父工作包</span>
-          <select className="select" name="parentId" value={form.parentId} onChange={(e) => set("parentId", e.target.value)}>
-            <option value="0">— 无（顶层）—</option>
-            {parents.map((p) => <option key={p.id} value={p.id}>{p.code} {p.subject}</option>)}
           </select>
         </label>
 

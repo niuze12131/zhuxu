@@ -9,7 +9,9 @@ import { currentProject } from "@/lib/data/work-packages";
 import { NewWpForm } from "./form";
 import { plusDaysCN, ymdCN } from "@/lib/date";
 
-export default async function NewWorkPackagePage() {
+export default async function NewWorkPackagePage({ searchParams }: { searchParams: Promise<{ parent?: string }> }) {
+  const sp = await searchParams;
+  const parentId = Number(sp.parent ?? 0) || 0;
   const user = await getSessionUser();
   if (!user) redirect("/login");
   const project = await currentProject();
@@ -19,6 +21,10 @@ export default async function NewWorkPackagePage() {
   if (!membership || !can(membership.role, "wp.create", { isAdmin: user.isAdmin })) {
     redirect("/work-packages?denied=create");
   }
+
+  const parent = parentId
+    ? await prisma.workPackage.findFirst({ where: { id: parentId, projectId: project.id, deletedAt: null }, select: { id: true, code: true, subject: true } })
+    : null;
 
   const [types, statuses, priorities, members] = await Promise.all([
     prisma.wpType.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } }),
@@ -43,7 +49,10 @@ export default async function NewWorkPackagePage() {
             <Link href="/work-packages" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 工作包</Link>
             新建工作包
           </h1>
-          <div className="page-sub">{project.name} · 编号按 WP-XXXX 自动分配 · 创建后可继续编辑</div>
+          <div className="page-sub">
+            {project.name} · 编号按 WP-XXXX 自动分配
+            {parent ? ` · 作为「${parent.code} ${parent.subject}」的子工作包` : " · 创建后可继续编辑"}
+          </div>
         </div>
       </div>
 
@@ -55,6 +64,7 @@ export default async function NewWorkPackagePage() {
             statuses={statuses}
             priorities={priorities}
             members={members.map((m) => ({ id: m.id, name: m.user.name }))}
+            parent={parent}
             defaultStart={iso(today)}
             defaultDue={plus(14)}
           />

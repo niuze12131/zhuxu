@@ -10,6 +10,7 @@ export function NewWpForm({
   statuses,
   priorities,
   members,
+  parent,
   defaultStart,
   defaultDue,
 }: {
@@ -17,6 +18,7 @@ export function NewWpForm({
   statuses: { code: string; name: string }[];
   priorities: { code: string; name: string }[];
   members: { id: number; name: string }[];
+  parent: { id: number; code: string; subject: string } | null;
   defaultStart: string;
   defaultDue: string;
 }) {
@@ -24,6 +26,7 @@ export function NewWpForm({
 
   return (
     <form action={action} className="set-form">
+      <input type="hidden" name="parentId" value={parent?.id ?? 0} />
       <label className="field">
         <span className="field-label">标题<span className="req">*</span></span>
         <input className="input" name="subject" placeholder="例如：接口联调与环境准备" required />
@@ -80,7 +83,10 @@ export function NewWpForm({
         <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "创建中…" : "创建"}</button>
         <Link className="btn btn-ghost btn-sm" href="/work-packages">取消</Link>
       </div>
-      <p className="tiny dim">创建后跳转到详情页，可继续改状态、完成度与依赖。</p>
+      <p className="tiny dim">
+        创建后跳转到详情页，可继续改状态、完成度与依赖。
+        {parent ? `父工作包为「${parent.code} ${parent.subject}」，父级在子级全部完成后会自动完成。` : ""}
+      </p>
     </form>
   );
 }

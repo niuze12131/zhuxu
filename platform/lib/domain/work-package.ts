@@ -11,6 +11,7 @@ export const wpCreateSchema = z
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "开始日期格式为 YYYY-MM-DD"),
     dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "截止日期格式为 YYYY-MM-DD"),
     estimatedHours: z.coerce.number().min(0).max(9999).optional().or(z.literal("")),
+    parentId: z.coerce.number().int().min(0).default(0),
   })
   .refine((v) => v.dueDate >= v.startDate, { message: "截止日期不能早于开始日期", path: ["dueDate"] });
 

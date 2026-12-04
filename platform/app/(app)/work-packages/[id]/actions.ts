@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { setFlash } from "@/lib/flash";
+import { completeParentsIfAllChildrenDone } from "@/lib/domain/wp-hierarchy";
 import { MAX_SIZE, asFile, isAllowedType, removeStored, saveFile } from "@/lib/storage";
 
 export type UpdateState = { ok?: boolean; error?: string; conflict?: boolean };
@@ -16,7 +17,6 @@ const schema = z.object({
   status: z.enum(["not_started", "in_progress", "blocked", "done"]),
   priorityCode: z.enum(["high", "mid", "low"]).optional().or(z.literal("")),
   assigneeId: z.coerce.number().int().min(0).default(0),
-  parentId: z.coerce.number().int().min(0).default(0),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "开始日期格式不正确"),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "截止日期格式不正确"),
   estimatedHours: z.coerce.number().min(0).max(9999).optional().or(z.literal("")),
@@ -62,30 +62,8 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     assigneeId = m.id;
   }
 
-  let parentId: number | null = null;
-  if (d.parentId > 0) {
-    const parent = await prisma.workPackage.findFirst({
-      where: { id: d.parentId, projectId: wp.projectId, deletedAt: null },
-      select: { id: true },
-    });
-    if (!parent) return { error: "父工作包不存在或不属于本项目" };
-    // 防止形成环：父级不能是自己或自己的后代
-    const all = await prisma.workPackage.findMany({ where: { projectId: wp.projectId, deletedAt: null }, select: { id: true, parentId: true } });
-    const banned = new Set<number>([d.id]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const w of all) {
-        if (w.parentId && banned.has(w.parentId) && !banned.has(w.id)) { banned.add(w.id); changed = true; }
-      }
-    }
-    if (banned.has(d.parentId)) return { error: "父工作包不能是自己或自己的子项" };
-    parentId = d.parentId;
-  }
-
   const data = {
     subject: d.subject,
-    parentId,
     statusId: statusRow.id,
     priorityId: priority?.id ?? null,
     assigneeId,
@@ -116,14 +94,16 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     return { error: "该工作包已被他人修改，你的版本已过期", conflict: true };
   }
 
-  await prisma.$transaction([
-    prisma.activity.create({
+  await prisma.$transaction(async (tx) => {
+    await tx.activity.create({
       data: { projectId: wp.projectId, actorId: user.id, action: "wp.update", targetType: "work_package", targetId: d.id, summary: `更新工作包：${statusRow.name} · ${d.progress}%` },
-    }),
-    prisma.auditLog.create({
+    });
+    await tx.auditLog.create({
       data: { actorId: user.id, action: "update_work_package", targetType: "work_package", targetId: d.id, detail: `${d.subject} · ${statusRow.name} / ${d.progress}%` },
-    }),
-  ]);
+    });
+    // 子工作包全部完成时自动完成父级（递归向上）
+    if (d.status === "done") await completeParentsIfAllChildrenDone(tx, d.id, user.id);
+  });
 
   revalidatePath(`/work-packages/${d.id}`);
   revalidatePath("/work-packages");

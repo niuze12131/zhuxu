@@ -7,6 +7,7 @@ import {
   getWpActivities,
   getWpAssignees,
   getWpAttachments,
+  getWpChildren,
   getWpNotes,
   getWpPriorities,
   getWpTimeEntries,
@@ -30,7 +31,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;
-  const [collab, members, priorities, activities, statuses, attachments, times, parents, notes] = await Promise.all([
+  const [collab, members, priorities, activities, statuses, attachments, times, parents, notes, children] = await Promise.all([
     user ? getWorkPackageCollab(wp.id, user.id) : Promise.resolve(null),
     getWpAssignees(wp.projectId),
     getWpPriorities(),
@@ -40,6 +41,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
     getWpTimeEntries(wp.id, user?.id ?? 0),
     getParentCandidates(wp.projectId, wp.id),
     getWpNotes(wp.id, user?.id ?? 0),
+    getWpChildren(wp.id),
   ]);
 
   // 属性编辑：项目经理与成员可改，只读观察者不可
@@ -67,6 +69,9 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
           </div>
         </div>
         <div className="page-actions">
+          {editable && !wp.code.startsWith("R-") && !wp.code.startsWith("I-") ? (
+            <Link className="btn btn-primary btn-sm" href={`/work-packages/new?parent=${wp.id}`}>新建子工作包</Link>
+          ) : null}
           <span className="badge badge-outline">更新于 {fmtDT(wp.updatedAt)}</span>
           {collab ? <WatchButton wpId={wp.id} watching={collab.watching} /> : null}
           {canDelete ? <DeleteWp wpId={wp.id} code={wp.code} /> : null}
@@ -86,6 +91,12 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 <span>{wp.type.name}</span>
                 <span>·</span>
                 <span>创建于 {fmtDT(wp.createdAt)}</span>
+                {wp.parent ? (
+                  <>
+                    <span>·</span>
+                    <span>父级：<Link href={`/work-packages/${wp.parent.id}`}>{wp.parent.code} {wp.parent.subject}</Link></span>
+                  </>
+                ) : null}
               </div>
 
               <WpEditor
@@ -95,7 +106,6 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                   statusCode: wp.status.code,
                   priorityCode: wp.priority?.code ?? "",
                   assigneeId: wp.assignee?.id ?? 0,
-                  parentId: wp.parent?.id ?? 0,
                   startDate: ymdCN(wp.startDate),
                   dueDate: ymdCN(wp.dueDate),
                   estimatedHours: wp.estimatedHours === null || wp.estimatedHours === undefined ? "" : String(wp.estimatedHours),
@@ -106,8 +116,28 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 priorities={priorities.map((p) => ({ code: p.code, name: p.name }))}
                 members={members.map((m) => ({ id: m.id, name: m.user.name }))}
                 parents={parents}
+                parentLabel={wp.parent ? `${wp.parent.code} ${wp.parent.subject}` : ""}
                 editable={editable}
               />
+
+              {children.length > 0 ? (
+                <div className="embed-block">
+                  <div className="embed-head">
+                    <span className="card-title">子工作包</span>
+                    <span className="tiny dim">{children.filter((c) => c.statusCode === "done").length}/{children.length} 已完成</span>
+                  </div>
+                  <div style={{ display: "grid", gap: 6 }}>
+                    {children.map((c) => (
+                      <div key={c.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                        <span className="mono tiny dim">{c.code}</span>
+                        <Link className="sm" href={`/work-packages/${c.id}`} style={{ flex: 1 }}>{c.subject}</Link>
+                        <span className={`badge ${c.statusCode === "done" ? "badge-green" : c.statusCode === "blocked" ? "badge-red" : "badge-blue"}`}>{c.statusName}</span>
+                        <span className="tiny dim">{c.progress}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
 
               {collab ? (
                 <div className="embed-block">

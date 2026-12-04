@@ -39,6 +39,16 @@ export async function createWorkPackage(_prev: CreateWpState, formData: FormData
     if (!member) return { error: "负责人不在该项目成员中" };
   }
 
+  let parentId: number | null = null;
+  if (d.parentId > 0) {
+    const parent = await prisma.workPackage.findFirst({
+      where: { id: d.parentId, projectId: project.id, deletedAt: null },
+      select: { id: true },
+    });
+    if (!parent) return { error: "父工作包不存在或不属于当前项目" };
+    parentId = parent.id;
+  }
+
   const start = new Date(`${d.startDate}T00:00:00+08:00`);
   const due = new Date(`${d.dueDate}T00:00:00+08:00`);
   const estimatedHours = d.estimatedHours === "" || d.estimatedHours === undefined ? null : Number(d.estimatedHours);
@@ -66,6 +76,7 @@ export async function createWorkPackage(_prev: CreateWpState, formData: FormData
             progress: d.statusCode === "done" ? 100 : 0,
             completedAt: d.statusCode === "done" ? new Date() : null,
             estimatedHours,
+            parentId,
           },
           select: { id: true, code: true },
         });

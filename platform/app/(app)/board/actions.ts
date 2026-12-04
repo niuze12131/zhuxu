@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { setFlash } from "@/lib/flash";
+import { completeParentsIfAllChildrenDone } from "@/lib/domain/wp-hierarchy";
 
 const NEXT: Record<string, string> = { not_started: "in_progress", blocked: "in_progress", in_progress: "done" };
 
@@ -58,18 +59,19 @@ export async function moveCard(id: number, statusCode: string): Promise<{ ok?: b
 
   const progress = statusCode === "done" ? 100 : statusCode === "not_started" ? 0 : wp.progress;
 
-  await prisma.$transaction([
-    prisma.workPackage.update({
+  await prisma.$transaction(async (tx) => {
+    await tx.workPackage.update({
       where: { id },
       data: { statusId: next.id, progress, completedAt: statusCode === "done" ? new Date() : null },
-    }),
-    prisma.activity.create({
+    });
+    await tx.activity.create({
       data: {
         projectId: wp.projectId, actorId: user.id, action: "wp.move", targetType: "work_package", targetId: id,
         summary: `${wp.code} ${wp.status.name} → ${next.name}`,
       },
-    }),
-  ]);
+    });
+    if (statusCode === "done") await completeParentsIfAllChildrenDone(tx, id, user.id);
+  });
 
   revalidatePath("/board");
   return { ok: true };
