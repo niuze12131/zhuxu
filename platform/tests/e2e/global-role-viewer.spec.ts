@@ -48,3 +48,27 @@ test.describe("全局角色（含只读观察者）", () => {
     await viewerCtx.close();
   });
 });
+
+test.describe("管理员可改自己的全局角色", () => {
+  test("自己那一行也有角色下拉，可改并生效", async ({ page }) => {
+    await login(page);
+    await page.goto("/admin?tab=members");
+    const selfRow = page.locator("tbody tr").filter({ hasText: "（我）" }).first();
+    const sel = selfRow.locator('select[name="globalRole"]');
+    await expect(sel).toBeVisible();
+
+    const before = await sel.inputValue();
+    await sel.selectOption("member");
+    await selfRow.getByRole("button", { name: "保存" }).click();
+    await page.waitForTimeout(1200);
+
+    await page.reload();
+    await expect(page.locator("tbody tr").filter({ hasText: "（我）" }).first().locator('select[name="globalRole"]')).toHaveValue("member");
+
+    // 还原
+    const back = page.locator("tbody tr").filter({ hasText: "（我）" }).first();
+    await back.locator('select[name="globalRole"]').selectOption(before);
+    await back.getByRole("button", { name: "保存" }).click();
+    await page.waitForTimeout(1000);
+  });
+});

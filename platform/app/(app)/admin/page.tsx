@@ -161,32 +161,27 @@ export default async function AdminPage({
                           <td>{u.name}{self ? <span className="tiny dim">（我）</span> : null}</td>
                           <td className="mono sm dim">{u.email}</td>
                           <td>
-                            {u.id === user.id ? (
-                              <span className={`badge ${u.globalRole === "pm" ? "badge-green" : u.globalRole === "viewer" ? "badge-gray" : "badge-blue"}`}>
-                                {u.globalRole === "pm" ? "项目经理" : u.globalRole === "viewer" ? "只读观察者" : "成员"}
-                              </span>
-                            ) : (
-                              <form action={saveGlobalRole} style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
-                                <input type="hidden" name="userId" value={u.id} />
-                                <select
-                                  className="select"
-                                  name="globalRole"
-                                  defaultValue={u.globalRole}
-                                  style={{ width: 96 }}
-                                  aria-label={`${u.name} 的全局角色`}
-                                >
-                                  <option value="pm">项目经理</option>
-                                  <option value="member">成员</option>
-                                  <option value="viewer">只读观察者</option>
-                                </select>
-                                <button className="btn btn-ghost btn-sm" type="submit">保存</button>
-                              </form>
-                            )}
+                            {/* 全局角色：管理员可改所有人，包括自己 */}
+                            <form action={saveGlobalRole} style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+                              <input type="hidden" name="userId" value={u.id} />
+                              <select
+                                className="select"
+                                name="globalRole"
+                                defaultValue={u.globalRole}
+                                style={{ width: 96 }}
+                                aria-label={`${u.name} 的全局角色`}
+                              >
+                                <option value="pm">项目经理</option>
+                                <option value="member">成员</option>
+                                <option value="viewer">只读观察者</option>
+                              </select>
+                              <button className="btn btn-ghost btn-sm" type="submit">保存</button>
+                            </form>
                           </td>
                           <td>{u.isAdmin ? <span className="badge badge-green">管理员</span> : <span className="badge badge-gray">普通</span>}</td>
                           <td>{u.disabledAt ? <span className="badge badge-amber">待开通 / 已停用</span> : <span className="badge badge-blue">正常</span>}</td>
                           <td className="col-actions">
-                            {self ? <span className="tiny dim">不能修改自己</span> : (
+                            {self ? <span className="tiny dim">管理员/停用不能改自己</span> : (
                               <>
                                 <form action={toggleAdmin} style={{ display: "inline" }}>
                                   <input type="hidden" name="userId" value={u.id} />
