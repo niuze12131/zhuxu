@@ -4,10 +4,15 @@ import Link from "next/link";
 import { currentProject } from "@/lib/data/work-packages";
 import { listMeetings } from "@/lib/data/collab";
 import { fmtDT } from "@/lib/format";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 
 export default async function MeetingsPage() {
   const project = await currentProject();
   if (!project) return null;
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, project.id) : null;
+  const canCreate = Boolean(membership && can(membership.role, "meeting.manage", { isAdmin: user?.isAdmin }));
   const rows = await listMeetings(project.id);
   const now = new Date();
   const upcoming = rows.filter((m) => new Date(m.startAt) >= now);
@@ -19,6 +24,7 @@ export default async function MeetingsPage() {
           <h1 className="page-title">会议 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{rows.length} 场</span></h1>
           <div className="page-sub">议程与决议 · 待开 {upcoming.length} 场</div>
         </div>
+        {canCreate ? <div className="page-actions"><Link className="btn btn-primary btn-sm" href="/meetings/new">新建会议</Link></div> : null}
       </div>
 
       <div className="card">

@@ -2,7 +2,10 @@ export const dynamic = "force-dynamic";
 
 import { currentProject } from "@/lib/data/work-packages";
 import { prisma } from "@/lib/db";
+import Link from "next/link";
 import { fmtYMD } from "@/lib/format";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 
 const CAT: Record<string, string> = {
   requirement: "需求", design: "设计", acceptance: "验收", security: "安全", weekly: "周报", other: "其他",
@@ -11,6 +14,9 @@ const CAT: Record<string, string> = {
 export default async function DocsPage() {
   const project = await currentProject();
   if (!project) return null;
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, project.id) : null;
+  const canCreate = Boolean(membership && can(membership.role, "doc.manage", { isAdmin: user?.isAdmin }));
   const docs = await prisma.document.findMany({
     where: { projectId: project.id, deletedAt: null },
     orderBy: [{ category: "asc" }, { createdAt: "desc" }],
@@ -30,6 +36,7 @@ export default async function DocsPage() {
           <h1 className="page-title">文档 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{docs.length} 份</span></h1>
           <div className="page-sub">按分类归档 · 版本与更新时间可见</div>
         </div>
+        {canCreate ? <div className="page-actions"><Link className="btn btn-primary btn-sm" href="/docs/new">新建文档</Link></div> : null}
       </div>
 
       <div className="stack" style={{ display: "grid", gap: 12 }}>

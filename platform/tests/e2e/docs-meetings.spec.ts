@@ -1,0 +1,63 @@
+import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
+
+test.describe("文档", () => {
+  test("可新建文档并在分类下出现", async ({ page }) => {
+    await login(page);
+    await page.goto("/docs");
+    await page.getByRole("link", { name: "新建文档" }).click();
+    await expect(page).toHaveURL(/\/docs\/new/);
+
+    await page.fill('input[name="title"]', "E2E 数据迁移方案");
+    await page.selectOption('select[name="category"]', "design");
+    await page.getByRole("button", { name: "创建文档" }).click();
+
+    await expect(page).toHaveURL(/\/docs\/\d+/, { timeout: 10_000 });
+    await expect(page.locator(".page-title")).toContainText("E2E 数据迁移方案");
+
+    await page.goto("/docs");
+    await expect(page.locator("body")).toContainText("E2E 数据迁移方案");
+  });
+
+  test("观察者看不到新建文档入口", async ({ page }) => {
+    await login(page, "viewer");
+    await page.goto("/docs");
+    await expect(page.getByRole("link", { name: "新建文档" })).toHaveCount(0);
+  });
+});
+
+test.describe("会议", () => {
+  test("可新建会议并录入议程，详情页可追加议程", async ({ page }) => {
+    await login(page);
+    await page.goto("/meetings");
+    await page.getByRole("link", { name: "新建会议" }).click();
+    await expect(page).toHaveURL(/\/meetings\/new/);
+
+    await page.fill('input[name="title"]', "E2E 集成联调例会");
+    await page.fill('input[name="startAt"]', "2026-12-10T10:00");
+    await page.fill('textarea[name="agenda"]', "1. 进度同步\n2. 风险与阻塞");
+    await page.getByRole("button", { name: "创建会议" }).click();
+
+    await expect(page).toHaveURL(/\/meetings\/\d+/, { timeout: 10_000 });
+    const agenda = page.locator(".card").filter({ hasText: "议程" }).first();
+    await expect(agenda).toContainText("风险与阻塞");
+
+    // 追加一项
+    await agenda.locator('input[name="title"]').fill("3. 下周计划");
+    await agenda.getByRole("button", { name: "添加", exact: true }).click();
+    await page.waitForTimeout(900);
+    await page.reload();
+    await expect(page.locator(".card").filter({ hasText: "议程" }).first()).toContainText("下周计划");
+  });
+
+  test("记录决议后出现在列表", async ({ page }) => {
+    await login(page);
+    await page.goto("/meetings");
+    await page.getByRole("link", { name: "E2E 集成联调例会" }).first().click();
+    await page.fill('textarea[name="text"]', "E2E 决议：下周三前完成接口联调");
+    await page.getByRole("button", { name: "添加决议" }).click();
+    await page.waitForTimeout(1000);
+    await page.reload();
+    await expect(page.locator(".card").filter({ hasText: "决议" }).first()).toContainText("下周三前完成接口联调");
+  });
+});

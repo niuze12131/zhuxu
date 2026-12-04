@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMeeting } from "@/lib/data/collab";
 import { fmtDT, fmtYMD } from "@/lib/format";
-import { addDecision } from "../actions";
+import { addAgendaItem, addDecision } from "../actions";
 
 export default async function MeetingDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,9 +28,16 @@ export default async function MeetingDetail({ params }: { params: Promise<{ id: 
           <div className="card">
             <div className="card-head"><div className="card-title">议程</div><div className="right"><span className="tiny dim">{m.items.length} 项</span></div></div>
             <div className="card-body">
-              <ol className="sm" style={{ lineHeight: 2, paddingLeft: 18 }}>
-                {m.items.map((i) => <li key={i.id}>{i.title}</li>)}
-              </ol>
+              {m.items.length === 0 ? <span className="sm dim">暂无议程。</span> : (
+                <ol className="sm" style={{ lineHeight: 2, paddingLeft: 18 }}>
+                  {m.items.map((i) => <li key={i.id}>{i.title}</li>)}
+                </ol>
+              )}
+              <form action={addAgendaItem} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 8 }}>
+                <input type="hidden" name="meetingId" value={m.id} />
+                <input className="input" name="title" placeholder="追加一项议程…" style={{ flex: 1 }} />
+                <button className="btn btn-ghost btn-sm" type="submit">添加</button>
+              </form>
             </div>
           </div>
           <div className="card">

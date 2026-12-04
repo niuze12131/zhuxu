@@ -1,6 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { currentProject } from "@/lib/data/work-packages";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
@@ -23,4 +26,82 @@ export async function addDecision(formData: FormData): Promise<void> {
     prisma.auditLog.create({ data: { actorId: user.id, action: "add_decision", targetType: "meeting", targetId: meetingId, detail: text.slice(0, 80) } }),
   ]);
   revalidatePath(`/meetings/${meetingId}`);
+}
+
+
+const meetingSchema = z.object({
+  title: z.string().trim().min(2, "会议主题至少 2 个字").max(60),
+  startAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "开始时间格式不正确"),
+  durationHours: z.coerce.number().min(0.5).max(12).default(1),
+  location: z.string().trim().max(60).optional(),
+  agenda: z.string().trim().max(1000).optional(),
+});
+
+export type MeetingCreateState = { error?: string };
+
+/** 新建会议（可选一次性录入议程，每行一项） */
+export async function createMeeting(_prev: MeetingCreateState, formData: FormData): Promise<MeetingCreateState> {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" };
+
+  const project = await currentProject();
+  if (!project) return { error: "请先选择项目" };
+
+  const m = await projectRole(user.id, project.id);
+  if (!m || !can(m.role, "meeting.manage", { isAdmin: user.isAdmin })) return { error: "当前角色不能新建会议" };
+
+  const parsed = meetingSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
+  const d = parsed.data;
+
+  const start = new Date(`${d.startAt}:00+08:00`);
+  if (Number.isNaN(start.getTime())) return { error: "开始时间无效" };
+  const end = new Date(start.getTime() + d.durationHours * 3600_000);
+
+  const items = (d.agenda ?? "")
+    .split("\n")
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 20);
+
+  const meeting = await prisma.$transaction(async (tx) => {
+    const created = await tx.meeting.create({
+      data: {
+        projectId: project.id,
+        title: d.title,
+        startAt: start,
+        endAt: end,
+        location: d.location || null,
+        items: items.length ? { create: items.map((title, i) => ({ title, sortOrder: i })) } : undefined,
+      },
+      select: { id: true },
+    });
+    await tx.auditLog.create({ data: { actorId: user.id, action: "create_meeting", targetType: "meeting", targetId: created.id, detail: d.title } });
+    await tx.activity.create({ data: { projectId: project.id, actorId: user.id, action: "meeting.create", targetType: "meeting", targetId: created.id, summary: `新建会议：${d.title}` } });
+    return created;
+  });
+
+  redirect(`/meetings/${meeting.id}`);
+}
+
+const agendaSchema = z.object({
+  meetingId: z.coerce.number().int().positive(),
+  title: z.string().trim().min(2, "议程至少 2 个字").max(80),
+});
+
+/** 追加议程项 */
+export async function addAgendaItem(formData: FormData): Promise<void> {
+  const user = await getSessionUser();
+  if (!user) return;
+  const parsed = agendaSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+
+  const meeting = await prisma.meeting.findUnique({ where: { id: parsed.data.meetingId }, select: { projectId: true } });
+  if (!meeting) return;
+  const m = await projectRole(user.id, meeting.projectId);
+  if (!m || !can(m.role, "meeting.manage", { isAdmin: user.isAdmin })) return;
+
+  const count = await prisma.meetingItem.count({ where: { meetingId: parsed.data.meetingId } });
+  await prisma.meetingItem.create({ data: { meetingId: parsed.data.meetingId, title: parsed.data.title, sortOrder: count } });
+  revalidatePath(`/meetings/${parsed.data.meetingId}`);
 }

@@ -1,10 +1,13 @@
 "use server";
 
+import { redirect } from "next/navigation";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { MAX_SIZE, asFile, isAllowedType, saveFile } from "@/lib/storage";
+import { currentProject } from "@/lib/data/work-packages";
 
 export type UploadState = { ok?: boolean; error?: string; message?: string };
 
@@ -48,4 +51,41 @@ export async function uploadAttachment(_prev: UploadState, formData: FormData): 
 
   revalidatePath(`/docs/${documentId}`);
   return { ok: true, message: `已上传 ${stored.name}（${Math.max(1, Math.round(stored.size / 1024))} KB）` };
+}
+
+
+const docSchema = z.object({
+  title: z.string().trim().min(2, "标题至少 2 个字").max(80),
+  category: z.enum(["requirement", "design", "acceptance", "security", "weekly", "other"]),
+  version: z.string().trim().max(20).optional(),
+});
+
+export type DocCreateState = { error?: string };
+
+/** 新建文档（附件在详情页上传） */
+export async function createDocument(_prev: DocCreateState, formData: FormData): Promise<DocCreateState> {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" };
+
+  const project = await currentProject();
+  if (!project) return { error: "请先选择项目" };
+
+  const m = await projectRole(user.id, project.id);
+  if (!m || !can(m.role, "doc.manage", { isAdmin: user.isAdmin })) return { error: "当前角色不能新建文档" };
+
+  const parsed = docSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
+  const d = parsed.data;
+
+  const doc = await prisma.$transaction(async (tx) => {
+    const created = await tx.document.create({
+      data: { projectId: project.id, title: d.title, category: d.category, version: d.version || "v1" },
+      select: { id: true },
+    });
+    await tx.auditLog.create({ data: { actorId: user.id, action: "create_document", targetType: "document", targetId: created.id, detail: d.title } });
+    await tx.activity.create({ data: { projectId: project.id, actorId: user.id, action: "doc.create", targetType: "document", targetId: created.id, summary: `新建文档：${d.title}` } });
+    return created;
+  });
+
+  redirect(`/docs/${doc.id}`);
 }
