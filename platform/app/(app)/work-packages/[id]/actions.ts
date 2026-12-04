@@ -45,10 +45,14 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
   }
 
   if (d.dueDate < d.startDate) return { error: "截止日期不能早于开始日期" };
-  if (d.status === "done" && d.progress < 100) return { error: "置为「已完成」时完成度必须为 100%" };
-  if (d.status === "not_started" && d.progress > 0) return { error: "「未开始」的完成度必须为 0" };
 
-  const statusRow = await prisma.wpStatus.findUnique({ where: { code: d.status }, select: { id: true, name: true } });
+  // 完成度与状态自动对齐：100% 视为完成；有进度但状态还是未开始，自动转进行中
+  let effectiveStatus = d.status;
+  if (d.progress >= 100) effectiveStatus = "done";
+  else if (d.status === "done") return { error: "置为「已完成」时完成度必须为 100%" };
+  else if (d.status === "not_started" && d.progress > 0) effectiveStatus = "in_progress";
+
+  const statusRow = await prisma.wpStatus.findUnique({ where: { code: effectiveStatus }, select: { id: true, name: true } });
   if (!statusRow) return { error: "状态不存在" };
 
   const priority = d.priorityCode
@@ -71,7 +75,7 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     dueDate: new Date(`${d.dueDate}T00:00:00+08:00`),
     estimatedHours: d.estimatedHours === "" || d.estimatedHours === undefined ? null : Number(d.estimatedHours),
     progress: d.progress,
-    completedAt: d.status === "done" ? new Date() : null,
+    completedAt: effectiveStatus === "done" ? new Date() : null,
   };
 
   const updated = await prisma.workPackage.updateMany({
@@ -102,7 +106,8 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
       data: { actorId: user.id, action: "update_work_package", targetType: "work_package", targetId: d.id, detail: `${d.subject} · ${statusRow.name} / ${d.progress}%` },
     });
     // 子工作包全部完成时自动完成父级（递归向上）
-    if (d.status === "done") await completeParentsIfAllChildrenDone(tx, d.id, user.id);
+    // 状态为已完成或进度到 100% 都视为完成，检查父级
+    if (effectiveStatus === "done" || d.progress >= 100) await completeParentsIfAllChildrenDone(tx, d.id, user.id);
   });
 
   revalidatePath(`/work-packages/${d.id}`);

@@ -32,11 +32,13 @@ test.describe("交付物验收", () => {
     await expect(page.locator("tbody")).toContainText("通过");
   });
 
-  test("成员不能提交他人的交付物", async ({ page }) => {
+  test("成员可以提交他人的交付物（成员与 PM 同权）", async ({ page }) => {
     await login(page, "member");
     await page.goto("/deliverables");
     await page.getByRole("link", { name: "平台部署手册" }).click();
     await page.getByRole("button", { name: "提交验收" }).click();
-    await expect(page.locator(".state-error")).toContainText("只能提交自己负责的交付物");
+    await page.waitForTimeout(1000);
+    await page.reload();
+    await expect(page.locator(".page-actions")).toContainText("待验收");
   });
 });

@@ -2,6 +2,9 @@
  * 04 · 权限矩阵（36 行 × 3 角色）
  * y = 允许；own = 仅本人负责/上传/主持；draft = 仅生成草稿；n = 禁止
  * 服务端唯一判定出口：can(); 页面显隐只是提示。
+ *
+ * 实现约定（2026-12 调整）：项目经理与成员在一个项目内拥有相同权限，
+ * 因此 member 列按 pm 列判定；只读观察者仍只读。矩阵本身保留，便于对照设计文档。
  */
 export type RoleCode = "pm" | "member" | "viewer";
 export type Level = "y" | "own" | "draft" | "n";
@@ -57,7 +60,8 @@ export type Ctx = { isOwner?: boolean; isAdmin?: boolean };
 
 export function can(role: RoleCode, action: Action, ctx: Ctx = {}): boolean {
   if (ctx.isAdmin && (action === "admin.manage" || action === "audit.view")) return true;
-  const level = MATRIX[action][role === "pm" ? 0 : role === "member" ? 1 : 2];
+  // 成员与项目经理同权（观察者只读）
+  const level = MATRIX[action][role === "viewer" ? 2 : 0];
   if (level === "y") return true;
   if (level === "own") return Boolean(ctx.isOwner);
   return level === "draft" && role === "member";

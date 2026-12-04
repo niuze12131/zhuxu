@@ -17,7 +17,7 @@ import {
 import { fmtDT, fmtMD, fmtYMD } from "@/lib/format";
 import { ymdCN } from "@/lib/date";
 import { WpEditor } from "./editor";
-import { RelationPanel, WatchButton } from "./collab";
+import { WatchButton } from "./collab";
 import { AttachmentPanel, NotePanel, TimePanel } from "./extras";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
@@ -120,36 +120,53 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 editable={editable}
               />
 
-              {children.length > 0 ? (
+              {(wp.parent || children.length > 0) ? (
                 <div className="embed-block">
                   <div className="embed-head">
-                    <span className="card-title">子工作包</span>
-                    <span className="tiny dim">{children.filter((c) => c.statusCode === "done").length}/{children.length} 已完成</span>
+                    <span className="card-title">层级关系</span>
+                    <span className="tiny dim">
+                      {children.length > 0 ? `${children.filter((c) => c.statusCode === "done" || c.progress >= 100).length}/${children.length} 子项完成` : "顶层工作包"}
+                    </span>
                   </div>
-                  <div style={{ display: "grid", gap: 6 }}>
-                    {children.map((c) => (
-                      <div key={c.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                        <span className="mono tiny dim">{c.code}</span>
-                        <Link className="sm" href={`/work-packages/${c.id}`} style={{ flex: 1 }}>{c.subject}</Link>
-                        <span className={`badge ${c.statusCode === "done" ? "badge-green" : c.statusCode === "blocked" ? "badge-red" : "badge-blue"}`}>{c.statusName}</span>
-                        <span className="tiny dim">{c.progress}%</span>
-                      </div>
-                    ))}
+
+                  <div className="hier">
+                    {wp.parent ? (
+                      <>
+                        <Link className="hier-node" href={`/work-packages/${wp.parent.id}`}>
+                          <div className="tiny dim mono">{wp.parent.code}</div>
+                          <div className="sm">{wp.parent.subject}</div>
+                        </Link>
+                        <div className="hier-link" />
+                      </>
+                    ) : null}
+
+                    <div className="hier-node is-current">
+                      <div className="tiny dim mono">{wp.code}</div>
+                      <div className="sm">{wp.subject}</div>
+                      <div className="tiny dim">{wp.status.name} · {wp.progress}%</div>
+                    </div>
+
+                    {children.length > 0 ? (
+                      <>
+                        <div className="hier-link" />
+                        <div className="hier-children">
+                          <span className="hier-bar" style={{ left: `${100 / (2 * children.length)}%`, right: `${100 / (2 * children.length)}%` }} />
+                          {children.map((c) => (
+                            <Link key={c.id} className="hier-node" href={`/work-packages/${c.id}`}>
+                              <div className="tiny dim mono">{c.code}</div>
+                              <div className="sm">{c.subject}</div>
+                              <div className="tiny dim">
+                                {c.statusName} · {c.progress}%
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </>
+                    ) : null}
                   </div>
                 </div>
               ) : null}
 
-              {collab ? (
-                <div className="embed-block">
-                  <RelationPanel
-                    wpId={wp.id}
-                    predecessors={collab.predecessors.map((r) => ({ id: r.from.id, code: r.from.code, subject: r.from.subject, status: r.from.status.name }))}
-                    successors={collab.successors.map((r) => ({ id: r.to.id, code: r.to.code, subject: r.to.subject, status: r.to.status.name }))}
-                    candidates={collab.candidates}
-                    editable={editable}
-                  />
-                </div>
-              ) : null}
             </div>
           </div>
 

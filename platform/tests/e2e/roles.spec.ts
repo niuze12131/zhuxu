@@ -57,17 +57,16 @@ test.describe("项目角色由全局角色决定", () => {
     await page.waitForTimeout(1000);
   });
 
-  test("建项目必须指定项目经理，创建人不会自动成为 PM", async ({ page }) => {
+  test("建项目必须指定项目经理，负责人按选择入项目", async ({ page }) => {
     await login(page, "member"); // 林岚：全局成员
     await createProject(page, "指定PM测试", { pm: "周维", manager: "林岚" });
 
     await page.goto("/portfolio");
     await expect(page.locator("tbody")).toContainText("指定PM测试");
 
-    // 林岚不是 PM：进入该项目后看不到「编辑项目」
+    // 项目总览里能看到，负责人为创建人（默认选择）
     const row = page.locator("tbody tr").filter({ hasText: "指定PM测试" });
-    await row.getByRole("link").first().click();
-    await page.waitForTimeout(600);
-    await expect(page.getByRole("link", { name: "编辑项目" })).toHaveCount(0);
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("林岚");
   });
 });

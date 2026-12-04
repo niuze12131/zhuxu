@@ -28,10 +28,12 @@ export async function completeParentsIfAllChildrenDone(
 
     const siblings = await tx.workPackage.findMany({
       where: { parentId: parent.id, deletedAt: null },
-      select: { status: { select: { code: true } } },
+      select: { progress: true, status: { select: { code: true } } },
     });
     if (siblings.length === 0) break;
-    if (!siblings.every((s) => s.status.code === "done")) break;
+    // 完成口径：状态为已完成，或进度已到 100%
+    const isDone = (s: { progress: number; status: { code: string } }) => s.status.code === "done" || s.progress >= 100;
+    if (!siblings.every(isDone)) break;
 
     const doneStatus = await tx.workPackage.findFirst({ where: { status: { code: "done" } }, select: { statusId: true } });
     const doneStatusId = doneStatus?.statusId ?? (await tx.wpStatus.findUnique({ where: { code: "done" }, select: { id: true } }))?.id;

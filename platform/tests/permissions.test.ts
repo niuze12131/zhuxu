@@ -18,15 +18,23 @@ describe("04 · 权限矩阵", () => {
     for (const a of writes) expect(can("viewer", a, { isOwner: true }), a).toBe(false);
   });
 
-  it("成员只能改自己负责的工作包", () => {
-    expect(can("member", "wp.changeStatus")).toBe(false);
-    expect(can("member", "wp.changeStatus", { isOwner: true })).toBe(true);
+  it("成员与项目经理在项目内同权", () => {
+    const projectActions: Action[] = [
+      "wp.create", "wp.edit", "wp.delete", "wp.changeStatus", "wp.assign", "wp.changeDates",
+      "member.manage", "doc.manage", "meeting.manage", "risk.manage",
+      "project.editInfo", "project.archive", "project.export",
+      "warranty.edit", "baseline.manage", "weekly.generate",
+      "deliverable.submit", "acceptance.record", "forum.manage", "vuln.close", "reqbug.close",
+    ];
+    for (const a of projectActions) {
+      expect(can("member", a, { isOwner: false }), a).toBe(can("pm", a, { isOwner: false }));
+    }
   });
 
-  it("关闭漏洞 / 关闭需求只属于项目经理", () => {
-    expect(can("pm", "vuln.close")).toBe(true);
-    expect(can("member", "vuln.close", { isOwner: true })).toBe(false);
-    expect(can("member", "reqbug.close")).toBe(false);
+  it("只读观察者仍然只读", () => {
+    expect(can("viewer", "wp.delete")).toBe(false);
+    expect(can("viewer", "vuln.close")).toBe(false);
+    expect(can("viewer", "member.manage")).toBe(false);
   });
 
   it("平台设置只认 isAdmin，与项目角色无关", () => {
@@ -34,10 +42,10 @@ describe("04 · 权限矩阵", () => {
     expect(can("pm", "admin.manage", { isAdmin: true })).toBe(true);
   });
 
-  it("周报生成：成员只有草稿权限", () => {
+  it("周报生成与验收：成员同权", () => {
     expect(can("pm", "weekly.generate")).toBe(true);
     expect(can("member", "weekly.generate")).toBe(true);
-    expect(can("member", "acceptance.record")).toBe(false);
+    expect(can("member", "acceptance.record")).toBe(true);
   });
 });
 

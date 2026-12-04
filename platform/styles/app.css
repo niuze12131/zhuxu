@@ -2699,3 +2699,33 @@ table.data tbody tr {
 .input, .select, textarea.input { max-width: 100%; box-sizing: border-box; }
 textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 10px; line-height: 1.6; }
 .set-grid > * { min-width: 0; }
+
+/* ---------- 平台：工作包层级图 ---------- */
+.hier { display: flex; flex-direction: column; align-items: center; padding: 6px 0 2px; }
+.hier-node {
+  display: block;
+  min-width: 190px;
+  max-width: 260px;
+  padding: 7px 11px;
+  text-align: center;
+  color: inherit;
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.hier-node:hover { border-color: color-mix(in srgb, var(--text) 24%, var(--line)); }
+.hier-node.is-current { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent); }
+.hier-link { width: 1px; height: 20px; background: var(--line); }
+.hier-children { position: relative; display: flex; gap: 16px; padding-top: 20px; }
+.hier-bar { position: absolute; top: 0; height: 1px; background: var(--line); }
+.hier-children .hier-node::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+}
+.hier-children .hier-node { position: relative; }

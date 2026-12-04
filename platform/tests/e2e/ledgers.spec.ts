@@ -21,14 +21,14 @@ test.describe("台账与权限", () => {
     await expect(page.locator(".page-actions")).toContainText("已关闭");
   });
 
-  test("成员关闭漏洞被拒绝", async ({ page }) => {
+  test("成员可以关闭漏洞（需填复测结论）", async ({ page }) => {
     await login(page, "member");
-    // 用尚未关闭的 VUL-06（id=3），避免与其他用例的「关闭」互相影响
     await page.goto("/vulns/3");
-    await page.fill('textarea[name="retestResult"]', "成员尝试关闭但无权限");
+    await page.fill('textarea[name="retestResult"]', "成员复测通过，确认关闭");
     await page.click('button[type="submit"]:has-text("确认关闭")');
-    await page.waitForTimeout(900);
-    await expect(page.locator(".state-error")).toContainText("仅项目经理可关闭漏洞");
+    await page.waitForTimeout(1000);
+    await page.reload();
+    await expect(page.locator(".page-actions")).toContainText("已关闭");
   });
 
   test("需求登记按类型筛选，并展示级别与状态", async ({ page }) => {

@@ -33,8 +33,9 @@ test.describe("子工作包与自动完成", () => {
     await expect(page.locator('select[name="parentId"]')).toHaveCount(0);
 
     await page.goto(`/work-packages/${parentId}`);
-    const block = page.locator(".embed-block").filter({ hasText: "子工作包" }).first();
-    await expect(block).toContainText("E2E 子工作包一");
+    const hier = page.locator(".hier");
+    await expect(hier).toContainText("E2E 子工作包一");
+    await expect(page.locator(".embed-head")).toContainText("0/1 子项完成");
   });
 
   test("子工作包全部完成时父工作包自动完成；编辑子包不会丢父级", async ({ page }) => {
@@ -51,8 +52,8 @@ test.describe("子工作包与自动完成", () => {
     await markDone(page, b);
     await page.goto(`/work-packages/${parentId}`);
     await expect(page.locator(".page-sub")).toContainText("已完成");
-    const block = page.locator(".embed-block").filter({ hasText: "子工作包" }).first();
-    await expect(block).toContainText("2/2 已完成");
+    await expect(page.locator(".hier")).toContainText("E2E 子包 A");
+    await expect(page.locator(".embed-head")).toContainText("2/2 子项完成");
     await expect(page.locator(".card").filter({ hasText: "变更记录" })).toContainText("自动置为已完成");
   });
 });

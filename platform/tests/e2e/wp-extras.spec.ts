@@ -64,7 +64,7 @@ test.describe("工作包附件 / 工时 / 父级", () => {
 
     // 子包详情显示父级链接，且没有父级下拉
     await expect(page.locator(".kv-row")).toContainText("父级");
-    await expect(page.locator(`a[href="/work-packages/${parentId}"]`)).toBeVisible();
+    await expect(page.locator(`a[href="/work-packages/${parentId}"]`).first()).toBeVisible();
     await expect(page.locator('select[name="parentId"]')).toHaveCount(0);
     void parentCode;
   });
