@@ -23,7 +23,7 @@ export default async function NewRiskPage() {
           <div className="page-sub">{project.name} · 编号按 R-NN 自动分配 · 登记后进入风险矩阵与提醒</div>
         </div>
       </div>
-      <div className="card" style={{ maxWidth: 780 }}>
+      <div className="card form-page" style={{ maxWidth: 780 }}>
         <div className="card-head"><div className="card-title">风险信息</div></div>
         <div className="card-body"><RiskForm /></div>
       </div>

@@ -33,7 +33,7 @@ export default async function NewProjectPage() {
         </div>
       </div>
 
-      <div className="card" style={{ maxWidth: 760 }}>
+      <div className="card form-page" style={{ maxWidth: 760 }}>
         <div className="card-head"><div className="card-title">基本信息</div></div>
         <div className="card-body">
           <CreateProjectForm

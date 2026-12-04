@@ -23,7 +23,7 @@ export default async function NewDocPage() {
           <div className="page-sub">{project.name} · 建好后在详情页上传附件，可保留历史版本</div>
         </div>
       </div>
-      <div className="card" style={{ maxWidth: 720 }}>
+      <div className="card form-page" style={{ maxWidth: 720 }}>
         <div className="card-head"><div className="card-title">文档信息</div></div>
         <div className="card-body"><DocForm /></div>
       </div>

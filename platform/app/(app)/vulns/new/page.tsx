@@ -31,7 +31,7 @@ export default async function NewVulnPage() {
           <div className="page-sub">{project.name} · 编号按 VUL-NN 分配 · 逾期会进入提醒中心</div>
         </div>
       </div>
-      <div className="card" style={{ maxWidth: 820 }}>
+      <div className="card form-page" style={{ maxWidth: 820 }}>
         <div className="card-head"><div className="card-title">漏洞信息</div></div>
         <div className="card-body">
           <VulnForm members={members.map((x) => ({ id: x.id, name: x.user.name }))} today={todayCN()} />

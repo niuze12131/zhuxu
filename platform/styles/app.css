@@ -2685,3 +2685,10 @@ table.data tbody tr {
 .kv-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .embed-block { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .embed-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+
+/* ---------- 平台：表单页防溢出 ---------- */
+.form-page { width: 100%; min-width: 0; }
+.card, .card-body, .set-form, .set-grid, .field { min-width: 0; }
+.input, .select, textarea.input { max-width: 100%; box-sizing: border-box; }
+textarea.input { resize: vertical; }
+.set-grid > * { min-width: 0; }

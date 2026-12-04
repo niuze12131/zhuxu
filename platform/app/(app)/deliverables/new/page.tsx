@@ -37,7 +37,7 @@ export default async function NewDeliverablePage() {
           <div className="page-sub">{project.name} · 新增后状态为「待提交」，由负责人提交后进入验收</div>
         </div>
       </div>
-      <div className="card" style={{ maxWidth: 820 }}>
+      <div className="card form-page" style={{ maxWidth: 820 }}>
         <div className="card-head"><div className="card-title">交付物信息</div></div>
         <div className="card-body">
           <DeliverableForm
