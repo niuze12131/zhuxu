@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { setFlash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { currentProject } from "@/lib/data/work-packages";
@@ -94,14 +95,15 @@ export async function addAgendaItem(formData: FormData): Promise<void> {
   const user = await getSessionUser();
   if (!user) return;
   const parsed = agendaSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return;
+  if (!parsed.success) { await setFlash("error", parsed.error.issues[0]?.message ?? "议程内容不合法"); return; }
 
   const meeting = await prisma.meeting.findUnique({ where: { id: parsed.data.meetingId }, select: { projectId: true } });
   if (!meeting) return;
   const m = await projectRole(user.id, meeting.projectId);
-  if (!m || !can(m.role, "meeting.manage", { isAdmin: user.isAdmin })) return;
+  if (!m || !can(m.role, "meeting.manage", { isAdmin: user.isAdmin })) { await setFlash("error", "当前角色不能修改议程"); return; }
 
   const count = await prisma.meetingItem.count({ where: { meetingId: parsed.data.meetingId } });
   await prisma.meetingItem.create({ data: { meetingId: parsed.data.meetingId, title: parsed.data.title, sortOrder: count } });
+  await setFlash("ok", "已添加议程");
   revalidatePath(`/meetings/${parsed.data.meetingId}`);
 }

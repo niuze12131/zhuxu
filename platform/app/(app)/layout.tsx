@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 import { getSessionUser } from "@/lib/auth";
+import { FlashToast } from "@/components/flash-toast";
 import { Sidebar } from "@/components/sidebar";
 import { Topbar } from "@/components/topbar";
 import { IconSprite } from "@/components/icons";
@@ -20,7 +21,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar user={{ id: user.id, name: user.name, isAdmin: user.isAdmin, avatarKey: user.avatarKey }} projects={projects} currentProject={currentProject ?? { id: 0, name: "未选择项目" }} />
       <main className="main">
         <Topbar user={user} />
-        <div className="page-wrap">{children}</div>
+        <div className="page-wrap"><FlashToast />
+        {children}</div>
       </main>
     </div>
   );

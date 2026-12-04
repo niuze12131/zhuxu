@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { setFlash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { cleanupExpired } from "@/lib/maintenance";

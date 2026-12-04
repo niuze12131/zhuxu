@@ -250,3 +250,17 @@ describe("附件与工时模型", () => {
     expect(schema).toContain("@@index([wpId, spentOn])");
   });
 });
+
+describe("操作反馈", () => {
+  it("flash cookie 不是 HttpOnly，客户端可读取清除", () => {
+    const src = read("lib/flash.ts");
+    expect(src).toContain("httpOnly: false");
+    expect(src).toContain("zx_flash");
+  });
+
+  it("全局提示组件轮询 cookie 并自动清除", () => {
+    const src = read("components/flash-toast.tsx");
+    expect(src).toContain("setInterval");
+    expect(src).toContain("Max-Age=0");
+  });
+});

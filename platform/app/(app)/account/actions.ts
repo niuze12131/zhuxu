@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { asFile, isAllowedType, MAX_SIZE, removeStored, saveFile } from "@/lib/storage";
 import { getSessionUser, SESSION_COOKIE } from "@/lib/auth";
 import { cookies } from "next/headers";
+import { setFlash } from "@/lib/flash";
 
 export type FormState = { ok?: boolean; error?: string; message?: string };
 
@@ -45,8 +46,9 @@ export async function revokeSession(formData: FormData): Promise<void> {
   const id = Number(formData.get("sessionId"));
   const jar = await cookies();
   const sid = Number(jar.get(SESSION_COOKIE)?.value);
-  if (id === sid) return;
-  await prisma.userSession.updateMany({ where: { id, userId: user.id }, data: { revokedAt: new Date() } });
+  if (id === sid) { await setFlash("error", "当前设备不能在这里退出，请用右上角「退出」"); return; }
+  const r = await prisma.userSession.updateMany({ where: { id, userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+  await setFlash(r.count ? "ok" : "error", r.count ? "该设备已退出登录" : "会话不存在或已失效");
   revalidatePath("/account");
 }
 
@@ -56,7 +58,7 @@ export async function saveSkin(formData: FormData): Promise<void> {
   const skin = String(formData.get("skin") ?? "pixel");
   const pxtheme = String(formData.get("pxtheme") ?? "");
   const allowed = ["default", "neon", "candy", "pop", "hud", "pixel"];
-  if (!allowed.includes(skin)) return;
+  if (!allowed.includes(skin)) { await setFlash("error", "未知皮肤，未保存"); return; }
   const theme = skin === "pixel" ? (pxtheme || "paper") : "";
   await prisma.userPreference.upsert({
     where: { userId: user.id },
@@ -81,6 +83,7 @@ export async function saveNotify(formData: FormData): Promise<void> {
     update: { notify },
     create: { userId: user.id, notify },
   });
+  await setFlash("ok", "通知偏好已保存");
   revalidatePath("/account");
 }
 
@@ -89,11 +92,12 @@ export async function revokeOtherSessions(): Promise<void> {
   if (!user) return;
   const jar = await cookies();
   const sid = Number(jar.get(SESSION_COOKIE)?.value);
-  await prisma.userSession.updateMany({
+  const r = await prisma.userSession.updateMany({
     where: { userId: user.id, revokedAt: null, id: { not: sid } },
     data: { revokedAt: new Date() },
   });
   await prisma.auditLog.create({ data: { actorId: user.id, action: "revoke_sessions", targetType: "user", targetId: user.id, detail: "退出其他所有设备" } });
+  await setFlash("ok", r.count ? `已退出其他 ${r.count} 台设备` : "没有其他在线设备");
   revalidatePath("/account");
 }
 
@@ -172,5 +176,6 @@ export async function removeAvatar(): Promise<void> {
   const cur = await prisma.user.findUnique({ where: { id: user.id }, select: { avatarKey: true } });
   await prisma.user.update({ where: { id: user.id }, data: { avatarKey: null } });
   if (cur?.avatarKey) await removeStored(cur.avatarKey);
+  await setFlash("ok", "头像已移除");
   revalidatePath("/", "layout");
 }
