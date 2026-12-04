@@ -3,7 +3,7 @@ import { z } from "zod";
 export const wpCreateSchema = z
   .object({
     subject: z.string().trim().min(2, "标题至少 2 个字").max(80),
-    description: z.string().trim().max(2000).optional(),
+    note: z.string().trim().max(500, "备注最多 500 字").optional(),
     typeCode: z.enum(["phase", "task", "milestone"]),
     statusCode: z.enum(["not_started", "in_progress", "blocked", "done"]),
     priorityCode: z.enum(["high", "mid", "low"]).optional(),

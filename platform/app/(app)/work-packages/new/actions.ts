@@ -66,7 +66,6 @@ export async function createWorkPackage(_prev: CreateWpState, formData: FormData
             projectId: project.id,
             code: formatWpCode(nextSeq),
             subject: d.subject,
-            description: d.description || null,
             typeId: type.id,
             statusId: status.id,
             priorityId: d.typeCode === "milestone" ? null : (priority?.id ?? null),
@@ -81,6 +80,9 @@ export async function createWorkPackage(_prev: CreateWpState, formData: FormData
           select: { id: true, code: true },
         });
 
+        if (d.note) {
+          await tx.comment.create({ data: { wpId: wp.id, authorId: user.id, body: d.note } });
+        }
         await tx.activity.create({ data: { projectId: project.id, actorId: user.id, action: "wp.create", targetType: "work_package", targetId: wp.id, summary: `新建工作包：${wp.code} ${d.subject}` } });
         await tx.auditLog.create({ data: { actorId: user.id, action: "create_work_package", targetType: "work_package", targetId: wp.id, detail: `${wp.code} ${d.subject}` } });
         return wp;

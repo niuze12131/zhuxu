@@ -73,8 +73,8 @@ export function NewWpForm({
       </div>
 
       <label className="field">
-        <span className="field-label">描述（可选）</span>
-        <textarea className="input" name="description" rows={4} placeholder="补充背景、验收标准等" />
+        <span className="field-label">备注（进展，可选）</span>
+        <textarea className="input" name="note" rows={4} placeholder="例如：接口已联调通过，等待甲方确认验收时间" />
       </label>
 
       {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}

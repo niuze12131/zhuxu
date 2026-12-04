@@ -12,12 +12,15 @@ test.describe("新建工作包", () => {
     await page.selectOption('select[name="typeCode"]', "task");
     await page.selectOption('select[name="statusCode"]', "in_progress");
     await page.fill('input[name="estimatedHours"]', "6");
-    await page.fill('textarea[name="description"]', "由 E2E 创建，用于验证创建链路");
+    await page.fill('textarea[name="note"]', "由 E2E 创建，用于验证创建链路");
     await submitForm(page, "创建");
 
     await expect(page).toHaveURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     await expect(page.locator(".page-title")).toContainText("E2E 新建工作包");
     await expect(page.locator("body")).toContainText(/WP-\d{4,6}/);
+
+    // 创建时填写的备注应出现在「进展备注」里
+    await expect(page.locator(".card").filter({ hasText: "进展备注" }).first()).toContainText("由 E2E 创建，用于验证创建链路");
 
     // 列表按编号升序分页展示，新编号可能不在首屏，这里以详情页为准
   });
