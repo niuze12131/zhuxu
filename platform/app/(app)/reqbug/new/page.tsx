@@ -31,7 +31,7 @@ export default async function NewReqbugPage({ searchParams }: { searchParams: Pr
           <div className="page-sub">{project.name} · 需求编号 REQ-NN、缺陷编号 BUG-NN 自动分配</div>
         </div>
       </div>
-      <div className="card form-page" style={{ maxWidth: 820 }}>
+      <div className="card form-page">
         <div className="card-head"><div className="card-title">登记信息</div></div>
         <div className="card-body">
           <ReqbugForm

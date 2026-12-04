@@ -23,7 +23,7 @@ export default async function NewMeetingPage() {
           <div className="page-sub">{project.name} · 可先录入议程，会后在详情页补决议</div>
         </div>
       </div>
-      <div className="card form-page" style={{ maxWidth: 760 }}>
+      <div className="card form-page">
         <div className="card-head"><div className="card-title">会议信息</div></div>
         <div className="card-body"><MeetingForm /></div>
       </div>

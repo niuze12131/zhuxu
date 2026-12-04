@@ -44,7 +44,7 @@ export default async function EditProjectPage() {
         </div>
       </div>
 
-      <div className="card form-page" style={{ maxWidth: 860 }}>
+      <div className="card form-page">
         <div className="card-head"><div className="card-title">基本信息</div></div>
         <div className="card-body">
           <EditProjectForm

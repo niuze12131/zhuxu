@@ -56,7 +56,7 @@ export default async function NewWorkPackagePage({ searchParams }: { searchParam
         </div>
       </div>
 
-      <div className="card form-page" style={{ maxWidth: 820 }}>
+      <div className="card form-page">
         <div className="card-head"><div className="card-title">基本信息</div></div>
         <div className="card-body">
           <NewWpForm
