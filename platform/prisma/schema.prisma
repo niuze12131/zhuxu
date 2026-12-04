@@ -232,6 +232,8 @@ model WorkPackage {
   startDate      DateTime
   dueDate        DateTime
   progress       Int       @default(0)
+  /// 进展备注（最近一次更新）
+  note           String?
   estimatedHours Float?
   sortOrder      Int       @default(0)
   completedAt    DateTime?

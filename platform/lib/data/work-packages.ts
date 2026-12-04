@@ -57,7 +57,7 @@ export async function getWorkPackage(id: number) {
   return prisma.workPackage.findUnique({
     where: { id },
     select: {
-      id: true, code: true, subject: true, description: true,
+      id: true, code: true, subject: true, description: true, note: true,
       startDate: true, dueDate: true, progress: true, estimatedHours: true,
       createdAt: true, updatedAt: true, deletedAt: true, projectId: true,
       type: { select: { code: true, name: true } },

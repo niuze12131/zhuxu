@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
+import { setFlash } from "@/lib/flash";
 import { MAX_SIZE, asFile, isAllowedType, removeStored, saveFile } from "@/lib/storage";
 
 export type UpdateState = { ok?: boolean; error?: string; conflict?: boolean };
@@ -12,7 +13,7 @@ export type UpdateState = { ok?: boolean; error?: string; conflict?: boolean };
 const schema = z.object({
   id: z.coerce.number().int().positive(),
   subject: z.string().trim().min(2, "标题至少 2 个字").max(80),
-  description: z.string().trim().max(4000).optional(),
+  note: z.string().trim().max(1000).optional(),
   status: z.enum(["not_started", "in_progress", "blocked", "done"]),
   priorityCode: z.enum(["high", "mid", "low"]).optional().or(z.literal("")),
   assigneeId: z.coerce.number().int().min(0).default(0),
@@ -39,11 +40,9 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
   const membership = await projectRole(user.id, wp.projectId);
   if (!membership) return { error: "无权访问该项目" };
 
-  const own = wp.assigneeId
-    ? (await prisma.projectMember.findFirst({ where: { projectId: wp.projectId, userId: user.id } }))?.id === wp.assigneeId
-    : false;
-  if (!can(membership.role, "wp.edit", { isOwner: own, isAdmin: user.isAdmin })) {
-    return { error: "当前角色不能编辑该工作包" };
+  // 属性编辑：项目内项目经理与成员都可以改，只读观察者不行
+  if (!user.isAdmin && membership.role === "viewer") {
+    return { error: "只读观察者不能修改工作包" };
   }
 
   if (d.dueDate < d.startDate) return { error: "截止日期不能早于开始日期" };
@@ -88,7 +87,7 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
   const data = {
     subject: d.subject,
     parentId,
-    description: d.description || null,
+    note: d.note || null,
     statusId: statusRow.id,
     priorityId: priority?.id ?? null,
     assigneeId,
@@ -113,6 +112,7 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
         }),
       ]);
       revalidatePath(`/work-packages/${d.id}`);
+      await setFlash("ok", "已覆盖保存");
       return { ok: true };
     }
     return { error: "该工作包已被他人修改，你的版本已过期", conflict: true };
@@ -129,6 +129,7 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
 
   revalidatePath(`/work-packages/${d.id}`);
   revalidatePath("/work-packages");
+  await setFlash("ok", "工作包已保存");
   return { ok: true };
 }
 

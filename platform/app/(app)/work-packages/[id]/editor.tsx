@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { updateWorkPackage, type UpdateState } from "./actions";
 
 type Draft = {
-  subject: string; description: string; status: string; priority: string;
+  subject: string; note: string; status: string; priority: string;
   assigneeId: string; parentId: string; startDate: string; dueDate: string; estimatedHours: string; progress: string; at: number;
 };
 
@@ -21,7 +21,7 @@ export function WpEditor({
   wp: {
     id: number;
     subject: string;
-    description: string;
+    note: string;
     statusCode: string;
     priorityCode: string;
     assigneeId: number;
@@ -42,7 +42,7 @@ export function WpEditor({
 
   const initial: Omit<Draft, "at"> = {
     subject: wp.subject,
-    description: wp.description,
+    note: wp.note,
     status: wp.statusCode,
     priority: wp.priorityCode,
     assigneeId: String(wp.assigneeId),
@@ -92,6 +92,11 @@ export function WpEditor({
       setDraftAt(null);
     }
   }, [state.ok, wp.id]);
+
+  // 服务端数据变化时（保存后刷新 / 他人修改）同步表单，避免显示旧值
+  useEffect(() => {
+    if (state.ok) setForm(initial);
+  }, [wp.updatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const discard = () => {
     localStorage.removeItem(draftKey(wp.id));
@@ -185,8 +190,8 @@ export function WpEditor({
         </div>
 
         <label className="field">
-          <span className="field-label">描述</span>
-          <textarea className="input" name="description" rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} />
+          <span className="field-label">备注（进展）</span>
+          <textarea className="input" name="note" rows={4} placeholder="例如：接口已联调通过，等待甲方确认验收时间" value={form.note} onChange={(e) => set("note", e.target.value)} />
         </label>
 
         {draftAt ? (

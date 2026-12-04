@@ -40,7 +40,8 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
     getParentCandidates(wp.projectId, wp.id),
   ]);
 
-  const editable = Boolean(membership && can(membership.role, "wp.edit", { isAdmin: user?.isAdmin }));
+  // 属性编辑：项目经理与成员可改，只读观察者不可
+  const editable = Boolean(membership && (user?.isAdmin || membership.role !== "viewer"));
   const canDelete = Boolean(membership && can(membership.role, "wp.delete", { isAdmin: user?.isAdmin }));
 
   return (
@@ -73,15 +74,6 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
       <div className="split">
         <div className="stack">
           <div className="card">
-            <div className="card-head"><div className="card-title">描述</div></div>
-            <div className="card-body">
-              <p className="sm" style={{ lineHeight: 1.8, color: "var(--text-2)", whiteSpace: "pre-wrap" }}>
-                {wp.description || "暂无描述，可在右侧「属性」里补充。"}
-              </p>
-            </div>
-          </div>
-
-          <div className="card">
             <div className="card-head"><div className="card-title">基础信息</div></div>
             <div className="card-body" style={{ padding: 0 }}>
               <table className="data" style={{ fontSize: 12 }}>
@@ -95,6 +87,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                   <tr><td className="dim">计划</td><td>{fmtMD(wp.startDate)} → {fmtMD(wp.dueDate)}</td></tr>
                   <tr><td className="dim">预估工时</td><td>{wp.estimatedHours ?? "—"}</td></tr>
                   <tr><td className="dim">完成度</td><td>{wp.progress}%</td></tr>
+                  <tr><td className="dim">备注</td><td className="sm" style={{ whiteSpace: "pre-wrap" }}>{wp.note || "—"}</td></tr>
                   <tr><td className="dim">创建 / 更新</td><td className="sm">{fmtDT(wp.createdAt)} / {fmtDT(wp.updatedAt)}</td></tr>
                 </tbody>
               </table>
@@ -144,7 +137,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
             wp={{
               id: wp.id,
               subject: wp.subject,
-              description: wp.description ?? "",
+              note: wp.note ?? "",
               statusCode: wp.status.code,
               priorityCode: wp.priority?.code ?? "",
               assigneeId: wp.assignee?.id ?? 0,
