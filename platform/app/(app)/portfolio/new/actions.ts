@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { projectCreateSchema } from "@/lib/domain/project-create";
 import { nextProjectCode } from "@/lib/domain/project-code";
+import { projectRoleFor } from "@/lib/domain/roles";
 import { PROJECT_COOKIE } from "@/lib/data/projects";
 
 export type CreateState = { error?: string };
@@ -76,7 +77,7 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
             data: {
               projectId: project.id,
               userId: manager.id,
-              roleId: manager.globalRole === "pm" ? pmRole.id : (memberRole?.id ?? pmRole.id),
+              roleId: (await tx.role.findUnique({ where: { code: projectRoleFor(manager.globalRole) }, select: { id: true } }))?.id ?? memberRole?.id ?? pmRole.id,
               jobTitle: "项目负责人",
             },
           });

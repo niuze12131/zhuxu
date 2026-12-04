@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { hashToken, inviteAcceptSchema } from "@/lib/domain/account";
+import { projectRoleFor } from "@/lib/domain/roles";
 
 export type InviteState = { error?: string };
 
@@ -39,7 +40,7 @@ export async function acceptInvite(_prev: InviteState, formData: FormData): Prom
     const already = await tx.projectMember.findFirst({ where: { projectId: invite.projectId, userId: user.id }, select: { id: true } });
     if (!already) {
       // 项目角色由账号的全局角色决定
-      const roleCode = existing?.globalRole === "pm" ? "pm" : "member";
+      const roleCode = projectRoleFor(existing?.globalRole);
       const role = await tx.role.findUnique({ where: { code: roleCode }, select: { id: true } });
       if (!role) throw new Error("角色字典缺失");
       await tx.projectMember.create({ data: { projectId: invite.projectId, userId: user.id, roleId: role.id, jobTitle: null } });

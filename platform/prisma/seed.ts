@@ -19,7 +19,7 @@ async function main() {
     ["陈默", "chen.mo@zhuxu.cn", false, "member"],
     ["苏昊", "su.hao@zhuxu.cn", false, "member"],
     ["何静", "he.jing@zhuxu.cn", false, "member"],
-    ["赵一鸣", "zhao.yiming@zhuxu.cn", false, "member"],
+    ["赵一鸣", "zhao.yiming@zhuxu.cn", false, "viewer"],
   ] as const;
 
   const ids: Record<string, number> = {};

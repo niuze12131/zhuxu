@@ -127,7 +127,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                   </div>
                 ))}
                 <p className="tiny dim" style={{ marginTop: 8, lineHeight: 1.8 }}>
-                  项目角色决定项目内能做什么；平台管理员额外可进「平台设置」。角色由项目经理在「成员与权限」调整。
+                  项目角色由账号的全局角色决定（项目经理 / 成员 / 只读观察者），在「平台设置 → 成员与权限」调整。
                 </p>
               </div>
             </div>

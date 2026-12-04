@@ -162,7 +162,9 @@ export default async function AdminPage({
                           <td className="mono sm dim">{u.email}</td>
                           <td>
                             {u.id === user.id ? (
-                              <span className={`badge ${u.globalRole === "pm" ? "badge-green" : "badge-gray"}`}>{u.globalRole === "pm" ? "项目经理" : "成员"}</span>
+                              <span className={`badge ${u.globalRole === "pm" ? "badge-green" : u.globalRole === "viewer" ? "badge-gray" : "badge-blue"}`}>
+                                {u.globalRole === "pm" ? "项目经理" : u.globalRole === "viewer" ? "只读观察者" : "成员"}
+                              </span>
                             ) : (
                               <form action={saveGlobalRole} style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
                                 <input type="hidden" name="userId" value={u.id} />
@@ -175,6 +177,7 @@ export default async function AdminPage({
                                 >
                                   <option value="pm">项目经理</option>
                                   <option value="member">成员</option>
+                                  <option value="viewer">只读观察者</option>
                                 </select>
                                 <button className="btn btn-ghost btn-sm" type="submit">保存</button>
                               </form>

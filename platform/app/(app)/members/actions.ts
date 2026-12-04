@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { setFlash } from "@/lib/flash";
+import { projectRoleFor } from "@/lib/domain/roles";
 
 async function guard(projectId: number) {
   const user = await getSessionUser();
@@ -35,7 +36,7 @@ export async function addMember(formData: FormData): Promise<void> {
   // 项目内角色由账号的全局角色决定，不再手选
   const target = await prisma.user.findUnique({ where: { id: userId }, select: { globalRole: true, name: true } });
   if (!target) { await setFlash("error", "账号不存在"); return; }
-  const roleCode = target.globalRole === "pm" ? "pm" : "member";
+  const roleCode = projectRoleFor(target.globalRole);
   const role = await prisma.role.findUnique({ where: { code: roleCode }, select: { id: true } });
   if (!role) { await setFlash("error", "角色字典缺失，请先在平台设置维护"); return; }
 

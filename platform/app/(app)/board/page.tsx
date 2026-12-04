@@ -28,12 +28,9 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const cards: Record<string, BoardCard[]> = {};
   for (const col of columns) {
     cards[col.key] = (data.get(col.key) ?? []).map((c) => {
+      // 项目经理与成员都可拖项目内任意工作包卡片；只读观察者不可拖
       const movable = c.kind === "wp" && Boolean(
-        membership &&
-        can(membership.role, "wp.changeStatus", {
-          isAdmin: user?.isAdmin,
-          isOwner: Boolean(myMember && c.assigneeId === myMember.id),
-        }),
+        membership && (membership.role === "pm" || membership.role === "member" || user?.isAdmin),
       );
       return {
         id: c.id,

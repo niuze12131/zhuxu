@@ -165,31 +165,30 @@ export async function saveGlobalRole(formData: FormData): Promise<void> {
   if (!user) return;
   const targetId = Number(formData.get("userId"));
   const role = String(formData.get("globalRole") ?? "");
-  if (!targetId || !["pm", "member"].includes(role)) return;
+  if (!targetId || !["pm", "member", "viewer"].includes(role)) return;
 
   const target = await prisma.user.findUnique({ where: { id: targetId }, select: { name: true } });
   if (!target) return;
 
-  const [pmRole, memberRole] = await Promise.all([
-    prisma.role.findUnique({ where: { code: "pm" }, select: { id: true } }),
-    prisma.role.findUnique({ where: { code: "member" }, select: { id: true } }),
-  ]);
-  if (!pmRole || !memberRole) return;
+  const roles = await prisma.role.findMany({ where: { code: { in: ["pm", "member", "viewer"] } }, select: { code: true, id: true } });
+  const roleIdOf = new Map(roles.map((r) => [r.code, r.id]));
+  if (!roleIdOf.get("pm") || !roleIdOf.get("member") || !roleIdOf.get("viewer")) return;
 
   await prisma.$transaction(async (tx) => {
     await tx.user.update({ where: { id: targetId }, data: { globalRole: role } });
     // 同步其已加入项目的角色；降级前确保项目里还有别的 PM
     const memberships = await tx.projectMember.findMany({ where: { userId: targetId }, select: { id: true, projectId: true } });
     for (const m of memberships) {
-      if (role === "member") {
+      if (role !== "pm") {
         const otherPm = await tx.projectMember.count({
           where: { projectId: m.projectId, role: { code: "pm" }, userId: { not: targetId } },
         });
-        if (otherPm === 0) continue; // 保留其 PM 身份，避免项目失去经理
+        const isOnlyPm = otherPm === 0 && (await tx.projectMember.findUnique({ where: { id: m.id }, select: { role: { select: { code: true } } } }))?.role.code === "pm";
+        if (isOnlyPm) continue; // 保留其 PM 身份，避免项目失去经理
       }
       await tx.projectMember.update({
         where: { id: m.id },
-        data: { roleId: role === "pm" ? pmRole.id : memberRole.id },
+        data: { roleId: roleIdOf.get(role)! },
       });
     }
     await tx.auditLog.create({ data: { actorId: user.id, action: "change_global_role", targetType: "user", targetId, detail: `${target.name} → ${role}` } });

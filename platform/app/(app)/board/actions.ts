@@ -50,11 +50,8 @@ export async function moveCard(id: number, statusCode: string): Promise<{ ok?: b
 
   const m = await projectRole(user.id, wp.projectId);
   if (!m) return { error: "无权访问该项目" };
-  const member = await prisma.projectMember.findFirst({ where: { projectId: wp.projectId, userId: user.id }, select: { id: true } });
-  const own = !!wp.assigneeId && member?.id === wp.assigneeId;
-  if (!can(m.role, "wp.changeStatus", { isAdmin: user.isAdmin, isOwner: own })) {
-    return { error: "当前角色不能改该工作包状态" };
-  }
+  // 看板口径：项目内项目经理与成员都可以改任意卡片状态；观察者不可
+  if (!user.isAdmin && m.role === "viewer") return { error: "只读观察者不能改状态" };
 
   const next = await prisma.wpStatus.findUnique({ where: { code: statusCode }, select: { id: true, name: true } });
   if (!next) return { error: "目标状态不存在" };
