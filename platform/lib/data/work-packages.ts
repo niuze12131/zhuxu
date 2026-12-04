@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { resolveCurrentProject } from "@/lib/data/projects";
+import { fmtDT } from "@/lib/format";
 
 export type WpFilters = {
   projectId: number;
@@ -181,4 +182,26 @@ export async function getParentCandidates(projectId: number, wpId: number) {
     }
   }
   return all.filter((w) => !banned.has(w.id)).map((w) => ({ id: w.id, code: w.code, subject: w.subject }));
+}
+
+
+/** 工作包进展备注（多条） */
+export async function getWpNotes(wpId: number, currentUserId: number) {
+  const rows = await prisma.comment.findMany({
+    where: { wpId },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, body: true, createdAt: true, authorId: true },
+  });
+  const users = await prisma.user.findMany({
+    where: { id: { in: [...new Set(rows.map((r) => r.authorId))] } },
+    select: { id: true, name: true },
+  });
+  const nameOf = new Map(users.map((u) => [u.id, u.name]));
+  return rows.map((r) => ({
+    id: r.id,
+    body: r.body,
+    createdAt: fmtDT(r.createdAt),
+    authorName: nameOf.get(r.authorId) ?? "—",
+    mine: r.authorId === currentUserId,
+  }));
 }

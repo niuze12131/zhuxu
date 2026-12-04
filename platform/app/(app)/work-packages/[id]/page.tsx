@@ -7,6 +7,7 @@ import {
   getWpActivities,
   getWpAssignees,
   getWpAttachments,
+  getWpNotes,
   getWpPriorities,
   getWpTimeEntries,
   getWorkPackage,
@@ -16,7 +17,7 @@ import { fmtDT, fmtMD, fmtYMD } from "@/lib/format";
 import { ymdCN } from "@/lib/date";
 import { WpEditor } from "./editor";
 import { RelationPanel, WatchButton } from "./collab";
-import { AttachmentPanel, TimePanel } from "./extras";
+import { AttachmentPanel, NotePanel, TimePanel } from "./extras";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { DeleteWp } from "./delete-wp";
@@ -29,7 +30,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;
-  const [collab, members, priorities, activities, statuses, attachments, times, parents] = await Promise.all([
+  const [collab, members, priorities, activities, statuses, attachments, times, parents, notes] = await Promise.all([
     user ? getWorkPackageCollab(wp.id, user.id) : Promise.resolve(null),
     getWpAssignees(wp.projectId),
     getWpPriorities(),
@@ -38,6 +39,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
     getWpAttachments(wp.id),
     getWpTimeEntries(wp.id, user?.id ?? 0),
     getParentCandidates(wp.projectId, wp.id),
+    getWpNotes(wp.id, user?.id ?? 0),
   ]);
 
   // 属性编辑：项目经理与成员可改，只读观察者不可
@@ -87,7 +89,6 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                   <tr><td className="dim">计划</td><td>{fmtMD(wp.startDate)} → {fmtMD(wp.dueDate)}</td></tr>
                   <tr><td className="dim">预估工时</td><td>{wp.estimatedHours ?? "—"}</td></tr>
                   <tr><td className="dim">完成度</td><td>{wp.progress}%</td></tr>
-                  <tr><td className="dim">备注</td><td className="sm" style={{ whiteSpace: "pre-wrap" }}>{wp.note || "—"}</td></tr>
                   <tr><td className="dim">创建 / 更新</td><td className="sm">{fmtDT(wp.createdAt)} / {fmtDT(wp.updatedAt)}</td></tr>
                 </tbody>
               </table>
@@ -106,6 +107,13 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
               </div>
             </div>
           ) : null}
+
+          <NotePanel
+            wpId={wp.id}
+            notes={notes}
+            canWrite={Boolean(membership && (user?.isAdmin || membership.role !== "viewer"))}
+            canDeleteOthers={Boolean(user?.isAdmin || membership?.role === "pm")}
+          />
 
           <AttachmentPanel wpId={wp.id} items={attachments.map((a) => ({ id: a.id, filename: a.filename, size: a.size, createdAt: a.createdAt.toISOString(), uploader: a.uploader }))} editable={editable} today={ymdCN(new Date())} />
 
@@ -137,7 +145,6 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
             wp={{
               id: wp.id,
               subject: wp.subject,
-              note: wp.note ?? "",
               statusCode: wp.status.code,
               priorityCode: wp.priority?.code ?? "",
               assigneeId: wp.assignee?.id ?? 0,

@@ -2,23 +2,45 @@ import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 test.describe("工作包属性编辑权限", () => {
-  test("成员可以修改他人负责的工作包属性并写备注", async ({ page }) => {
+  test("成员可以修改他人负责的工作包属性", async ({ page }) => {
     await login(page, "member");
     // WP-0132 负责人是陈默，林岚是普通成员
     await page.goto("/work-packages/14");
     await expect(page.locator('input[name="subject"]')).toBeVisible();
-    // 描述已移除，改为备注
     await expect(page.locator('textarea[name="description"]')).toHaveCount(0);
-    await expect(page.locator('textarea[name="note"]')).toBeVisible();
 
-    await page.fill('textarea[name="note"]', "进展：联调通过，等待甲方确认");
+    // 先置为进行中，再改完成度（未开始的完成度必须为 0）
+    await page.locator('select[name="status"]').selectOption("in_progress");
+    await page.fill('input[name="progress"]', "36");
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 5_000 });
 
     await page.reload();
-    await expect(page.locator('textarea[name="note"]')).toHaveValue("进展：联调通过，等待甲方确认");
-    // 基础信息里能看到备注
-    await expect(page.locator(".card").filter({ hasText: "基础信息" }).first()).toContainText("等待甲方确认");
+    await expect(page.locator('input[name="progress"]')).toHaveValue("36");
+  });
+
+  test("备注可以登记多条并逐条删除", async ({ page }) => {
+    await login(page, "member");
+    await page.goto("/work-packages/14");
+    const panel = page.locator(".card").filter({ hasText: "进展备注" }).first();
+
+    await panel.locator('textarea[name="body"]').fill("第一条：接口已联调");
+    await panel.getByRole("button", { name: "添加备注" }).click();
+    await page.waitForTimeout(900);
+    await panel.locator('textarea[name="body"]').fill("第二条：等待验收");
+    await panel.getByRole("button", { name: "添加备注" }).click();
+    await page.waitForTimeout(900);
+    await page.reload();
+
+    const again = page.locator(".card").filter({ hasText: "进展备注" }).first();
+    await expect(again).toContainText("第一条：接口已联调");
+    await expect(again).toContainText("第二条：等待验收");
+
+    // 删除后只剩一条
+    await again.getByRole("button", { name: "删除" }).first().click();
+    await page.waitForTimeout(1000);
+    await page.reload();
+    await expect(page.locator(".card").filter({ hasText: "进展备注" }).first()).toHaveCount(1);
   });
 
   test("详情页不再有「描述」区块", async ({ page }) => {
@@ -34,10 +56,11 @@ test.describe("工作包属性编辑权限", () => {
     await expect(page.getByText("当前角色只读")).toBeVisible();
   });
 
-  test("服务端同样拒绝观察者保存", async ({ page }) => {
+  test("观察者不能写备注", async ({ page }) => {
     await login(page, "viewer");
     await page.goto("/work-packages/14");
-    // 观察者页面没有表单，直接调用 API 不存在；这里验证页面侧拦截即可
-    await expect(page.locator("form").filter({ has: page.locator('input[name="subject"]') })).toHaveCount(0);
+    const panel = page.locator(".card").filter({ hasText: "进展备注" }).first();
+    await expect(panel).toContainText("只读观察者不能写备注");
+    await expect(panel.locator('textarea[name="body"]')).toHaveCount(0);
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { addTimeEntry, deleteTimeEntry, deleteWpAttachment, uploadWpAttachment, type AttachmentState, type TimeState } from "./actions";
+import { addTimeEntry, addWpNote, deleteTimeEntry, deleteWpAttachment, deleteWpNote, uploadWpAttachment, type AttachmentState, type NoteState, type TimeState } from "./actions";
 
 export function AttachmentPanel({
   wpId,
@@ -104,6 +104,56 @@ export function TimePanel({
         </form>
         {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}
         {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>已登记</div> : null}
+      </div>
+    </div>
+  );
+}
+
+
+export function NotePanel({
+  wpId,
+  notes,
+  canWrite,
+  canDeleteOthers,
+}: {
+  wpId: number;
+  notes: { id: number; body: string; createdAt: string; authorName: string; mine: boolean }[];
+  canWrite: boolean;
+  canDeleteOthers: boolean;
+}) {
+  const [state, action, pending] = useActionState<NoteState, FormData>(addWpNote, {});
+
+  return (
+    <div className="card">
+      <div className="card-head"><div className="card-title">进展备注</div><div className="right"><span className="tiny dim">{notes.length} 条</span></div></div>
+      <div className="card-body" style={{ display: "grid", gap: 10 }}>
+        {notes.length === 0 ? <span className="sm dim">还没有备注。</span> : null}
+        {notes.map((n) => (
+          <div key={n.id} style={{ borderLeft: "2px solid var(--line)", paddingLeft: 10 }}>
+            <div className="sm" style={{ lineHeight: 1.7, whiteSpace: "pre-wrap" }}>{n.body}</div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 2 }}>
+              <span className="tiny dim">{n.authorName} · {n.createdAt}</span>
+              {n.mine || canDeleteOthers ? (
+                <form action={deleteWpNote}>
+                  <input type="hidden" name="noteId" value={n.id} />
+                  <button className="btn btn-ghost btn-sm" type="submit" style={{ padding: "0 6px", height: 22 }}>删除</button>
+                </form>
+              ) : null}
+            </div>
+          </div>
+        ))}
+
+        {canWrite ? (
+          <form action={action} style={{ display: "grid", gap: 6, marginTop: 4 }}>
+            <input type="hidden" name="wpId" value={wpId} />
+            <textarea className="input" name="body" rows={3} placeholder="写点进展，例如：接口已联调通过，等待甲方确认验收时间" />
+            <div className="set-actions">
+              <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "保存中…" : "添加备注"}</button>
+            </div>
+          </form>
+        ) : <span className="tiny dim">只读观察者不能写备注。</span>}
+        {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}
+        {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>备注已添加</div> : null}
       </div>
     </div>
   );

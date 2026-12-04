@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { updateWorkPackage, type UpdateState } from "./actions";
 
 type Draft = {
-  subject: string; note: string; status: string; priority: string;
+  subject: string; status: string; priority: string;
   assigneeId: string; parentId: string; startDate: string; dueDate: string; estimatedHours: string; progress: string; at: number;
 };
 
@@ -21,7 +21,6 @@ export function WpEditor({
   wp: {
     id: number;
     subject: string;
-    note: string;
     statusCode: string;
     priorityCode: string;
     assigneeId: number;
@@ -42,7 +41,7 @@ export function WpEditor({
 
   const initial: Omit<Draft, "at"> = {
     subject: wp.subject,
-    note: wp.note,
+
     status: wp.statusCode,
     priority: wp.priorityCode,
     assigneeId: String(wp.assigneeId),
@@ -189,10 +188,6 @@ export function WpEditor({
           </label>
         </div>
 
-        <label className="field">
-          <span className="field-label">备注（进展）</span>
-          <textarea className="input" name="note" rows={4} placeholder="例如：接口已联调通过，等待甲方确认验收时间" value={form.note} onChange={(e) => set("note", e.target.value)} />
-        </label>
 
         {draftAt ? (
           <div className="tiny dim" style={{ display: "flex", gap: 8, alignItems: "center" }}>

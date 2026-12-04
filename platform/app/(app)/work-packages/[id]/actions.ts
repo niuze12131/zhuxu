@@ -13,7 +13,6 @@ export type UpdateState = { ok?: boolean; error?: string; conflict?: boolean };
 const schema = z.object({
   id: z.coerce.number().int().positive(),
   subject: z.string().trim().min(2, "标题至少 2 个字").max(80),
-  note: z.string().trim().max(1000).optional(),
   status: z.enum(["not_started", "in_progress", "blocked", "done"]),
   priorityCode: z.enum(["high", "mid", "low"]).optional().or(z.literal("")),
   assigneeId: z.coerce.number().int().min(0).default(0),
@@ -87,7 +86,6 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
   const data = {
     subject: d.subject,
     parentId,
-    note: d.note || null,
     statusId: statusRow.id,
     priorityId: priority?.id ?? null,
     assigneeId,
@@ -235,4 +233,69 @@ export async function deleteTimeEntry(formData: FormData): Promise<void> {
 
   await prisma.timeEntry.delete({ where: { id } });
   revalidatePath(`/work-packages/${entry.wpId}`);
+}
+
+/* ---------------- 备注（多条，可删除） ---------------- */
+
+export type NoteState = { ok?: boolean; error?: string };
+
+const noteSchema = z.object({
+  wpId: z.coerce.number().int().positive(),
+  body: z.string().trim().min(2, "备注至少 2 个字").max(500, "备注最多 500 字"),
+});
+
+export async function addWpNote(_prev: NoteState, formData: FormData): Promise<NoteState> {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" };
+
+  const parsed = noteSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
+
+  const wp = await prisma.workPackage.findUnique({ where: { id: parsed.data.wpId }, select: { projectId: true, note: true } });
+  if (!wp) return { error: "工作包不存在" };
+
+  const m = await projectRole(user.id, wp.projectId);
+  if (!m) return { error: "无权访问该项目" };
+  if (!user.isAdmin && m.role === "viewer") return { error: "只读观察者不能写备注" };
+
+  const isFirst = !(await prisma.comment.findFirst({ where: { wpId: parsed.data.wpId }, select: { id: true } }));
+
+  await prisma.$transaction([
+    prisma.comment.create({ data: { wpId: parsed.data.wpId, authorId: user.id, body: parsed.data.body } }),
+    prisma.activity.create({
+      data: { projectId: wp.projectId, actorId: user.id, action: "wp.note", targetType: "work_package", targetId: parsed.data.wpId, summary: "新增进展备注" },
+    }),
+  ]);
+
+  if (isFirst) {
+    await prisma.workPackage.update({ where: { id: parsed.data.wpId }, data: { note: null } });
+  }
+
+  revalidatePath(`/work-packages/${parsed.data.wpId}`);
+  return { ok: true };
+}
+
+export async function deleteWpNote(formData: FormData): Promise<void> {
+  const user = await getSessionUser();
+  if (!user) return;
+  const id = Number(formData.get("noteId"));
+  if (!id) return;
+
+  const note = await prisma.comment.findUnique({ where: { id }, select: { wpId: true, authorId: true } });
+  if (!note?.wpId) return;
+
+  const wp = await prisma.workPackage.findUnique({ where: { id: note.wpId }, select: { projectId: true } });
+  if (!wp) return;
+
+  const m = await projectRole(user.id, wp.projectId);
+  if (!m) { await setFlash("error", "无权访问该项目"); return; }
+  if (!user.isAdmin && m.role === "viewer") { await setFlash("error", "只读观察者不能删除备注"); return; }
+  if (note.authorId !== user.id && !user.isAdmin && m.role !== "pm") {
+    await setFlash("error", "只有作者或项目经理可以删除备注");
+    return;
+  }
+
+  await prisma.comment.delete({ where: { id } });
+  await setFlash("ok", "备注已删除");
+  revalidatePath(`/work-packages/${note.wpId}`);
 }
