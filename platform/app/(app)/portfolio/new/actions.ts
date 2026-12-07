@@ -9,7 +9,7 @@ import { projectCreateSchema } from "@/lib/domain/project-create";
 import { nextProjectCode } from "@/lib/domain/project-code";
 import { projectRoleFor } from "@/lib/domain/roles";
 import { PROJECT_COOKIE } from "@/lib/data/projects";
-import { applyProjectTemplate, type ProjectTemplate } from "@/lib/domain/project-template";
+import { applyProjectTemplate, TEMPLATE_CODE, TEMPLATE_NONE } from "@/lib/domain/project-template";
 
 export type CreateState = { error?: string };
 
@@ -41,7 +41,6 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
   const pmRole = await prisma.role.findUnique({ where: { code: "pm" }, select: { id: true } });
   if (!pmRole) return { error: "缺少项目经理角色，请先初始化字典" };
 
-  const template = d.templateCode as ProjectTemplate;
 
   const start = new Date(`${d.startDate}T00:00:00+08:00`);
   const due = new Date(`${d.dueDate}T00:00:00+08:00`);
@@ -64,7 +63,7 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
             startDate: start,
             dueDate: due,
             managerId: manager.id,
-            templateCode: template,
+            templateCode: d.useTemplate === "1" ? TEMPLATE_CODE : TEMPLATE_NONE,
             warrantyStart: warrantyEnd ? due : null,
             warrantyEnd,
           },
@@ -87,11 +86,13 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
           });
         }
 
-        // 按组织默认模板生成初始阶段（模板配置在这里生效）
-        await applyProjectTemplate(tx, { projectId: project.id, template, start, due, actorId: user.id });
+        // 勾选模板才生成 12 个阶段；不勾选则空项目，之后可自行创建或到「编辑项目」补齐
+        if (d.useTemplate === "1") {
+          await applyProjectTemplate(tx, { projectId: project.id, start, due, actorId: user.id });
+        }
 
         await tx.auditLog.create({
-          data: { actorId: user.id, action: "create_project", targetType: "project", targetId: project.id, detail: `${project.code} ${d.name} · 模板 ${template}` },
+          data: { actorId: user.id, action: "create_project", targetType: "project", targetId: project.id, detail: `${project.code} ${d.name} · 模板 ${d.useTemplate === "1" ? TEMPLATE_CODE : TEMPLATE_NONE}` },
         });
         await tx.activity.create({
           data: { projectId: project.id, actorId: user.id, action: "project.create", targetType: "project", targetId: project.id, summary: `创建项目：${d.name}` },

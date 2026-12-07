@@ -32,17 +32,20 @@ test.describe("P2 体验优化", () => {
     await expect(page.locator(".page-title")).toContainText("编辑项目");
   });
 
-  test("新建项目按组织默认模板生成阶段", async ({ page }) => {
+  test("新建项目勾选模板后生成 12 个阶段", async ({ page }) => {
     await login(page);
     await page.goto("/portfolio/new");
     await expect(page.locator(".page-sub")).toContainText("模板");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("checkbox").check();
+    await expect(page.getByRole("checkbox")).toBeChecked();
     await page.fill('input[name="name"]', "E2E 模板项目");
     await page.fill('input[name="client"]', "某甲方");
     await page.getByRole("button", { name: "创建项目" }).click();
     await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
     await page.goto("/work-packages");
-    await expect(page.locator("tbody")).toContainText("阶段：启动");
-    await expect(page.locator("tbody")).toContainText("阶段：验收");
+    await expect(page.locator("tbody")).toContainText("阶段：01_项目调研");
+    await expect(page.locator("tbody")).toContainText("阶段：12_后期维护");
   });
 
   test("移动端有搜索入口并能打开命令面板", async ({ page }) => {

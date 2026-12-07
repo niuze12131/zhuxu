@@ -8,7 +8,7 @@ import { can } from "@/lib/domain/permissions";
 import { currentProject } from "@/lib/data/work-packages";
 import { EditProjectForm } from "./form";
 import { TemplatePanel } from "./template-panel";
-import { TEMPLATE_LABEL, TEMPLATE_PHASES, type ProjectTemplate } from "@/lib/domain/project-template";
+import { TEMPLATE_LABEL, TEMPLATE_PHASES } from "@/lib/domain/project-template";
 
 import { ymdCN } from "@/lib/date";
 
@@ -69,8 +69,8 @@ export default async function EditProjectPage() {
       <TemplatePanel
         projectId={project.id}
         template={project.templateCode}
-        label={TEMPLATE_LABEL[(project.templateCode as ProjectTemplate) ?? "standard"] ?? project.templateCode}
-        phases={TEMPLATE_PHASES[(project.templateCode as ProjectTemplate) ?? "standard"] ?? []}
+        label={TEMPLATE_LABEL}
+        phases={[...TEMPLATE_PHASES]}
       />
     </div>
   );

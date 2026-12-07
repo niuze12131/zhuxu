@@ -93,7 +93,6 @@ export default async function AdminPage({
                     domain: org?.domain ?? null,
                     timezone: org?.timezone ?? "Asia/Shanghai",
                     locale: org?.locale ?? "zh-CN",
-                    defaultTemplate: org?.defaultTemplate ?? "standard",
                     allowSelfRegister: org?.allowSelfRegister ?? true,
                     weeklyAutoEnabled: org?.weeklyAutoEnabled ?? false,
                     weeklyAutoWeekday: org?.weeklyAutoWeekday ?? 1,

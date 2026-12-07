@@ -1,28 +1,39 @@
 import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
-test.describe("项目模板可选", () => {
-  test("新建项目可选轻量模板，只生成对应阶段", async ({ page }) => {
+test.describe("12 阶段模板", () => {
+  test("不勾选则空项目；勾选后一次性生成 12 个阶段", async ({ page }) => {
     await login(page);
+
+    // 1) 不勾选：创建空项目
     await page.goto("/portfolio/new");
-    await expect(page.locator(".tpl-card")).toHaveCount(3);
-    await page.locator(".tpl-card").filter({ hasText: "轻量" }).click();
-    await page.fill('input[name="name"]', "E2E 轻量模板项目");
+    await expect(page.locator(".tpl-chips")).toContainText("01_项目调研");
+    await expect(page.locator(".tpl-chips")).toContainText("12_后期维护");
+    await page.fill('input[name="name"]', "E2E 空项目");
     await page.fill('input[name="client"]', "某甲方");
     await page.getByRole("button", { name: "创建项目" }).click();
     await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
+    await page.goto("/work-packages");
+    await expect(page.locator("tbody")).not.toContainText("阶段：");
 
+    // 2) 勾选：生成 12 个阶段
+    await page.goto("/portfolio/new");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("checkbox").check();
+    await expect(page.getByRole("checkbox")).toBeChecked();
+    await page.fill('input[name="name"]', "E2E 12阶段项目");
+    await page.fill('input[name="client"]', "某甲方");
+    await page.getByRole("button", { name: "创建项目" }).click();
+    await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
     await page.goto("/work-packages");
     const body = await page.locator("tbody").innerText();
-    expect(body).toContain("阶段：启动");
-    expect(body).toContain("阶段：实施");
-    expect(body).toContain("阶段：验收");
-    expect(body).not.toContain("阶段：设计");
-    expect(body).not.toContain("阶段：采购");
+    for (const name of ["01_项目调研", "06_会议周报", "12_后期维护"]) expect(body).toContain(`阶段：${name}`);
+    await expect(page.locator("tbody tr").filter({ hasText: "阶段：" })).toHaveCount(12);
 
-    // 编辑项目页显示模板并可补齐
+    // 编辑项目页：显示模板并可补齐缺失阶段
     await page.goto("/overview/edit");
-    await expect(page.locator(".card").filter({ hasText: "阶段模板" })).toContainText("当前：轻量");
+    const panel = page.locator(".card").filter({ hasText: "阶段模板" });
+    await expect(panel).toContainText("标准 12 阶段");
     await expect(page.getByRole("button", { name: "补齐缺失阶段" })).toBeVisible();
   });
 });

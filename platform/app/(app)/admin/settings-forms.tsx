@@ -24,7 +24,6 @@ export function OrgForm({
     domain: string | null;
     timezone: string;
     locale: string;
-    defaultTemplate: string;
     allowSelfRegister: boolean;
     weeklyAutoEnabled: boolean;
     weeklyAutoWeekday: number;
@@ -69,14 +68,6 @@ export function OrgForm({
           <select className="select" name="allowSelfRegister" defaultValue={org.allowSelfRegister ? "1" : "0"}>
             <option value="1">允许（注册后待管理员开通）</option>
             <option value="0">关闭（仅邀请加入）</option>
-          </select>
-        </label>
-        <label className="field">
-          <span className="field-label">项目模板默认值</span>
-          <select className="select" name="defaultTemplate" defaultValue={org.defaultTemplate}>
-            <option value="standard">标准（启动 / 设计 / 实施 / 验收）</option>
-            <option value="light">轻量（启动 / 实施 / 验收）</option>
-            <option value="full">完整（启动 / 设计 / 采购 / 实施 / 验收）</option>
           </select>
         </label>
         <label className="field">

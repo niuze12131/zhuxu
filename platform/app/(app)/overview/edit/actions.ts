@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { projectEditSchema } from "@/lib/domain/project-edit";
-import { applyProjectTemplate, TEMPLATE_LABEL, type ProjectTemplate as TemplateCode } from "@/lib/domain/project-template";
+import { applyProjectTemplate } from "@/lib/domain/project-template";
 import { revalidatePath } from "next/cache";
 
 export type EditProjectState = { error?: string };
@@ -72,7 +72,6 @@ export async function addMissingPhases(_prev: EditProjectState, formData: FormDa
   const created = await prisma.$transaction((tx) =>
     applyProjectTemplate(tx, {
       projectId,
-      template: project.templateCode as TemplateCode,
       start: project.startDate,
       due: project.dueDate,
       actorId: user.id,

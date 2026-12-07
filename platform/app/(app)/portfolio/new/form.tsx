@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { createProject, type CreateState } from "./actions";
-import { TEMPLATE_LABEL, TEMPLATE_PHASES, type ProjectTemplate } from "@/lib/domain/project-template";
+import { TEMPLATE_LABEL, TEMPLATE_PHASES } from "@/lib/domain/project-template";
 
 export function CreateProjectForm({
   users,
@@ -14,7 +14,6 @@ export function CreateProjectForm({
   plus90,
   defaultManagerId,
   defaultPmId,
-  defaultTemplate,
 }: {
   users: { id: number; name: string }[];
   pms: { id: number; name: string }[];
@@ -23,10 +22,8 @@ export function CreateProjectForm({
   plus90: string;
   defaultManagerId: number;
   defaultPmId?: number;
-  defaultTemplate: ProjectTemplate;
 }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(createProject, {});
-  const [template, setTemplate] = useState<ProjectTemplate>(defaultTemplate);
 
   return (
     <form action={action} className="set-form">
@@ -84,17 +81,16 @@ export function CreateProjectForm({
           <input className="input" type="date" name="dueDate" defaultValue={plus90} required />
         </label>
         <div className="field" style={{ gridColumn: "1 / -1" }}>
-          <span className="field-label">阶段模板</span>
-          <div className="tpl-grid">
-            {(Object.keys(TEMPLATE_PHASES) as ProjectTemplate[]).map((key) => (
-              <label key={key} className={`tpl-card${template === key ? " is-on" : ""}`}>
-                <input type="radio" name="templateCode" value={key} checked={template === key} onChange={() => setTemplate(key)} />
-                <span className="tpl-name">{TEMPLATE_LABEL[key]}</span>
-                <span className="tpl-phases">{TEMPLATE_PHASES[key].map((p) => `阶段：${p}`).join(" → ")}</span>
-              </label>
-            ))}
+          <span className="field-label">阶段模板：{TEMPLATE_LABEL}</span>
+          <div className="tpl-single">
+            <div className="tpl-chips">
+              {TEMPLATE_PHASES.map((p) => <span key={p} className="badge badge-outline">{p}</span>)}
+            </div>
+            <label className="row" style={{ gap: 8, marginTop: 8, cursor: "pointer" }}>
+              <input type="checkbox" name="useTemplate" value="1" />
+              <span className="sm">创建后生成这 12 个阶段工作包（不勾选则创建空项目，之后自行建阶段或到「编辑项目」里补齐）</span>
+            </label>
           </div>
-          <span className="field-hint">创建后按模板生成阶段工作包；之后可在「编辑项目」里补齐缺失阶段。</span>
         </div>
         <label className="field">
           <span className="field-label">质保到期（可空）</span>

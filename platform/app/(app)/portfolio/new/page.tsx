@@ -7,11 +7,9 @@ import { getSessionUser } from "@/lib/auth";
 import { canCreateProject } from "./actions";
 import { plusDaysCN, ymdCN } from "@/lib/date";
 import { CreateProjectForm } from "./form";
-import { TEMPLATE_LABEL, type ProjectTemplate } from "@/lib/domain/project-template";
+import { TEMPLATE_LABEL } from "@/lib/domain/project-template";
 
 export default async function NewProjectPage() {
-  const org = await prisma.organization.findUnique({ where: { id: 1 }, select: { defaultTemplate: true } });
-  const template = (org?.defaultTemplate ?? "standard") as ProjectTemplate;
   const user = await getSessionUser();
   if (!user) redirect("/login");
   if (!(await canCreateProject(user.id))) redirect("/portfolio?denied=create");
@@ -32,14 +30,14 @@ export default async function NewProjectPage() {
             <Link href="/portfolio" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 项目总览</Link>
             新建项目
           </h1>
-          <div className="page-sub">在下方选择阶段模板（默认取组织配置：{TEMPLATE_LABEL[template]}）<br />需要指定项目经理与项目负责人；项目角色由账号的全局角色决定</div>
+          <div className="page-sub">可选使用「{TEMPLATE_LABEL}」模板一次生成 12 个阶段，或创建空项目自行搭建<br />需要指定项目经理与项目负责人；项目角色由账号的全局角色决定</div>
         </div>
       </div>
 
       <div className="card form-page">
         <div className="card-head"><div className="card-title">基本信息</div></div>
         <div className="card-body">
-          <CreateProjectForm defaultTemplate={template}
+          <CreateProjectForm
             users={users}
             pms={pms}
             year={year}

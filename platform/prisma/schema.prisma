@@ -146,7 +146,7 @@ model Project {
   warrantyOwnerId   Int?
   warrantySla       String?
   serviceEndDate    DateTime?
-  /// 建项目时使用的阶段模板（light/standard/full）
+  /// 建项目时是否使用 12 阶段模板（twelve / none）
   templateCode      String    @default("standard")
   baselineVersion   Int       @default(1)
   baselineCreatedAt DateTime?

@@ -14,7 +14,7 @@ export function TemplatePanel({ projectId, template, label, phases }: { projectI
       </div>
       <div className="card-body">
         <p className="sm dim" style={{ lineHeight: 1.9 }}>
-          该项目创建时使用「{label}」模板。如果阶段工作包被删掉了，可以在这里补齐；不会重复创建已有阶段。
+          当前模板：{label}。可以随时补齐缺失的阶段工作包；不会重复创建已有阶段。
         </p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 6 }}>
           {phases.map((p) => <span key={p} className="badge badge-outline">阶段：{p}</span>)}

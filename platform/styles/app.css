@@ -2825,3 +2825,7 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .matrix-cell.is-high { background: color-mix(in srgb, var(--red) 15%, var(--paper)); }
 .matrix-cell:hover { border-color: color-mix(in srgb, var(--text) 30%, var(--line)); }
 .matrix-cell.is-on { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent); }
+
+/* ---------- 平台：12 阶段模板 ---------- */
+.tpl-single { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); padding: 10px 12px; }
+.tpl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
