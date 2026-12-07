@@ -31,11 +31,12 @@ test.describe("工作台与到期提醒一致", () => {
     await page.getByRole("button", { name: "创建项目" }).click();
     await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
 
-    // 工作台
+    // 工作台：只显示数量，不再铺明细
     await page.goto("/dashboard");
-    const card = page.locator(".card").filter({ hasText: "即将到期" });
-    await expect(card).toContainText("E2E 提醒任务");
-    await expect(card).toContainText("E2E 提醒项目");
+    const kpi = page.locator(".kpi").filter({ hasText: "7 天内到期" });
+    await expect(kpi).toBeVisible();
+    await expect(kpi.locator(".kpi-value b")).not.toHaveText("0");
+    await expect(page.locator(".card").filter({ hasText: "即将到期" })).toHaveCount(0);
 
     // 到期提醒
     await page.goto("/reminders");

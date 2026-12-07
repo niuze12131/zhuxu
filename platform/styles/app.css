@@ -2912,3 +2912,31 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 @media (max-width: 900px) {
   .rem-project { display: none; }
 }
+
+/* ---------- 平台：工作台 ---------- */
+.kpi-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.kpi-link { text-decoration: none; color: inherit; transition: border-color .12s, transform .12s; }
+.kpi-link:hover { border-color: color-mix(in srgb, var(--text) 24%, var(--line)); transform: translateY(-1px); }
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.dash-todo { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line-3); }
+.dash-todo:last-child { border-bottom: 0; }
+.dash-todo-main { flex: 1; min-width: 0; }
+.dash-progress { width: 90px; height: 6px; border-radius: 3px; background: var(--canvas-2); overflow: hidden; flex: none; }
+.dash-progress i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+.dash-project { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line-3); }
+.dash-project:last-child { border-bottom: 0; }
+.dash-project-name { flex: 1; min-width: 0; }
+.dash-pending { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); text-decoration: none; color: inherit; background: var(--paper); }
+.dash-pending:hover { border-color: var(--brand); }
+.dash-pending b { font-size: 16px; color: var(--text); }
+.dash-arrow { margin-left: auto; color: var(--text-4); }
+.dash-feed { display: flex; gap: 9px; padding: 9px 16px; border-bottom: 1px solid var(--line-3); }
+.dash-feed:last-child { border-bottom: 0; }
+.dash-feed-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); margin-top: 6px; flex: none; }
+@media (max-width: 1100px) {
+  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .kpi-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
