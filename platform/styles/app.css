@@ -2900,3 +2900,15 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
   .tpl-step:nth-child(2n)::after { display: none; }
   .tpl-step::after { display: none; }
 }
+
+/* ---------- 平台：提醒行的项目列 ---------- */
+.rem-project {
+  flex: none;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .rem-project { display: none; }
+}

@@ -82,6 +82,12 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
 
       <div className="card">
         <div className="card-body" style={{ padding: 0 }}>
+          {all.length > 0 && all.every((r) => !isVisible(r)) ? (
+            <div className="empty-state" style={{ padding: "24px 16px" }}>
+              <h3>当前 {all.length} 条都已忽略</h3>
+              <p>切到「全部」可以恢复忽略的提醒。</p>
+            </div>
+          ) : null}
           {BUCKET_ORDER.map((key) => {
             const rows = buckets.get(key)!.filter(isVisible);
             if (!rows.length) return null;
@@ -99,8 +105,9 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
                     <span className={`badge ${KIND_BADGE[r.kind] ?? "badge-gray"}`}>{KIND_LABEL[r.kind] ?? r.kind}</span>
                     <div className="rem-main">
                       <Link className="sm strong" href={r.link}>{r.title}</Link>
-                      <div className="tiny dim">{r.id} · {r.projectName}{r.ownerName ? ` · ${r.ownerName}` : ""}</div>
+                      <div className="tiny dim">{r.id}{r.ownerName ? ` · ${r.ownerName}` : ""}</div>
                     </div>
+                    <span className="badge badge-outline rem-project" title={r.projectName}>{r.projectName}</span>
                     <form action={ackMap.has(keyOf(r)) ? restoreReminder : ignoreReminder}>
                       <input type="hidden" name="key" value={keyOf(r)} />
                       <button className="btn btn-ghost btn-sm" type="submit" style={{ flex: "none" }}>
