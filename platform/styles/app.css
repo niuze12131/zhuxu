@@ -2757,3 +2757,9 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 }
 .link-btn:hover { color: var(--brand); text-decoration: underline; }
 .link-btn:disabled { opacity: .6; cursor: default; }
+
+/* ---------- 平台：移动端搜索入口 ---------- */
+.topbar-search-btn { display: none; }
+@media (max-width: 900px) {
+  .topbar-search-btn { display: inline-flex; }
+}

@@ -64,6 +64,9 @@ export function NotificationBell() {
             <button className="btn btn-quiet btn-sm" onClick={markAll} disabled={!unread}>全部已读</button>
           </div>
           {items.length === 0 ? <div className="pal-empty">暂无通知</div> : null}
+          <div style={{ borderTop: "1px solid var(--line)", padding: "8px 12px" }}>
+            <a className="sm" href="/reminders">查看全部到期提醒 →</a>
+          </div>
           {items.map((i) => (
             <button key={i.id} className={`notify-item${i.readAt ? " is-read" : ""}`} onClick={() => openItem(i)} style={{ width: "100%", textAlign: "left", background: "transparent", border: 0, cursor: "pointer" }}>
               <span className="dot" />

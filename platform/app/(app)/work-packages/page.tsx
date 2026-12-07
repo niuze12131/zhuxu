@@ -48,7 +48,7 @@ export default async function WorkPackagesPage({
           <h1 className="page-title">
             工作包 <span className="badge badge-outline" style={{ fontWeight: 500 }}>共 {data.total} 条</span>
           </h1>
-          <div className="page-sub">{project.name} · 服务端分页 · 每页 {data.size} · 最多 500（浏览器层虚拟化）</div>
+          <div className="page-sub">{project.name} · 服务端分页 · 每页 {data.size} 个顶层条目（子项随父项展示）· 最多 500</div>
         </div>
         <div className="page-actions">
           <ViewsMenu
@@ -129,7 +129,7 @@ export default async function WorkPackagesPage({
           </tbody>
         </table>
         <div className="table-foot">
-          <span>共 {data.total} 条 · 第 {data.page} / {data.pageCount} 页</span>
+          <span>共 {data.total} 条 · 第 {data.page} / {data.pageCount} 页（按顶层条目分页，子项跟随父项）</span>
           <div className="pager" style={{ marginLeft: "auto" }}>
             {Array.from({ length: data.pageCount }).map((_, i) => {
               const p = i + 1;

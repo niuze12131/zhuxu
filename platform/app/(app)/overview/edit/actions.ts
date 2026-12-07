@@ -16,7 +16,7 @@ export async function saveProject(_prev: EditProjectState, formData: FormData): 
   if (!projectId) return { error: "缺少项目" };
 
   const membership = await projectRole(user.id, projectId);
-  if (!membership || !can(membership.role, "project.editInfo", { isAdmin: user.isAdmin })) {
+  if (!user.isAdmin && (!membership || !can(membership.role, "project.editInfo", { isAdmin: user.isAdmin }))) {
     return { error: "只有项目经理可以修改项目信息" };
   }
 

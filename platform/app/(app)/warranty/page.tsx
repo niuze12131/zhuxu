@@ -3,11 +3,17 @@ export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/db";
 import { warrantyState } from "@/lib/data/portfolio";
 import { getSessionUser } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 import { scopedProjectIds } from "@/lib/data/scope";
 import { fmtYMD } from "@/lib/format";
+import { WarrantyEditLink } from "./edit-link";
 
 export default async function WarrantyPage() {
   const user = await getSessionUser();
+  const memberships = user
+    ? await prisma.projectMember.findMany({ where: { userId: user.id }, select: { projectId: true, role: { select: { code: true } } } })
+    : [];
+  const roleOf = new Map(memberships.map((m) => [m.projectId, m.role.code]));
   const ids = user ? await scopedProjectIds(user.id, user.isAdmin) : [];
   const projects = await prisma.project.findMany({
     where: {
@@ -36,7 +42,7 @@ export default async function WarrantyPage() {
         <div className="card-head"><div className="card-title">质保台账</div></div>
         <div className="card-body" style={{ padding: 0 }}>
           <table className="data">
-            <thead><tr><th style={{ width: 100 }}>编号</th><th>项目</th><th style={{ width: 96 }} className="col-num">质保到期</th><th style={{ width: 110 }}>状态</th></tr></thead>
+            <thead><tr><th style={{ width: 100 }}>编号</th><th>项目</th><th style={{ width: 96 }} className="col-num">质保到期</th><th style={{ width: 110 }}>状态</th><th style={{ width: 110 }}>操作</th></tr></thead>
             <tbody>
               {projects.map((p) => {
                 const s = warrantyState(p.warrantyEnd);
@@ -46,10 +52,20 @@ export default async function WarrantyPage() {
                     <td>{p.name}<div className="tiny dim">{p.warrantySla ?? "—"}</div></td>
                     <td className="col-num sm dim">{p.warrantyEnd ? fmtYMD(p.warrantyEnd) : "—"}</td>
                     <td><span className={`badge ${s.badge}`}>{s.label}</span></td>
+                    <td>
+                      {(() => {
+                        const role = roleOf.get(p.id);
+                        return user?.isAdmin || (role && can(role as Parameters<typeof can>[0], "project.editInfo", { isAdmin: user?.isAdmin })) ? (
+                          <WarrantyEditLink projectId={p.id} name={p.name} />
+                        ) : (
+                          <span className="tiny dim">无编辑权限</span>
+                        );
+                      })()}
+                    </td>
                   </tr>
                 );
               })}
-              {projects.length === 0 ? <tr><td colSpan={4} className="sm dim">你参与的项目暂无质保信息</td></tr> : null}
+              {projects.length === 0 ? <tr><td colSpan={5} className="sm dim">你参与的项目暂无质保信息</td></tr> : null}
             </tbody>
           </table>
         </div>

@@ -73,6 +73,9 @@ export function BulkBar() {
     location.reload();
   }
 
+  // 没有选择、也没有撤销/提示时不占位
+  if (selected.length === 0 && !undo && !msg) return null;
+
   return (
     <div className="toolbar" style={{ display: "flex", alignItems: "center", gap: 8 }}>
       <span className="tiny dim">已选 {selected.length} 项</span>

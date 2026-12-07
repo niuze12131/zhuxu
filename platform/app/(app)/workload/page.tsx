@@ -30,6 +30,7 @@ export default async function WorkloadPage() {
           <div className="page-sub">
             跨项目 · 按工作包计划工时均摊到自然周 · 产能 {capacity} h/周/人 · 本周合计 {weekTotal} h · 超载 {overloaded} 人
           </div>
+          <div className="tiny dim" style={{ marginTop: 6 }}>口径：只统计已填写「预估工时」且未删除的工作包；按计划起止日把工时均摊到工作日，产能按 40 小时/周。</div>
         </div>
       </div>
 

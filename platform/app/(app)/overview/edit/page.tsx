@@ -19,7 +19,7 @@ export default async function EditProjectPage() {
   if (!current) redirect("/portfolio");
 
   const membership = await projectRole(user.id, current.id);
-  if (!membership || !can(membership.role, "project.editInfo", { isAdmin: user.isAdmin })) {
+  if (!user.isAdmin && (!membership || !can(membership.role, "project.editInfo", { isAdmin: user.isAdmin }))) {
     redirect("/overview?denied=edit");
   }
 

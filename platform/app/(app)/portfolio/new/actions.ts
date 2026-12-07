@@ -9,6 +9,7 @@ import { projectCreateSchema } from "@/lib/domain/project-create";
 import { nextProjectCode } from "@/lib/domain/project-code";
 import { projectRoleFor } from "@/lib/domain/roles";
 import { PROJECT_COOKIE } from "@/lib/data/projects";
+import { applyProjectTemplate, type ProjectTemplate } from "@/lib/domain/project-template";
 
 export type CreateState = { error?: string };
 
@@ -39,6 +40,9 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
 
   const pmRole = await prisma.role.findUnique({ where: { code: "pm" }, select: { id: true } });
   if (!pmRole) return { error: "缺少项目经理角色，请先初始化字典" };
+
+  const org = await prisma.organization.findUnique({ where: { id: 1 }, select: { defaultTemplate: true } });
+  const template = (org?.defaultTemplate ?? "standard") as ProjectTemplate;
 
   const start = new Date(`${d.startDate}T00:00:00+08:00`);
   const due = new Date(`${d.dueDate}T00:00:00+08:00`);
@@ -83,8 +87,11 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
           });
         }
 
+        // 按组织默认模板生成初始阶段（模板配置在这里生效）
+        await applyProjectTemplate(tx, { projectId: project.id, template, start, due, actorId: user.id });
+
         await tx.auditLog.create({
-          data: { actorId: user.id, action: "create_project", targetType: "project", targetId: project.id, detail: `${project.code} ${d.name}` },
+          data: { actorId: user.id, action: "create_project", targetType: "project", targetId: project.id, detail: `${project.code} ${d.name} · 模板 ${template}` },
         });
         await tx.activity.create({
           data: { projectId: project.id, actorId: user.id, action: "project.create", targetType: "project", targetId: project.id, summary: `创建项目：${d.name}` },
