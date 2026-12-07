@@ -7,6 +7,8 @@ import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { currentProject } from "@/lib/data/work-packages";
 import { EditProjectForm } from "./form";
+import { TemplatePanel } from "./template-panel";
+import { TEMPLATE_LABEL, TEMPLATE_PHASES, type ProjectTemplate } from "@/lib/domain/project-template";
 
 import { ymdCN } from "@/lib/date";
 
@@ -27,7 +29,7 @@ export default async function EditProjectPage() {
     where: { id: current.id },
     select: {
       id: true, code: true, name: true, client: true, status: true, health: true,
-      startDate: true, dueDate: true, warrantyStart: true, warrantyEnd: true, warrantySla: true,
+      startDate: true, dueDate: true, warrantyStart: true, warrantyEnd: true, warrantySla: true, templateCode: true,
     },
   });
   if (!project) redirect("/portfolio");
@@ -63,6 +65,13 @@ export default async function EditProjectPage() {
           />
         </div>
       </div>
+
+      <TemplatePanel
+        projectId={project.id}
+        template={project.templateCode}
+        label={TEMPLATE_LABEL[(project.templateCode as ProjectTemplate) ?? "standard"] ?? project.templateCode}
+        phases={TEMPLATE_PHASES[(project.templateCode as ProjectTemplate) ?? "standard"] ?? []}
+      />
     </div>
   );
 }

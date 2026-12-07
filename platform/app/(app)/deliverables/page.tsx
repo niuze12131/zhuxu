@@ -47,6 +47,7 @@ export default async function DeliverablesPage() {
                 <th style={{ width: 90 }}>应交付</th>
                 <th style={{ width: 80 }}>状态</th>
                 <th style={{ width: 90 }} className="col-num">验收日期</th>
+                <th style={{ width: 64 }} className="col-num">材料</th>
               </tr>
             </thead>
             <tbody>
@@ -63,6 +64,7 @@ export default async function DeliverablesPage() {
                     <td className="sm dim">{fmtYMD(d.plannedDate)}</td>
                     <td><span className={`badge ${st.badge}`}>{st.label}</span></td>
                     <td className="col-num sm">{d.acceptedAt ? fmtYMD(d.acceptedAt) : "—"}</td>
+                    <td className="col-num sm">{d._count?.documents ?? 0}</td>
                   </tr>
                 );
               })}

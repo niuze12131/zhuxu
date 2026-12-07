@@ -20,6 +20,10 @@ model Organization {
   timezone          String   @default("Asia/Shanghai")
   locale            String   @default("zh-CN")
   defaultTemplate   String   @default("standard")
+  /// 周报自动生成：开关 / 周几（1=周一）/ 时间（HH:mm，东八区）
+  weeklyAutoEnabled Boolean  @default(false)
+  weeklyAutoWeekday Int      @default(1)
+  weeklyAutoTime    String   @default("08:00")
   defaultSkin       String   @default("pixel")
   // 是否允许登录页自助注册（注册后为待开通状态，需管理员启用）
   allowSelfRegister Boolean  @default(true)
@@ -142,6 +146,8 @@ model Project {
   warrantyOwnerId   Int?
   warrantySla       String?
   serviceEndDate    DateTime?
+  /// 建项目时使用的阶段模板（light/standard/full）
+  templateCode      String    @default("standard")
   baselineVersion   Int       @default(1)
   baselineCreatedAt DateTime?
   baselineReason    String?
@@ -374,6 +380,7 @@ model Deliverable {
   project     Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
   workPackage WorkPackage        @relation(fields: [workPackageId], references: [id], onDelete: Cascade)
   records     AcceptanceRecord[]
+  documents   DeliverableDocument[]
 
   @@index([projectId, status])
   @@index([projectId, plannedDate])
@@ -411,6 +418,7 @@ model VulnRecord {
   ownerId      Int
   foundAt      DateTime
   dueAt        DateTime
+  closedAt     DateTime?
   retestResult String?
   description  String
   plan         String?
@@ -465,8 +473,9 @@ model Document {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  attachments Attachment[]
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  attachments  Attachment[]
+  deliverables DeliverableDocument[]
 
   @@index([projectId, category])
 }
@@ -726,4 +735,18 @@ model ImportJob {
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId, createdAt])
+}
+
+/// 交付物与文档库的关联（验收支撑材料）
+model DeliverableDocument {
+  id            Int      @id @default(autoincrement())
+  deliverableId Int
+  documentId    Int
+  createdAt     DateTime @default(now())
+
+  deliverable Deliverable @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  document    Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([deliverableId, documentId])
+  @@index([documentId])
 }

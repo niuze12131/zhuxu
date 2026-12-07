@@ -26,6 +26,9 @@ export function OrgForm({
     locale: string;
     defaultTemplate: string;
     allowSelfRegister: boolean;
+    weeklyAutoEnabled: boolean;
+    weeklyAutoWeekday: number;
+    weeklyAutoTime: string;
   };
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveOrganization, {});
@@ -71,10 +74,27 @@ export function OrgForm({
         <label className="field">
           <span className="field-label">项目模板默认值</span>
           <select className="select" name="defaultTemplate" defaultValue={org.defaultTemplate}>
-            <option value="standard">标准（阶段 + 任务）</option>
-            <option value="light">轻量（仅任务）</option>
-            <option value="full">完整（含里程碑与验收）</option>
+            <option value="standard">标准（启动 / 设计 / 实施 / 验收）</option>
+            <option value="light">轻量（启动 / 实施 / 验收）</option>
+            <option value="full">完整（启动 / 设计 / 采购 / 实施 / 验收）</option>
           </select>
+        </label>
+        <label className="field">
+          <span className="field-label">自动生成周报</span>
+          <select className="select" name="weeklyAutoEnabled" defaultValue={org.weeklyAutoEnabled ? "1" : "0"}>
+            <option value="0">关闭</option>
+            <option value="1">每周自动生成</option>
+          </select>
+        </label>
+        <label className="field">
+          <span className="field-label">生成日（东八区）</span>
+          <select className="select" name="weeklyAutoWeekday" defaultValue={String(org.weeklyAutoWeekday)}>
+            {["周一","周二","周三","周四","周五","周六","周日"].map((label, i) => <option key={label} value={i + 1}>{label}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span className="field-label">生成时间</span>
+          <input className="input" type="time" name="weeklyAutoTime" defaultValue={org.weeklyAutoTime} />
         </label>
       </div>
 

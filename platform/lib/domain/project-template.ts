@@ -21,7 +21,7 @@ export const TEMPLATE_PHASES: Record<ProjectTemplate, string[]> = {
  */
 export async function applyProjectTemplate(
   tx: Prisma.TransactionClient,
-  opts: { projectId: number; template: ProjectTemplate; start: Date; due: Date; actorId: number },
+  opts: { projectId: number; template: ProjectTemplate; start: Date; due: Date; actorId: number; onlyMissing?: boolean },
 ): Promise<number> {
   const phases = TEMPLATE_PHASES[opts.template] ?? TEMPLATE_PHASES.standard;
   const [phaseType, status] = await Promise.all([
@@ -29,6 +29,13 @@ export async function applyProjectTemplate(
     tx.wpStatus.findFirst({ where: { code: "not_started" }, select: { id: true } }),
   ]);
   if (!phaseType || !status) return 0;
+
+  const existing = opts.onlyMissing
+    ? new Set(
+        (await tx.workPackage.findMany({ where: { projectId: opts.projectId, deletedAt: null, code: { startsWith: "WP-" } }, select: { subject: true } }))
+          .map((r) => r.subject.replace(/^阶段：/, "")),
+      )
+    : new Set<string>();
 
   const codes = (await tx.workPackage.findMany({ where: { code: { startsWith: "WP-" } }, select: { code: true } })).map((r) => r.code);
   const seqs = codes.map((c) => Number(/^WP-(\d{1,6})$/.exec(c)?.[1] ?? 0));
@@ -40,6 +47,7 @@ export async function applyProjectTemplate(
 
   let created = 0;
   for (let i = 0; i < phases.length; i++) {
+    if (existing.has(phases[i])) continue;
     const from = new Date(opts.start.getTime() + per * i);
     const to = new Date(i === phases.length - 1 ? opts.due.getTime() : opts.start.getTime() + per * (i + 1) - dayMs);
     next += 1;
@@ -67,7 +75,7 @@ export async function applyProjectTemplate(
         action: "project.template",
         targetType: "project",
         targetId: opts.projectId,
-        summary: `按「${TEMPLATE_LABEL[opts.template]}」模板生成 ${created} 个阶段`,
+        summary: `${opts.onlyMissing ? "补齐" : "按"}「${TEMPLATE_LABEL[opts.template]}」模板${opts.onlyMissing ? "补齐" : "生成"} ${created} 个阶段`,
       },
     });
   }

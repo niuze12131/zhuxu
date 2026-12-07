@@ -10,6 +10,7 @@ export const projectCreateSchema = z
     health: z.enum(["normal", "at_risk", "critical"]),
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "开始日期格式为 YYYY-MM-DD"),
     dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "计划完成日期格式为 YYYY-MM-DD"),
+    templateCode: z.enum(["light", "standard", "full"]).default("standard"),
     warrantyEnd: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "质保到期格式为 YYYY-MM-DD")

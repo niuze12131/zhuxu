@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { createProject, type CreateState } from "./actions";
+import { TEMPLATE_LABEL, TEMPLATE_PHASES, type ProjectTemplate } from "@/lib/domain/project-template";
 
 export function CreateProjectForm({
   users,
@@ -13,6 +14,7 @@ export function CreateProjectForm({
   plus90,
   defaultManagerId,
   defaultPmId,
+  defaultTemplate,
 }: {
   users: { id: number; name: string }[];
   pms: { id: number; name: string }[];
@@ -21,8 +23,10 @@ export function CreateProjectForm({
   plus90: string;
   defaultManagerId: number;
   defaultPmId?: number;
+  defaultTemplate: ProjectTemplate;
 }) {
   const [state, action, pending] = useActionState<CreateState, FormData>(createProject, {});
+  const [template, setTemplate] = useState<ProjectTemplate>(defaultTemplate);
 
   return (
     <form action={action} className="set-form">
@@ -79,6 +83,19 @@ export function CreateProjectForm({
           <span className="field-label">计划完成<span className="req">*</span></span>
           <input className="input" type="date" name="dueDate" defaultValue={plus90} required />
         </label>
+        <div className="field" style={{ gridColumn: "1 / -1" }}>
+          <span className="field-label">阶段模板</span>
+          <div className="tpl-grid">
+            {(Object.keys(TEMPLATE_PHASES) as ProjectTemplate[]).map((key) => (
+              <label key={key} className={`tpl-card${template === key ? " is-on" : ""}`}>
+                <input type="radio" name="templateCode" value={key} checked={template === key} onChange={() => setTemplate(key)} />
+                <span className="tpl-name">{TEMPLATE_LABEL[key]}</span>
+                <span className="tpl-phases">{TEMPLATE_PHASES[key].map((p) => `阶段：${p}`).join(" → ")}</span>
+              </label>
+            ))}
+          </div>
+          <span className="field-hint">创建后按模板生成阶段工作包；之后可在「编辑项目」里补齐缺失阶段。</span>
+        </div>
         <label className="field">
           <span className="field-label">质保到期（可空）</span>
           <input className="input" type="date" name="warrantyEnd" />

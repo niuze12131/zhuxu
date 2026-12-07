@@ -66,6 +66,10 @@ test.describe("台账与权限", () => {
     await page.goto("/risks");
     expect(await page.locator("tbody tr").count()).toBeGreaterThanOrEqual(6);
     await expect(page.locator("h1.page-title")).toContainText("风险登记");
-    await expect(page.locator(".card-title")).toContainText(["概率 × 影响"]);
+
+    // 矩阵是独立视图：25 个格子 + 未定级区
+    await page.goto("/risks?view=matrix");
+    await expect(page.locator(".matrix-cell")).toHaveCount(25);
+    await expect(page.locator(".matrix-cell").filter({ has: page.locator("b") }).first()).toBeVisible();
   });
 });

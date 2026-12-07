@@ -16,6 +16,7 @@ export default async function DocDetail({ params }: { params: Promise<{ id: stri
     where: { id: Number(id) },
     select: {
       id: true, projectId: true, title: true, category: true, version: true, body: true, createdAt: true, deletedAt: true,
+      deliverables: { orderBy: { id: "asc" }, select: { id: true, deliverable: { select: { id: true, title: true, status: true } } } },
       attachments: { orderBy: { createdAt: "desc" }, select: { id: true, filename: true, mimeType: true, size: true, createdAt: true, version: true, supersedesId: true } },
     },
   });
@@ -43,6 +44,20 @@ export default async function DocDetail({ params }: { params: Promise<{ id: stri
               <div className="card-head"><div className="card-title">正文</div></div>
               <div className="card-body">
                 <pre className="doc-body">{doc.body}</pre>
+              </div>
+            </div>
+          ) : null}
+
+          {doc.deliverables.length > 0 ? (
+            <div className="card">
+              <div className="card-head"><div className="card-title">所属交付物</div></div>
+              <div className="card-body" style={{ display: "grid", gap: 6 }}>
+                {doc.deliverables.map((x) => (
+                  <div key={x.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <a className="sm" href={`/deliverables/${x.deliverable.id}`} style={{ flex: 1 }}>{x.deliverable.title}</a>
+                    <span className="badge badge-outline">{x.deliverable.status}</span>
+                  </div>
+                ))}
               </div>
             </div>
           ) : null}

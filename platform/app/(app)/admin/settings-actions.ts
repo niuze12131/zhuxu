@@ -24,6 +24,9 @@ const orgSchema = z.object({
   locale: z.string().trim().min(2).max(20),
   defaultTemplate: z.enum(["standard", "light", "full"]),
   allowSelfRegister: z.enum(["0", "1"]),
+  weeklyAutoEnabled: z.enum(["0", "1"]).default("0"),
+  weeklyAutoWeekday: z.coerce.number().int().min(1).max(7).default(1),
+  weeklyAutoTime: z.string().regex(/^\d{2}:\d{2}$/, "时间格式为 HH:mm").default("08:00"),
 });
 
 export async function saveOrganization(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
@@ -42,6 +45,9 @@ export async function saveOrganization(_prev: SettingsState, formData: FormData)
     locale: d.locale,
     defaultTemplate: d.defaultTemplate,
     allowSelfRegister: d.allowSelfRegister === "1",
+    weeklyAutoEnabled: d.weeklyAutoEnabled === "1",
+    weeklyAutoWeekday: d.weeklyAutoWeekday,
+    weeklyAutoTime: d.weeklyAutoTime,
   };
   await prisma.organization.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
   await prisma.auditLog.create({ data: { actorId: user.id, action: "update_organization", targetType: "organization", targetId: 1, detail: d.name } });

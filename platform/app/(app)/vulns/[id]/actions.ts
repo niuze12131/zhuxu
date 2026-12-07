@@ -32,7 +32,7 @@ export async function closeVuln(_prev: CloseState, formData: FormData): Promise<
   if (!can(membership.role, "vuln.close", { isAdmin: user.isAdmin })) return { error: "仅项目经理可关闭漏洞" };
 
   await prisma.$transaction([
-    prisma.vulnRecord.update({ where: { id }, data: { status: "closed", retestResult } }),
+    prisma.vulnRecord.update({ where: { id }, data: { status: "closed", retestResult, closedAt: new Date() } }),
     prisma.activity.create({
       data: { projectId: vuln.projectId, actorId: user.id, action: "vuln.close", targetType: "vuln", targetId: id, summary: `关闭漏洞 ${vuln.code}，复测结论：${retestResult.slice(0, 40)}` },
     }),
@@ -129,7 +129,7 @@ export async function acceptVuln(_prev: VulnEditState, formData: FormData): Prom
   if (!m || !can(m.role, "vuln.close", { isAdmin: user.isAdmin })) return { error: "当前角色不能接受风险" };
 
   await prisma.$transaction([
-    prisma.vulnRecord.update({ where: { id }, data: { status: "accepted", plan: reason } }),
+    prisma.vulnRecord.update({ where: { id }, data: { status: "accepted", plan: reason, closedAt: new Date() } }),
     prisma.activity.create({ data: { projectId: v.projectId, actorId: user.id, action: "vuln.accept", targetType: "vuln", targetId: id, summary: `风险接受：${v.code}` } }),
     prisma.auditLog.create({ data: { actorId: user.id, action: "accept_vuln_risk", targetType: "vuln", targetId: id, detail: reason.slice(0, 80) } }),
   ]);

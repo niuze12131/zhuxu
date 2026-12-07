@@ -41,8 +41,7 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
   const pmRole = await prisma.role.findUnique({ where: { code: "pm" }, select: { id: true } });
   if (!pmRole) return { error: "缺少项目经理角色，请先初始化字典" };
 
-  const org = await prisma.organization.findUnique({ where: { id: 1 }, select: { defaultTemplate: true } });
-  const template = (org?.defaultTemplate ?? "standard") as ProjectTemplate;
+  const template = d.templateCode as ProjectTemplate;
 
   const start = new Date(`${d.startDate}T00:00:00+08:00`);
   const due = new Date(`${d.dueDate}T00:00:00+08:00`);
@@ -65,6 +64,7 @@ export async function createProject(_prev: CreateState, formData: FormData): Pro
             startDate: start,
             dueDate: due,
             managerId: manager.id,
+            templateCode: template,
             warrantyStart: warrantyEnd ? due : null,
             warrantyEnd,
           },

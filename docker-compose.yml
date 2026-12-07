@@ -77,6 +77,21 @@ services:
     volumes:
       - ./platform/data:/app/data
 
+  # 周报定时生成（每分钟检查一次组织配置，东八区）
+  scheduler:
+    image: ${APP_IMAGE:-zhuxu-platform:latest}
+    pull_policy: missing
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      WEEKLY_CHECK_MS: "${WEEKLY_CHECK_MS:-60000}"
+    command: ["node", "scripts/weekly-cron.mjs"]
+    volumes:
+      - ./platform/data:/app/data
+
   cleanup:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     pull_policy: missing

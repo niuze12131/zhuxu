@@ -179,3 +179,79 @@ export async function voidDeliverable(formData: FormData): Promise<void> {
   revalidatePath(`/deliverables/${id}`);
   revalidatePath("/deliverables");
 }
+
+/* ---------------- 验收支撑材料（文档库关联） ---------------- */
+
+export type MaterialState = { ok?: boolean; error?: string };
+
+async function docLinkGuard(deliverableId: number, documentId: number) {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" as const };
+  const d = await prisma.deliverable.findUnique({ where: { id: deliverableId }, select: { projectId: true } });
+  if (!d) return { error: "交付物不存在" as const };
+  const m = await projectRole(user.id, d.projectId);
+  if (!m || !can(m.role, "acceptance.record", { isAdmin: user.isAdmin })) return { error: "当前角色不能维护支撑材料" as const };
+  const doc = await prisma.document.findFirst({ where: { id: documentId, projectId: d.projectId, deletedAt: null }, select: { id: true } });
+  if (!doc) return { error: "文档不存在或不属于当前项目" as const };
+  return { user, deliverable: d };
+}
+
+export async function linkDocument(_prev: MaterialState, formData: FormData): Promise<MaterialState> {
+  const deliverableId = Number(formData.get("deliverableId"));
+  const documentId = Number(formData.get("documentId"));
+  if (!deliverableId || !documentId) return { error: "请选择文档" };
+  const g = await docLinkGuard(deliverableId, documentId);
+  if ("error" in g) return { error: g.error ?? "操作未生效" };
+
+  await prisma.deliverableDocument.upsert({
+    where: { deliverableId_documentId: { deliverableId, documentId } },
+    update: {},
+    create: { deliverableId, documentId },
+  });
+  await prisma.auditLog.create({ data: { actorId: g.user.id, action: "link_deliverable_document", targetType: "deliverable", targetId: deliverableId, detail: `document ${documentId}` } });
+  revalidatePath(`/deliverables/${deliverableId}`);
+  revalidatePath("/deliverables");
+  return { ok: true };
+}
+
+export async function unlinkDocument(formData: FormData): Promise<void> {
+  const id = Number(formData.get("id"));
+  const link = await prisma.deliverableDocument.findUnique({ where: { id }, select: { deliverableId: true, deliverable: { select: { projectId: true } } } });
+  if (!link) return;
+  const user = await getSessionUser();
+  if (!user) return;
+  const m = await projectRole(user.id, link.deliverable.projectId);
+  if (!m || !can(m.role, "acceptance.record", { isAdmin: user.isAdmin })) { await setFlash("error", "当前角色不能维护支撑材料"); return; }
+
+  await prisma.deliverableDocument.delete({ where: { id } });
+  await setFlash("ok", "已解除关联");
+  revalidatePath(`/deliverables/${link.deliverableId}`);
+  revalidatePath("/deliverables");
+}
+
+export async function createAndLinkDocument(_prev: MaterialState, formData: FormData): Promise<MaterialState> {
+  const deliverableId = Number(formData.get("deliverableId"));
+  const title = String(formData.get("title") ?? "").trim();
+  const category = String(formData.get("category") ?? "acceptance");
+  if (!deliverableId) return { error: "缺少交付物" };
+  if (title.length < 2) return { error: "文档标题至少 2 个字" };
+
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" };
+  const d = await prisma.deliverable.findUnique({ where: { id: deliverableId }, select: { projectId: true } });
+  if (!d) return { error: "交付物不存在" };
+  const m = await projectRole(user.id, d.projectId);
+  if (!m || !can(m.role, "doc.manage", { isAdmin: user.isAdmin })) return { error: "当前角色不能新建文档" };
+
+  const doc = await prisma.$transaction(async (tx) => {
+    const created = await tx.document.create({ data: { projectId: d.projectId, title, category, version: "1" } });
+    await tx.deliverableDocument.create({ data: { deliverableId, documentId: created.id } });
+    await tx.auditLog.create({ data: { actorId: user.id, action: "create_deliverable_document", targetType: "deliverable", targetId: deliverableId, detail: title } });
+    return created;
+  });
+
+  revalidatePath(`/deliverables/${deliverableId}`);
+  revalidatePath("/docs");
+  revalidatePath("/deliverables");
+  return { ok: true };
+}

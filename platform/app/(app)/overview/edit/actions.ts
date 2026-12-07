@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { projectEditSchema } from "@/lib/domain/project-edit";
+import { applyProjectTemplate, TEMPLATE_LABEL, type ProjectTemplate as TemplateCode } from "@/lib/domain/project-template";
+import { revalidatePath } from "next/cache";
 
 export type EditProjectState = { error?: string };
 
@@ -50,4 +52,35 @@ export async function saveProject(_prev: EditProjectState, formData: FormData): 
   ]);
 
   redirect("/overview?saved=1");
+}
+
+/** 按项目当前模板补齐缺失的阶段工作包 */
+export async function addMissingPhases(_prev: EditProjectState, formData: FormData): Promise<EditProjectState> {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" };
+  const projectId = Number(formData.get("projectId"));
+  if (!projectId) return { error: "缺少项目" };
+
+  const membership = await projectRole(user.id, projectId);
+  if (!user.isAdmin && (!membership || !can(membership.role, "project.editInfo", { isAdmin: user.isAdmin }))) {
+    return { error: "只有项目经理可以修改项目信息" };
+  }
+
+  const project = await prisma.project.findUnique({ where: { id: projectId }, select: { templateCode: true, startDate: true, dueDate: true } });
+  if (!project) return { error: "项目不存在" };
+
+  const created = await prisma.$transaction((tx) =>
+    applyProjectTemplate(tx, {
+      projectId,
+      template: project.templateCode as TemplateCode,
+      start: project.startDate,
+      due: project.dueDate,
+      actorId: user.id,
+      onlyMissing: true,
+    }),
+  );
+
+  revalidatePath("/overview/edit");
+  revalidatePath("/work-packages");
+  return created > 0 ? {} : { error: "没有需要补齐的阶段" };
 }

@@ -95,6 +95,9 @@ export default async function AdminPage({
                     locale: org?.locale ?? "zh-CN",
                     defaultTemplate: org?.defaultTemplate ?? "standard",
                     allowSelfRegister: org?.allowSelfRegister ?? true,
+                    weeklyAutoEnabled: org?.weeklyAutoEnabled ?? false,
+                    weeklyAutoWeekday: org?.weeklyAutoWeekday ?? 1,
+                    weeklyAutoTime: org?.weeklyAutoTime ?? "08:00",
                   }}
                 />
               </div>

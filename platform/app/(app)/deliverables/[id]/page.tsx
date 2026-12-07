@@ -8,6 +8,7 @@ import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { ymdCN } from "@/lib/date";
 import { DeliverableEditForm } from "./edit-form";
+import { MaterialsPanel } from "./materials";
 import { fmtYMD, fmtDT } from "@/lib/format";
 import { DeliverableActions } from "./actions-client";
 
@@ -25,10 +26,13 @@ export default async function DeliverableDetail({ params }: { params: Promise<{ 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, d.projectId) : null;
   const editable = Boolean(membership && can(membership.role, "acceptance.record", { isAdmin: user?.isAdmin }));
-  const [members, wps] = await Promise.all([
+  const [members, wps, docs, linkedDocs] = await Promise.all([
     prisma.projectMember.findMany({ where: { projectId: d.projectId }, orderBy: { id: "asc" }, select: { id: true, user: { select: { name: true } } } }),
     prisma.workPackage.findMany({ where: { projectId: d.projectId, deletedAt: null, code: { startsWith: "WP-" } }, orderBy: { code: "asc" }, select: { id: true, code: true, subject: true } }),
+    prisma.document.findMany({ where: { projectId: d.projectId, deletedAt: null }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, category: true } }),
+    Promise.resolve(d.documents.map((x) => ({ id: x.document.id, title: x.document.title, category: x.document.category }))),
   ]);
+  const linkedIds = new Set(linkedDocs.map((x) => x.id));
   const st = STATUS[d.status] ?? { label: d.status, badge: "badge-gray" };
 
   return (
@@ -64,6 +68,13 @@ export default async function DeliverableDetail({ params }: { params: Promise<{ 
             }}
             members={members.map((m) => ({ id: m.id, name: m.user.name }))}
             wps={wps}
+            editable={editable}
+            accepted={d.status === "accepted"}
+          />
+          <MaterialsPanel
+            deliverableId={d.id}
+            linked={linkedDocs}
+            candidates={docs.filter((x) => !linkedIds.has(x.id))}
             editable={editable}
             accepted={d.status === "accepted"}
           />
