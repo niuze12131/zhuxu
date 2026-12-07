@@ -37,8 +37,8 @@ test.describe("P2 体验优化", () => {
     await page.goto("/portfolio/new");
     await expect(page.locator(".page-sub")).toContainText("模板");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("checkbox").check();
-    await expect(page.getByRole("checkbox")).toBeChecked();
+    await page.locator(".tpl-switch").click();
+    await expect(page.locator('input[name="useTemplate"]')).toBeChecked();
     await page.fill('input[name="name"]', "E2E 模板项目");
     await page.fill('input[name="client"]', "某甲方");
     await page.getByRole("button", { name: "创建项目" }).click();

@@ -7,8 +7,8 @@ test.describe("12 阶段模板", () => {
 
     // 1) 不勾选：创建空项目
     await page.goto("/portfolio/new");
-    await expect(page.locator(".tpl-chips")).toContainText("01_项目调研");
-    await expect(page.locator(".tpl-chips")).toContainText("12_后期维护");
+    await expect(page.locator(".tpl-steps")).toContainText("项目调研");
+    await expect(page.locator(".tpl-steps")).toContainText("后期维护");
     await page.fill('input[name="name"]', "E2E 空项目");
     await page.fill('input[name="client"]', "某甲方");
     await page.getByRole("button", { name: "创建项目" }).click();
@@ -19,8 +19,8 @@ test.describe("12 阶段模板", () => {
     // 2) 勾选：生成 12 个阶段
     await page.goto("/portfolio/new");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("checkbox").check();
-    await expect(page.getByRole("checkbox")).toBeChecked();
+    await page.locator(".tpl-switch").click();
+    await expect(page.locator('input[name="useTemplate"]')).toBeChecked();
     await page.fill('input[name="name"]', "E2E 12阶段项目");
     await page.fill('input[name="client"]', "某甲方");
     await page.getByRole("button", { name: "创建项目" }).click();

@@ -81,15 +81,34 @@ export function CreateProjectForm({
           <input className="input" type="date" name="dueDate" defaultValue={plus90} required />
         </label>
         <div className="field" style={{ gridColumn: "1 / -1" }}>
-          <span className="field-label">阶段模板：{TEMPLATE_LABEL}</span>
-          <div className="tpl-single">
-            <div className="tpl-chips">
-              {TEMPLATE_PHASES.map((p) => <span key={p} className="badge badge-outline">{p}</span>)}
+          <div className="tpl-panel">
+            <div className="tpl-head">
+              <div>
+                <div className="tpl-title">
+                  阶段模板
+                  <span className="badge badge-outline" style={{ fontWeight: 500, marginLeft: 8 }}>{TEMPLATE_LABEL}</span>
+                </div>
+                <div className="tpl-sub">按项目周期平均分配，覆盖调研到后期维护的 12 个阶段</div>
+              </div>
+              <label className="tpl-switch">
+                <input type="checkbox" name="useTemplate" value="1" />
+                <span className="tpl-track" aria-hidden><i /></span>
+                <span className="tpl-switch-text">创建后生成阶段</span>
+              </label>
             </div>
-            <label className="row" style={{ gap: 8, marginTop: 8, cursor: "pointer" }}>
-              <input type="checkbox" name="useTemplate" value="1" />
-              <span className="sm">创建后生成这 12 个阶段工作包（不勾选则创建空项目，之后自行建阶段或到「编辑项目」里补齐）</span>
-            </label>
+
+            <ol className="tpl-steps">
+              {TEMPLATE_PHASES.map((phase, i) => (
+                <li className="tpl-step" key={phase}>
+                  <span className="tpl-num">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="tpl-name">{phase.replace(/^\d+_/, "")}</span>
+                </li>
+              ))}
+            </ol>
+
+            <p className="tpl-hint">
+              不勾选则创建空项目，之后可自行建阶段；也可以在「编辑项目 → 阶段模板」里按需补齐。
+            </p>
           </div>
         </div>
         <label className="field">
