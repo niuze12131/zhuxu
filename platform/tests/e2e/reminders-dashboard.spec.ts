@@ -7,7 +7,7 @@ function cnDate(offsetDays: number) {
 }
 
 test.describe("工作台与到期提醒一致", () => {
-  test("7 天内到期的工作包同时出现在工作台和提醒页，并带项目名", async ({ page }) => {
+  test("到期提醒跨项目可见；工作台展示趋势、日历与待办", async ({ page }) => {
     await login(page);
     // 专用项目
     await page.goto("/portfolio/new");
@@ -31,12 +31,12 @@ test.describe("工作台与到期提醒一致", () => {
     await page.getByRole("button", { name: "创建项目" }).click();
     await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
 
-    // 工作台：只显示数量，不再铺明细
+    // 工作台：趋势图 + 日历 + 我的待办，不再铺到期明细
     await page.goto("/dashboard");
-    const kpi = page.locator(".kpi").filter({ hasText: "7 天内到期" });
-    await expect(kpi).toBeVisible();
-    await expect(kpi.locator(".kpi-value b")).not.toHaveText("0");
+    await expect(page.locator(".trend-svg")).toBeVisible();
+    await expect(page.locator(".cal-grid")).toHaveCount(2);
     await expect(page.locator(".card").filter({ hasText: "即将到期" })).toHaveCount(0);
+    await expect(page.locator(".page-actions")).toHaveCount(0);
 
     // 到期提醒
     await page.goto("/reminders");
