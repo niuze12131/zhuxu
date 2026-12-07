@@ -27,11 +27,10 @@ export async function generateWeekly(projectId: number): Promise<{ ok?: boolean;
   ].join("\n");
 
   await prisma.$transaction([
-    prisma.document.create({ data: { projectId, title, category: "weekly", version: "1", } }),
+    prisma.document.create({ data: { projectId, title, category: "weekly", version: "1", body } }),
     prisma.auditLog.create({ data: { actorId: user.id, action: "generate_weekly", targetType: "project", targetId: projectId, detail: title } }),
     prisma.activity.create({ data: { projectId, actorId: user.id, action: "weekly.generate", targetType: "project", targetId: projectId, summary: `生成周报：${title}` } }),
   ]);
-  void body;
   revalidatePath("/weekly");
   revalidatePath("/docs");
   return { ok: true };

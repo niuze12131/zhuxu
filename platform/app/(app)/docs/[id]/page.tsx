@@ -12,7 +12,7 @@ export default async function DocDetail({ params }: { params: Promise<{ id: stri
   const doc = await prisma.document.findUnique({
     where: { id: Number(id) },
     select: {
-      id: true, title: true, category: true, version: true, createdAt: true, deletedAt: true,
+      id: true, title: true, category: true, version: true, body: true, createdAt: true, deletedAt: true,
       attachments: { orderBy: { createdAt: "desc" }, select: { id: true, filename: true, mimeType: true, size: true, createdAt: true, version: true, supersedesId: true } },
     },
   });
@@ -32,6 +32,15 @@ export default async function DocDetail({ params }: { params: Promise<{ id: stri
 
       <div className="split">
         <div className="stack">
+          {doc.body ? (
+            <div className="card">
+              <div className="card-head"><div className="card-title">正文</div></div>
+              <div className="card-body">
+                <pre className="doc-body">{doc.body}</pre>
+              </div>
+            </div>
+          ) : null}
+
           <div className="card">
             <div className="card-head"><div className="card-title">附件</div><div className="right"><span className="tiny dim">{doc.attachments.length} 个</span></div></div>
             <div className="card-body" style={{ padding: doc.attachments.length ? 0 : undefined }}>

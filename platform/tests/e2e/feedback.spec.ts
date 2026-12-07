@@ -19,7 +19,7 @@ test.describe("操作反馈", () => {
     await page.fill('input[name="client"]', "某甲方");
     await page.getByRole("button", { name: "创建项目" }).click();
     await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
-    await page.locator("tbody tr").filter({ hasText: "反馈测试项目" }).getByRole("link").first().click();
+    await page.locator("tbody tr").filter({ hasText: "反馈测试项目" }).getByRole("button", { name: "反馈测试项目", exact: true }).click();
     await page.waitForTimeout(600);
 
     await page.goto("/members");

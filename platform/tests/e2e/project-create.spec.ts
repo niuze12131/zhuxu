@@ -71,8 +71,8 @@ test.describe("新建项目", () => {
 
     // 创建人不会被自动加为项目经理；指定人（周维）才是 PM
     await page.goto("/portfolio");
-    await page.locator("tbody tr").filter({ hasText: "观察者自建项目" }).getByRole("link").first().click();
-    await page.waitForTimeout(600);
+    await page.locator("tbody tr").filter({ hasText: "观察者自建项目" }).getByRole("button", { name: "观察者自建项目", exact: true }).click();
+    await page.waitForTimeout(800);
     await page.goto("/members");
     const pmRow = page.locator("tbody tr").filter({ hasText: "周维" }).first();
     await expect(pmRow).toContainText("项目经理");

@@ -2734,3 +2734,26 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .wp-tree { display: inline-flex; align-items: center; gap: 6px; position: relative; }
 .wp-tree-branch { color: var(--text-4); font-family: var(--font-mono); margin-left: -12px; }
 .wp-tree-dot { width: 6px; height: 6px; border-radius: 2px; background: color-mix(in srgb, var(--brand) 45%, transparent); flex: none; }
+
+/* ---------- 平台：文档正文 ---------- */
+.doc-body {
+  margin: 0;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  color: var(--text-2);
+}
+
+/* ---------- 平台：链接式按钮 ---------- */
+.link-btn {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.link-btn:hover { color: var(--brand); text-decoration: underline; }
+.link-btn:disabled { opacity: .6; cursor: default; }

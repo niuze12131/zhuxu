@@ -264,3 +264,17 @@ describe("操作反馈", () => {
     expect(src).toContain("Max-Age=0");
   });
 });
+
+describe("种子幂等", () => {
+  it("交付物与基线插入前有存在性判断", () => {
+    const src = read("prisma/seed.ts");
+    expect(src).toContain('prisma.deliverable.findFirst({ where: { projectId: project.id, title } })');
+    expect(src).toContain("projectBaseline.findFirst({ where: { projectId: project.id, version: 1 } })");
+  });
+
+  it("周报快照写入文档正文", () => {
+    const src = read("app/(app)/weekly/actions.ts");
+    expect(src).toContain("body }");
+    expect(src).not.toContain("void body");
+  });
+});

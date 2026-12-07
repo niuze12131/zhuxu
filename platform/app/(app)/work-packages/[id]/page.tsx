@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   getParentCandidates,
   getWpActivities,
@@ -27,6 +27,13 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
   const { id } = await params;
   const wp = await getWorkPackage(Number(id));
   if (!wp) notFound();
+
+  // 风险/问题记录不是普通工作包：详情统一跳到风险台账，避免出现无法保存的表单
+  if (/^[RI]-/.test(wp.code)) {
+    const risk = await prisma.riskDetail.findUnique({ where: { wpId: wp.id }, select: { id: true } });
+    if (risk) redirect(`/risks/${risk.id}`);
+    notFound();
+  }
 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;

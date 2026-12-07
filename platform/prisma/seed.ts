@@ -131,24 +131,30 @@ async function main() {
     return (await prisma.projectMember.findFirst({ where: { projectId: project.id, userId: ids[name] } }))!.id;
   }
 
-  // 基线 v1
-  const base = await prisma.projectBaseline.create({
-    data: { projectId: project.id, version: 1, reason: "项目启动", createdById: ids["周维"], isCurrent: true },
-  });
-  const allWps = await prisma.workPackage.findMany({ where: { projectId: project.id } });
-  for (const wp of allWps) {
-    // WP-0112 基线比当前计划早 7 天，用于展示偏差
-    const baseDue = wp.code === "WP-0112" ? new Date(wp.dueDate.getTime() - 7 * 86400000) : wp.dueDate;
-    await prisma.baselineItem.create({ data: { baselineId: base.id, wpId: wp.id, startDate: wp.startDate, dueDate: baseDue } });
+  // 基线 v1（幂等：已存在就复用，不重复建）
+  let base = await prisma.projectBaseline.findFirst({ where: { projectId: project.id, version: 1 } });
+  if (!base) {
+    base = await prisma.projectBaseline.create({
+      data: { projectId: project.id, version: 1, reason: "项目启动", createdById: ids["周维"], isCurrent: true },
+    });
+    const allWps = await prisma.workPackage.findMany({ where: { projectId: project.id } });
+    for (const wp of allWps) {
+      // WP-0112 基线比当前计划早 7 天，用于展示偏差
+      const baseDue = wp.code === "WP-0112" ? new Date(wp.dueDate.getTime() - 7 * 86400000) : wp.dueDate;
+      await prisma.baselineItem.create({ data: { baselineId: base.id, wpId: wp.id, startDate: wp.startDate, dueDate: baseDue } });
+    }
   }
 
   // 让「本周完成」有内容：最近 3 天完成的 2 条
   const recentDone = ["WP-0102", "WP-0121"];
   for (const code of recentDone) {
-    await prisma.workPackage.update({
-      where: { projectId_code: { projectId: project.id, code } },
-      data: { completedAt: new Date(Date.now() - (recentDone.indexOf(code) + 2) * 86400000) },
-    });
+    const wp = await prisma.workPackage.findUnique({ where: { projectId_code: { projectId: project.id, code } }, select: { completedAt: true } });
+    if (!wp?.completedAt) {
+      await prisma.workPackage.update({
+        where: { projectId_code: { projectId: project.id, code } },
+        data: { completedAt: new Date(Date.now() - (recentDone.indexOf(code) + 2) * 86400000) },
+      });
+    }
   }
 
   // 风险 / 漏洞 / 需求
@@ -233,6 +239,8 @@ async function main() {
     ["试运行报告", "acceptance", "2026-12-18", "pending", "何静"],
   ] as const;
   for (const [title, kind, planned, status, owner] of deliverables) {
+    const exists = await prisma.deliverable.findFirst({ where: { projectId: project.id, title } });
+    if (exists) continue;
     const wp = await prisma.workPackage.findFirst({ where: { projectId: project.id, code: { startsWith: "WP-01" } }, orderBy: { id: "asc" } });
     await prisma.deliverable.create({
       data: {

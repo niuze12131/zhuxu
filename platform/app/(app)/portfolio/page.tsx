@@ -5,6 +5,9 @@ import { portfolio } from "@/lib/data/portfolio";
 import { getSessionUser } from "@/lib/auth";
 import { canCreateProject } from "./new/actions";
 import { scopedProjectIds } from "@/lib/data/scope";
+import { ProjectRowMenu } from "./project-row-menu";
+import { OpenProject } from "./open-project";
+import { prisma } from "@/lib/db";
 import { fmtYMD } from "@/lib/format";
 
 const STATUS: Record<string, { label: string; badge: string }> = {
@@ -25,6 +28,14 @@ export default async function PortfolioPage() {
   // 非管理员只看自己参与的项目；管理员看全部
   const ids = user ? await scopedProjectIds(user.id, user.isAdmin) : [];
   const rows = user?.isAdmin ? await portfolio() : await portfolio(ids);
+
+  const archivedProjects = user
+    ? await prisma.project.findMany({
+        where: { archivedAt: { not: null }, id: { in: user.isAdmin ? undefined : ids } },
+        orderBy: { archivedAt: "desc" },
+        select: { id: true, code: true, name: true, archivedAt: true },
+      })
+    : [];
   const active = rows.filter((r) => r.status === "active").length;
   const atRisk = rows.filter((r) => r.health !== "normal").length;
   const expiring = rows.filter((r) => r.warranty.key === "expiring" || r.warranty.key === "expired").length;
@@ -58,6 +69,7 @@ export default async function PortfolioPage() {
                 <th style={{ width: 56 }} className="col-num">漏洞</th>
                 <th style={{ width: 90 }} className="col-num">计划完成</th>
                 <th style={{ width: 110 }}>质保</th>
+                <th style={{ width: 96 }}>操作</th>
               </tr>
             </thead>
             <tbody>
@@ -68,7 +80,7 @@ export default async function PortfolioPage() {
                   <tr key={p.id}>
                     <td className="mono">{p.code}</td>
                     <td>
-                      <Link className="strong" href="/overview">{p.name}</Link>
+                      <OpenProject projectId={p.id} name={p.name} />
                       <div className="tiny dim">{p.client}</div>
                     </td>
                     <td><span className={`badge ${st.badge}`}>{st.label}</span></td>
@@ -79,6 +91,7 @@ export default async function PortfolioPage() {
                     <td className="col-num sm">{p.vulns || "—"}</td>
                     <td className="col-num sm dim">{fmtYMD(p.dueDate)}</td>
                     <td><span className={`badge ${p.warranty.badge}`}>{p.warranty.label}</span></td>
+                    <td><ProjectRowMenu projectId={p.id} name={p.name} archived={false} /></td>
                   </tr>
                 );
               })}
@@ -90,6 +103,30 @@ export default async function PortfolioPage() {
           <span className="dim" style={{ marginLeft: "auto" }}>质保状态由 `warrantyEnd` 推导，不落库</span>
         </div>
       </div>
+
+      {archivedProjects.length > 0 ? (
+          <div className="card" style={{ marginTop: 16 }}>
+            <div className="card-head">
+              <div className="card-title">已归档项目</div>
+              <div className="right"><span className="tiny dim">{archivedProjects.length} 个 · 恢复后可继续使用</span></div>
+            </div>
+            <div className="card-body" style={{ padding: 0 }}>
+              <table className="data">
+                <thead><tr><th style={{ width: 110 }}>编号</th><th>项目</th><th style={{ width: 140 }}>归档时间</th><th style={{ width: 200 }}>操作</th></tr></thead>
+                <tbody>
+                  {archivedProjects.map((p) => (
+                    <tr key={p.id}>
+                      <td className="mono">{p.code}</td>
+                      <td>{p.name}</td>
+                      <td className="sm dim">{p.archivedAt ? fmtYMD(p.archivedAt) : "—"}</td>
+                      <td><ProjectRowMenu projectId={p.id} name={p.name} archived /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+      ) : null}
     </div>
   );
 }
