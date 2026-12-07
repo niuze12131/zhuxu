@@ -56,6 +56,6 @@ export async function listDeliverables(projectId: number) {
 export async function getDeliverable(id: number) {
   return prisma.deliverable.findUnique({
     where: { id },
-    select: { id: true, projectId: true, title: true, kind: true, status: true, plannedDate: true, submittedAt: true, acceptedAt: true, rejectReason: true, workPackage: { select: { code: true, subject: true } }, records: { orderBy: { acceptedAt: "desc" }, select: { id: true, acceptedAt: true, result: true, signerName: true, issues: true } } },
+    select: { id: true, projectId: true, title: true, kind: true, status: true, plannedDate: true, submittedAt: true, acceptedAt: true, rejectReason: true, ownerId: true, workPackageId: true, workPackage: { select: { code: true, subject: true } }, records: { orderBy: { acceptedAt: "desc" }, select: { id: true, acceptedAt: true, result: true, signerName: true, issues: true } } },
   });
 }

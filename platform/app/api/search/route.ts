@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   if (!project) return NextResponse.json({ hits: [] });
   if (!q) return NextResponse.json({ hits: [] });
 
-  const [wps, vulns, reqbugs] = await Promise.all([
+  const [wps, vulns, reqbugs, docs, members] = await Promise.all([
     prisma.workPackage.findMany({
       where: { projectId: project.id, deletedAt: null, code: { startsWith: "WP-" }, OR: [{ subject: { contains: q } }, { code: { contains: q } }] },
       take: 5,
@@ -31,6 +31,16 @@ export async function GET(req: Request) {
       where: { projectId: project.id, deletedAt: null, OR: [{ title: { contains: q } }, { code: { contains: q } }] },
       take: 4,
       select: { id: true, code: true, title: true, kind: true },
+    }),
+    prisma.document.findMany({
+      where: { projectId: project.id, deletedAt: null, OR: [{ title: { contains: q } }, { body: { contains: q } }] },
+      take: 4,
+      select: { id: true, title: true, category: true },
+    }),
+    prisma.projectMember.findMany({
+      where: { projectId: project.id, user: { name: { contains: q } } },
+      take: 4,
+      select: { id: true, role: { select: { name: true } }, user: { select: { name: true } } },
     }),
   ]);
 
@@ -70,6 +80,8 @@ export async function GET(req: Request) {
     ...wps.map((w) => ({ group: "工作包", label: w.subject, meta: w.code, href: `/work-packages/${w.id}` })),
     ...vulns.map((v) => ({ group: "漏洞", label: v.title, meta: v.code, href: `/vulns/${v.id}` })),
     ...reqbugs.map((r) => ({ group: r.kind === "requirement" ? "需求" : "缺陷", label: r.title, meta: r.code, href: `/reqbug/${r.id}` })),
+    ...docs.map((d) => ({ group: "文档", label: d.title, meta: d.category, href: `/docs/${d.id}` })),
+    ...members.map((m) => ({ group: "成员", label: m.user.name, meta: m.role.name, href: "/members" })),
     ...actions.map((a) => ({ group: "操作", label: a.label, meta: a.meta, href: a.href })),
   ];
 

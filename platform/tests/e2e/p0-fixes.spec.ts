@@ -7,7 +7,9 @@ test.describe("P0 修复", () => {
     // WP-0131 是 I-01 的关联工作包，详情应跳到风险台账
     await page.goto("/work-packages/24");
     await expect(page).toHaveURL(/\/risks\/\d+/, { timeout: 10_000 });
-    await expect(page.locator('input[name="subject"]')).toHaveCount(0);
+    // 风险详情是风险表单（有应对措施），不是工作包属性表单
+    await expect(page.locator('textarea[name="response"]')).toBeVisible();
+    await expect(page.getByRole("button", { name: "保存风险" })).toBeVisible();
   });
 
   test("周报快照带正文，文档详情可查看", async ({ page }) => {

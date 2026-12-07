@@ -7,6 +7,7 @@ import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { currentProject } from "@/lib/data/work-packages";
 import { DeliverableForm } from "./form";
+import { plusDaysCN } from "@/lib/date";
 
 export default async function NewDeliverablePage() {
   const user = await getSessionUser();
@@ -41,6 +42,7 @@ export default async function NewDeliverablePage() {
         <div className="card-head"><div className="card-title">交付物信息</div></div>
         <div className="card-body">
           <DeliverableForm
+            defaultDate={plusDaysCN(14)}
             wps={wps.map((w) => ({ id: w.id, label: `${w.code} ${w.subject}` }))}
             members={members.map((x) => ({ id: x.id, name: x.user.name }))}
           />

@@ -4,7 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getThread, userName } from "@/lib/data/collab";
 import { fmtDT } from "@/lib/format";
-import { reply } from "../actions";
+import { deleteReply, reply } from "../actions";
+import { ThreadManage } from "./manage";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 
 export default async function ThreadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,6 +15,10 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
   if (!t) notFound();
   const author = await userName(t.authorId);
   const postAuthors = await Promise.all(t.posts.map((p) => userName(p.authorId)));
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, t.projectId) : null;
+  const canManage = Boolean(membership && can(membership.role, "forum.manage", { isAdmin: user?.isAdmin }));
+  const isAuthor = user?.id === t.authorId;
 
   return (
     <div>
@@ -26,7 +33,9 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
             {author}<span className="dim">·</span>
             {fmtDT(t.createdAt)}
             {t.pinned ? <><span className="dim">·</span><span className="badge badge-amber">置顶</span></> : null}
+            {t.closed ? <><span className="dim">·</span><span className="badge badge-gray">已关闭</span></> : null}
           </div>
+          <ThreadManage thread={{ id: t.id, title: t.title, body: t.body, pinned: t.pinned, closed: t.closed }} canManage={canManage} isAuthor={isAuthor} />
         </div>
       </div>
 
@@ -39,7 +48,15 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
           <div className="card" key={p.id}>
             <div className="card-head">
               <div className="card-title" style={{ fontSize: 12 }}>{postAuthors[i]}</div>
-              <div className="right"><span className="tiny dim">{fmtDT(p.createdAt)}</span></div>
+              <div className="right" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <span className="tiny dim">{fmtDT(p.createdAt)}</span>
+                {(canManage || user?.id === p.authorId) ? (
+                  <form action={deleteReply}>
+                    <input type="hidden" name="postId" value={p.id} />
+                    <button className="btn btn-ghost btn-sm" type="submit">删除</button>
+                  </form>
+                ) : null}
+              </div>
             </div>
             <div className="card-body sm" style={{ lineHeight: 1.9, color: "var(--text-2)", whiteSpace: "pre-wrap" }}>{p.body}</div>
           </div>

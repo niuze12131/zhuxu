@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { createDeliverable, type DeliverableCreateState } from "./actions";
 
-export function DeliverableForm({ wps, members }: { wps: { id: number; label: string }[]; members: { id: number; name: string }[] }) {
+export function DeliverableForm({ defaultDate, wps, members }: { defaultDate: string; wps: { id: number; label: string }[]; members: { id: number; name: string }[] }) {
   const [state, action, pending] = useActionState<DeliverableCreateState, FormData>(createDeliverable, {});
 
   return (
@@ -36,7 +36,7 @@ export function DeliverableForm({ wps, members }: { wps: { id: number; label: st
         </label>
         <label className="field">
           <span className="field-label">计划交付日期<span className="req">*</span></span>
-          <input className="input" type="date" name="plannedDate" required />
+          <input className="input" type="date" name="plannedDate" defaultValue={defaultDate} required />
         </label>
       </div>
       {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}

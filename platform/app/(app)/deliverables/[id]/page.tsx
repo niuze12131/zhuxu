@@ -3,6 +3,11 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeliverable } from "@/lib/data/ledgers";
+import { prisma } from "@/lib/db";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
+import { ymdCN } from "@/lib/date";
+import { DeliverableEditForm } from "./edit-form";
 import { fmtYMD, fmtDT } from "@/lib/format";
 import { DeliverableActions } from "./actions-client";
 
@@ -17,6 +22,13 @@ export default async function DeliverableDetail({ params }: { params: Promise<{ 
   const { id } = await params;
   const d = await getDeliverable(Number(id));
   if (!d) notFound();
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, d.projectId) : null;
+  const editable = Boolean(membership && can(membership.role, "acceptance.record", { isAdmin: user?.isAdmin }));
+  const [members, wps] = await Promise.all([
+    prisma.projectMember.findMany({ where: { projectId: d.projectId }, orderBy: { id: "asc" }, select: { id: true, user: { select: { name: true } } } }),
+    prisma.workPackage.findMany({ where: { projectId: d.projectId, deletedAt: null, code: { startsWith: "WP-" } }, orderBy: { code: "asc" }, select: { id: true, code: true, subject: true } }),
+  ]);
   const st = STATUS[d.status] ?? { label: d.status, badge: "badge-gray" };
 
   return (
@@ -41,6 +53,20 @@ export default async function DeliverableDetail({ params }: { params: Promise<{ 
 
       <div className="split">
         <div className="stack">
+          <DeliverableEditForm
+            d={{
+              id: d.id,
+              title: d.title,
+              kind: d.kind,
+              plannedDate: ymdCN(d.plannedDate),
+              ownerId: d.ownerId ?? 0,
+              workPackageId: d.workPackageId ?? 0,
+            }}
+            members={members.map((m) => ({ id: m.id, name: m.user.name }))}
+            wps={wps}
+            editable={editable}
+            accepted={d.status === "accepted"}
+          />
           <div className="card">
             <div className="card-head"><div className="card-title">验收记录</div><div className="right"><span className="tiny dim">{d.records.length} 条</span></div></div>
             <div className="card-body" style={{ padding: d.records.length ? 0 : undefined }}>

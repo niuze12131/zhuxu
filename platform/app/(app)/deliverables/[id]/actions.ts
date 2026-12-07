@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { enqueueNotify } from "@/lib/notify/outbox";
+import { setFlash } from "@/lib/flash";
+import { redirect } from "next/navigation";
 
 export type ActionState = { ok?: boolean; error?: string };
 
@@ -87,4 +89,93 @@ export async function acceptDeliverable(_prev: ActionState, formData: FormData):
   revalidatePath(`/deliverables/${id}`);
   revalidatePath("/deliverables");
   return { ok: true };
+}
+
+/* ---------------- 编辑 / 删除 / 作废 ---------------- */
+
+export type DeliverableEditState = { ok?: boolean; error?: string; deleted?: boolean };
+
+const editSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  title: z.string().trim().min(2, "名称至少 2 个字").max(80),
+  kind: z.enum(["document", "hardware", "acceptance", "other"]),
+  plannedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  ownerId: z.coerce.number().int().positive("请选择负责人"),
+  workPackageId: z.coerce.number().int().positive("请选择关联工作包"),
+});
+
+async function editGuard(id: number) {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" as const };
+  const d = await prisma.deliverable.findUnique({ where: { id }, select: { projectId: true, status: true, title: true, acceptedAt: true } });
+  if (!d || d.acceptedAt) return { error: "交付物不存在或已验收" as const };
+  const m = await projectRole(user.id, d.projectId);
+  if (!m || !can(m.role, "acceptance.record", { isAdmin: user.isAdmin })) return { error: "当前角色不能修改交付物" as const };
+  return { user, d };
+}
+
+export async function updateDeliverable(_prev: DeliverableEditState, formData: FormData): Promise<DeliverableEditState> {
+  const parsed = editSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
+  const d = parsed.data;
+  const g = await editGuard(d.id);
+  if ("error" in g) return { error: g.error ?? "操作未生效" };
+
+  const owner = await prisma.projectMember.findFirst({ where: { id: d.ownerId, projectId: g.d.projectId }, select: { id: true } });
+  if (!owner) return { error: "负责人不在该项目成员中" };
+  const wp = await prisma.workPackage.findFirst({ where: { id: d.workPackageId, projectId: g.d.projectId, deletedAt: null }, select: { id: true } });
+  if (!wp) return { error: "关联工作包不存在" };
+
+  await prisma.$transaction([
+    prisma.deliverable.update({
+      where: { id: d.id },
+      data: { title: d.title, kind: d.kind, plannedDate: new Date(`${d.plannedDate}T00:00:00+08:00`), ownerId: owner.id, workPackageId: wp.id },
+    }),
+    prisma.activity.create({ data: { projectId: g.d.projectId, actorId: g.user.id, action: "deliverable.update", targetType: "deliverable", targetId: d.id, summary: `更新交付物：${d.title}` } }),
+    prisma.auditLog.create({ data: { actorId: g.user.id, action: "update_deliverable", targetType: "deliverable", targetId: d.id, detail: d.title } }),
+  ]);
+
+  await setFlash("ok", "交付物已更新");
+  revalidatePath(`/deliverables/${d.id}`);
+  revalidatePath("/deliverables");
+  return { ok: true };
+}
+
+export async function deleteDeliverable(formData: FormData): Promise<void> {
+  const id = Number(formData.get("id"));
+  const g = await editGuard(id);
+  if ("error" in g) { await setFlash("error", g.error ?? "操作未生效"); return; }
+
+  await prisma.$transaction([
+    prisma.deliverable.update({ where: { id }, data: { deletedAt: new Date() } }),
+    prisma.activity.create({ data: { projectId: g.d.projectId, actorId: g.user.id, action: "deliverable.delete", targetType: "deliverable", targetId: id, summary: `删除交付物：${g.d.title}` } }),
+    prisma.auditLog.create({ data: { actorId: g.user.id, action: "delete_deliverable", targetType: "deliverable", targetId: id, detail: g.d.title } }),
+  ]);
+
+  await setFlash("ok", "交付物已删除");
+  revalidatePath("/deliverables");
+  redirect("/deliverables");
+}
+
+/** 作废验收：回到待提交，可重新走一遍验收 */
+export async function voidDeliverable(formData: FormData): Promise<void> {
+  const id = Number(formData.get("id"));
+  const user = await getSessionUser();
+  if (!user) { await setFlash("error", "登录已过期"); return; }
+  const d = await prisma.deliverable.findUnique({ where: { id }, select: { projectId: true, status: true, title: true, acceptedAt: true } });
+  if (!d) { await setFlash("error", "交付物不存在"); return; }
+  if (d.status !== "accepted") { await setFlash("error", "只有已验收的交付物可以作废"); return; }
+
+  const m = await projectRole(user.id, d.projectId);
+  if (!m || !can(m.role, "acceptance.record", { isAdmin: user.isAdmin })) { await setFlash("error", "当前角色不能作废验收"); return; }
+
+  await prisma.$transaction([
+    prisma.deliverable.update({ where: { id }, data: { status: "pending", acceptedAt: null, submittedAt: null, rejectReason: "验收已作废，需重新提交" } }),
+    prisma.activity.create({ data: { projectId: d.projectId, actorId: user.id, action: "deliverable.void", targetType: "deliverable", targetId: id, summary: `作废验收：${d.title}` } }),
+    prisma.auditLog.create({ data: { actorId: user.id, action: "void_deliverable_acceptance", targetType: "deliverable", targetId: id, detail: d.title } }),
+  ]);
+
+  await setFlash("ok", "验收已作废，可重新提交");
+  revalidatePath(`/deliverables/${id}`);
+  revalidatePath("/deliverables");
 }

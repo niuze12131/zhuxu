@@ -4,6 +4,14 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { createMeeting, type MeetingCreateState } from "../actions";
 
+function nextHourLocal() {
+  const now = new Date();
+  const cn = new Date(now.getTime() + 8 * 3600_000);
+  cn.setUTCHours(cn.getUTCHours() + 1, 0, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${cn.getUTCFullYear()}-${pad(cn.getUTCMonth() + 1)}-${pad(cn.getUTCDate())}T${pad(cn.getUTCHours())}:00`;
+}
+
 export function MeetingForm() {
   const [state, action, pending] = useActionState<MeetingCreateState, FormData>(createMeeting, {});
 
@@ -16,7 +24,7 @@ export function MeetingForm() {
       <div className="set-grid">
         <label className="field">
           <span className="field-label">开始时间<span className="req">*</span></span>
-          <input className="input" type="datetime-local" name="startAt" required />
+          <input className="input" type="datetime-local" name="startAt" defaultValue={nextHourLocal()} required />
         </label>
         <label className="field">
           <span className="field-label">时长（小时）</span>

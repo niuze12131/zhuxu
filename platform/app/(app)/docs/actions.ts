@@ -8,6 +8,7 @@ import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { MAX_SIZE, asFile, isAllowedType, saveFile } from "@/lib/storage";
 import { currentProject } from "@/lib/data/work-packages";
+import { setFlash } from "@/lib/flash";
 
 export type UploadState = { ok?: boolean; error?: string; message?: string };
 
@@ -88,4 +89,57 @@ export async function createDocument(_prev: DocCreateState, formData: FormData):
   });
 
   redirect(`/docs/${doc.id}`);
+}
+
+/* ---------------- 文档编辑 / 删除 ---------------- */
+
+export type DocEditState = { ok?: boolean; error?: string };
+
+const docEditSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  title: z.string().trim().min(2, "标题至少 2 个字").max(80),
+  category: z.enum(["requirement", "design", "acceptance", "security", "weekly", "other"]),
+});
+
+async function docGuard(id: number) {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" as const };
+  const doc = await prisma.document.findUnique({ where: { id }, select: { projectId: true, title: true, deletedAt: true } });
+  if (!doc || doc.deletedAt) return { error: "文档不存在" as const };
+  const m = await projectRole(user.id, doc.projectId);
+  if (!m || !can(m.role, "doc.manage", { isAdmin: user.isAdmin })) return { error: "当前角色不能管理文档" as const };
+  return { user, doc };
+}
+
+export async function updateDocument(_prev: DocEditState, formData: FormData): Promise<DocEditState> {
+  const parsed = docEditSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
+  const d = parsed.data;
+  const g = await docGuard(d.id);
+  if ("error" in g) return { error: g.error ?? "操作未生效" };
+
+  await prisma.$transaction([
+    prisma.document.update({ where: { id: d.id }, data: { title: d.title, category: d.category } }),
+    prisma.auditLog.create({ data: { actorId: g.user.id, action: "update_document", targetType: "document", targetId: d.id, detail: `${g.doc.title} → ${d.title}` } }),
+  ]);
+
+  await setFlash("ok", "文档已更新");
+  revalidatePath(`/docs/${d.id}`);
+  revalidatePath("/docs");
+  return { ok: true };
+}
+
+export async function deleteDocument(formData: FormData): Promise<void> {
+  const id = Number(formData.get("id"));
+  const g = await docGuard(id);
+  if ("error" in g) { await setFlash("error", g.error ?? "操作未生效"); return; }
+
+  await prisma.$transaction([
+    prisma.document.update({ where: { id }, data: { deletedAt: new Date() } }),
+    prisma.auditLog.create({ data: { actorId: g.user.id, action: "delete_document", targetType: "document", targetId: id, detail: g.doc.title } }),
+  ]);
+
+  await setFlash("ok", "文档已删除");
+  revalidatePath("/docs");
+  redirect("/docs");
 }

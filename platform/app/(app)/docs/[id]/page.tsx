@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { fmtDT } from "@/lib/format";
 import { UploadForm } from "./upload-form";
+import { DocEditForm } from "./edit-form";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
 import { AttachmentPreview } from "@/components/attachment-preview";
 
 export default async function DocDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -12,11 +15,14 @@ export default async function DocDetail({ params }: { params: Promise<{ id: stri
   const doc = await prisma.document.findUnique({
     where: { id: Number(id) },
     select: {
-      id: true, title: true, category: true, version: true, body: true, createdAt: true, deletedAt: true,
+      id: true, projectId: true, title: true, category: true, version: true, body: true, createdAt: true, deletedAt: true,
       attachments: { orderBy: { createdAt: "desc" }, select: { id: true, filename: true, mimeType: true, size: true, createdAt: true, version: true, supersedesId: true } },
     },
   });
-  if (!doc) notFound();
+  if (!doc || doc.deletedAt) notFound();
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, doc.projectId) : null;
+  const editable = Boolean(membership && can(membership.role, "doc.manage", { isAdmin: user?.isAdmin }));
 
   return (
     <div>
@@ -70,6 +76,7 @@ export default async function DocDetail({ params }: { params: Promise<{ id: stri
           </div>
         </div>
         <div className="stack">
+          <DocEditForm doc={{ id: doc.id, title: doc.title, category: doc.category }} editable={editable} />
           <UploadForm documentId={doc.id} attachments={doc.attachments.filter((a) => !doc.attachments.some((x) => x.supersedesId === a.id)).map((a) => ({ id: a.id, filename: a.filename, version: a.version }))} />
           <div className="card">
             <div className="card-head"><div className="card-title">限制</div></div>

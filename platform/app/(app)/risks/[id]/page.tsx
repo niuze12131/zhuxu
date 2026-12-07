@@ -5,11 +5,18 @@ import { notFound } from "next/navigation";
 import { getRisk } from "@/lib/data/ledgers";
 import { RISK_CATEGORY, RISK_LEVEL, RISK_STATUS } from "@/lib/domain/labels";
 import { fmtYMD } from "@/lib/format";
+import { ymdCN } from "@/lib/date";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
+import { RiskEditForm } from "./form";
 
 export default async function RiskDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const r = await getRisk(Number(id));
   if (!r) notFound();
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, r.wp.projectId) : null;
+  const editable = Boolean(membership && can(membership.role, "risk.manage", { isAdmin: user?.isAdmin }));
   const lv = RISK_LEVEL[r.level] ?? { label: r.level, badge: "badge-gray" };
   const st = RISK_STATUS[r.status] ?? { label: r.status, badge: "badge-gray" };
 
@@ -37,8 +44,34 @@ export default async function RiskDetailPage({ params }: { params: Promise<{ id:
       <div className="split">
         <div className="stack">
           <div className="card">
-            <div className="card-head"><div className="card-title">应对措施</div></div>
-            <div className="card-body sm" style={{ lineHeight: 1.8, color: "var(--text-2)" }}>{r.response || "尚未填写应对措施。"}</div>
+            <div className="card-head">
+              <div className="card-title">风险信息</div>
+              <div className="right"><span className="tiny dim">{editable ? "可编辑" : "只读"}</span></div>
+            </div>
+            <div className="card-body">
+              {editable ? (
+                <RiskEditForm
+                  risk={{
+                    id: r.id,
+                    subject: r.wp.subject,
+                    category: r.category,
+                    level: r.level,
+                    status: r.status,
+                    probability: r.probability,
+                    impact: r.impact,
+                    response: r.response ?? "",
+                    dueDate: r.dueDate ? ymdCN(r.dueDate) : "",
+                  }}
+                  statuses={Object.entries(RISK_STATUS).map(([key, v]) => ({ key, label: v.label }))}
+                />
+              ) : (
+                <div className="sm" style={{ lineHeight: 1.9, color: "var(--text-2)" }}>
+                  <div>类别：{RISK_CATEGORY[r.category]}</div>
+                  <div>状态：{st.label}</div>
+                  <div>应对措施：{r.response || "尚未填写"}</div>
+                </div>
+              )}
+            </div>
           </div>
           <div className="card">
             <div className="card-head"><div className="card-title">关联工作包</div></div>

@@ -6,11 +6,26 @@ import { getVuln } from "@/lib/data/ledgers";
 import { VULN_LEVEL, VULN_STATUS } from "@/lib/domain/labels";
 import { fmtYMD, fmtDT } from "@/lib/format";
 import { VulnCloseForm } from "./close-form";
+import { VulnEditForm } from "./edit-form";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { can } from "@/lib/domain/permissions";
+import { prisma } from "@/lib/db";
+import { ymdCN } from "@/lib/date";
 
 export default async function VulnDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const v = await getVuln(Number(id));
   if (!v) notFound();
+  const user = await getSessionUser();
+  const membership = user ? await projectRole(user.id, v.projectId) : null;
+  const canEdit = Boolean(membership && can(membership.role, "vuln.manage", { isAdmin: user?.isAdmin }));
+  const members = canEdit
+    ? await prisma.projectMember.findMany({
+        where: { projectId: v.projectId },
+        orderBy: { id: "asc" },
+        select: { id: true, user: { select: { name: true } } },
+      })
+    : [];
   const lv = VULN_LEVEL[v.level] ?? { label: v.level, badge: "badge-gray" };
   const st = VULN_STATUS[v.status] ?? { label: v.status, badge: "badge-gray" };
   const closed = ["closed", "accepted"].includes(v.status);
@@ -39,6 +54,25 @@ export default async function VulnDetail({ params }: { params: Promise<{ id: str
 
       <div className="split">
         <div className="stack">
+          {canEdit ? (
+            <VulnEditForm
+              vuln={{
+                id: v.id,
+                title: v.title,
+                source: v.source,
+                asset: v.asset,
+                type: v.type,
+                level: v.level,
+                cvss: v.cvss === null || v.cvss === undefined ? "" : String(v.cvss),
+                ownerId: v.ownerId,
+                dueAt: ymdCN(v.dueAt),
+                plan: v.plan ?? "",
+                description: v.description,
+              }}
+              members={members.map((m) => ({ id: m.id, name: m.user.name }))}
+              closed={["closed", "accepted"].includes(v.status)}
+            />
+          ) : null}
           <div className="card">
             <div className="card-head"><div className="card-title">漏洞描述</div></div>
             <div className="card-body sm" style={{ lineHeight: 1.8, color: "var(--text-2)" }}>{v.description}</div>
