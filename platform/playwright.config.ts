@@ -44,7 +44,7 @@ export default defineConfig({
   ],
   webServer: {
     // 顺序重要：先清库 → 建表 → 种子 → 起服务（Playwright 先起 webServer 再跑 globalSetup，故库准备必须在这里）
-    command: `rm -f data/test.sqlite && npx prisma db push --skip-generate --accept-data-loss && npx tsx prisma/seed.ts && npx next start -p ${PORT}`,
+    command: `node scripts/ensure-build.mjs && rm -f data/test.sqlite && npx prisma db push --skip-generate --accept-data-loss && npx tsx prisma/seed.ts && npx next start -p ${PORT}`,
     url: `http://127.0.0.1:${PORT}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,

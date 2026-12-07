@@ -17,8 +17,8 @@ test.describe("密码重置", () => {
     await page.goto("/admin?tab=members");
     const row = page.locator("tbody tr").filter({ hasText: "何静" });
     await row.getByRole("button", { name: "重置链接" }).click();
-    await expect(page.locator(".card").filter({ hasText: "重置链接已生成" })).toBeVisible();
-    const path = await page.locator(".card").filter({ hasText: "重置链接已生成" }).locator("input.mono").inputValue();
+    await expect(page.locator(".reset-link-card")).toBeVisible();
+    const path = await page.locator(".reset-link-card").locator("input.mono").inputValue();
     expect(path, "重置链接应形如 /reset/<token>").toMatch(/^\/reset\/[A-Za-z0-9_-]{12,}$/);
 
     // 另开会话完成重置
@@ -41,7 +41,7 @@ test.describe("密码重置", () => {
     // 复原：再用另一个重置链接把密码改回种子密码
     await page.goto("/admin?tab=members");
     await page.locator("tbody tr").filter({ hasText: "何静" }).getByRole("button", { name: "重置链接" }).click();
-    const path2 = await page.locator(".card").filter({ hasText: "重置链接已生成" }).locator("input.mono").inputValue();
+    const path2 = await page.locator(".reset-link-card").locator("input.mono").inputValue();
     const ctx2 = await browser.newContext();
     const g2 = await ctx2.newPage();
     await g2.goto(`http://127.0.0.1:3200${path2}`);
@@ -62,7 +62,7 @@ test.describe("密码重置", () => {
     await login(page);
     await page.goto("/admin?tab=members");
     await page.locator("tbody tr").filter({ hasText: "苏昊" }).getByRole("button", { name: "重置链接" }).click();
-    const path = await page.locator(".card").filter({ hasText: "重置链接已生成" }).locator("input.mono").inputValue();
+    const path = await page.locator(".reset-link-card").locator("input.mono").inputValue();
     expect(path, "重置链接应形如 /reset/<token>").toMatch(/^\/reset\/[A-Za-z0-9_-]{12,}$/);
 
     const ctx = await browser.newContext();

@@ -45,9 +45,6 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
               ? `${row!.user.name}（${row!.user.email}）· 链接 ${RESET_TTL_MINUTES} 分钟内有效`
               : "链接已过期或已被使用，请重新申请重置"}
           </p>
-          <p className="tiny dim" style={{ marginTop: 4 }}>
-            {valid ? "" : `如果刚刚生成链接就打开仍提示失效，请让管理员重新生成一次。`}
-          </p>
         </header>
 
         {valid ? <ResetForm token={token} /> : null}

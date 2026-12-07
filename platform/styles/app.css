@@ -2763,3 +2763,21 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 @media (max-width: 900px) {
   .topbar-search-btn { display: inline-flex; }
 }
+
+/* ---------- 平台：成员表内联重置链接 ---------- */
+.reset-link-card {
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  margin-top: 4px;
+}
+.reset-link-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px dashed var(--line);
+}
+.reset-link-title { font-size: 12px; font-weight: 600; }
+.reset-link-body { padding: 8px 10px; }
