@@ -19,13 +19,13 @@ test.describe("密码重置", () => {
     await row.getByRole("button", { name: "重置链接" }).click();
     await expect(page.locator(".card").filter({ hasText: "重置链接已生成" })).toBeVisible();
     const path = await page.locator(".card").filter({ hasText: "重置链接已生成" }).locator("input.mono").inputValue();
-    expect(path).toMatch(/^\/reset\//);
+    expect(path, "重置链接应形如 /reset/<token>").toMatch(/^\/reset\/[A-Za-z0-9_-]{12,}$/);
 
     // 另开会话完成重置
     const ctx = await browser.newContext();
     const guest = await ctx.newPage();
     await guest.goto(`http://127.0.0.1:3200${path}`);
-    await expect(guest.locator(".auth2-head h1")).toHaveText("设置新密码");
+    await expect(guest.locator(".auth2-head h1"), `重置页未进入「设置新密码」，链接=${path}，页面=${await guest.locator("body").innerText().catch(() => "")}`).toHaveText("设置新密码");
     await guest.fill('input[name="password"]', "Hejing@2027");
     await guest.fill('input[name="confirm"]', "Hejing@2027");
     await guest.getByRole("button", { name: "保存新密码" }).click();
@@ -63,10 +63,12 @@ test.describe("密码重置", () => {
     await page.goto("/admin?tab=members");
     await page.locator("tbody tr").filter({ hasText: "苏昊" }).getByRole("button", { name: "重置链接" }).click();
     const path = await page.locator(".card").filter({ hasText: "重置链接已生成" }).locator("input.mono").inputValue();
+    expect(path, "重置链接应形如 /reset/<token>").toMatch(/^\/reset\/[A-Za-z0-9_-]{12,}$/);
 
     const ctx = await browser.newContext();
     const guest = await ctx.newPage();
     await guest.goto(`http://127.0.0.1:3200${path}`);
+    await expect(guest.locator(".auth2-head h1"), `重置页未进入「设置新密码」，链接=${path}，页面=${await guest.locator("body").innerText().catch(() => "")}`).toHaveText("设置新密码");
     await guest.fill('input[name="password"]', "short");
     await guest.fill('input[name="confirm"]', "short");
     await guest.getByRole("button", { name: "保存新密码" }).click();

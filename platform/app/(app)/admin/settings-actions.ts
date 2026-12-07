@@ -137,14 +137,16 @@ export async function saveDictItem(formData: FormData): Promise<void> {
   revalidatePath("/admin");
 }
 
-export async function createResetLink(formData: FormData): Promise<void> {
+export type ResetLinkState = { link?: string; email?: string; error?: string };
+
+export async function createResetLink(_prev: ResetLinkState, formData: FormData): Promise<ResetLinkState> {
   const user = await requireAdmin();
-  if (!user) return;
+  if (!user) return { error: "仅管理员可生成重置链接" };
   const targetId = Number(formData.get("userId"));
-  if (!targetId) return;
+  if (!targetId) return { error: "缺少账号" };
 
   const target = await prisma.user.findUnique({ where: { id: targetId }, select: { id: true, email: true } });
-  if (!target) return;
+  if (!target) return { error: "账号不存在" };
 
   const { hashToken, newToken, RESET_TTL_MINUTES } = await import("@/lib/domain/account");
   const raw = newToken();
@@ -157,7 +159,8 @@ export async function createResetLink(formData: FormData): Promise<void> {
   ]);
 
   revalidatePath("/admin");
-  redirect(`/admin?tab=members&reset=${encodeURIComponent(raw)}&email=${encodeURIComponent(target.email)}`);
+  // 直接把链接返回给页面展示，避免经过 URL 参数（编码/缓存问题会让链接失效）
+  return { link: `/reset/${raw}`, email: target.email };
 }
 
 /** 设置账号的全局角色（含自己）；同步项目内角色 */
