@@ -68,7 +68,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
             <span className="dim">·</span>
             {wp.type.name}
             <span className="dim">·</span>
-            {fmtYMD(wp.startDate)} → {fmtYMD(wp.dueDate)}
+            {wp.startDate && wp.dueDate ? `${fmtYMD(wp.startDate)} → ${fmtYMD(wp.dueDate)}` : "未排期"}
             <span className="dim">·</span>
             负责人 {wp.assignee?.user.name ?? "未指派"}
             <span className="dim">·</span>

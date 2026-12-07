@@ -57,8 +57,8 @@ export async function buildWeekly(projectId: number, now = new Date()) {
   });
   const baselineMap = new Map(baseline.map((b) => [b.wpId, b.dueDate]));
   const deviations = currentWps
-    .filter((w) => baselineMap.has(w.id))
-    .map((w) => ({ code: w.code, subject: w.subject, days: Math.round((w.dueDate.getTime() - baselineMap.get(w.id)!.getTime()) / DAY) }))
+    .filter((w) => baselineMap.has(w.id) && w.dueDate)
+    .map((w) => ({ code: w.code, subject: w.subject, days: Math.round((w.dueDate!.getTime() - baselineMap.get(w.id)!.getTime()) / DAY) }))
     .filter((d) => d.days !== 0)
     .sort((a, b) => b.days - a.days)
     .slice(0, 5);

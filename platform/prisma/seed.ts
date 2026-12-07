@@ -140,6 +140,7 @@ async function main() {
     const allWps = await prisma.workPackage.findMany({ where: { projectId: project.id } });
     for (const wp of allWps) {
       // WP-0112 基线比当前计划早 7 天，用于展示偏差
+      if (!wp.startDate || !wp.dueDate) continue;
       const baseDue = wp.code === "WP-0112" ? new Date(wp.dueDate.getTime() - 7 * 86400000) : wp.dueDate;
       await prisma.baselineItem.create({ data: { baselineId: base.id, wpId: wp.id, startDate: wp.startDate, dueDate: baseDue } });
     }

@@ -45,16 +45,10 @@ export async function applyProjectTemplate(
   const seqs = codes.map((c) => Number(/^WP-(\d{1,6})$/.exec(c)?.[1] ?? 0));
   let next = Math.max(0, ...seqs, 100);
 
-  const total = Math.max(1, opts.due.getTime() - opts.start.getTime());
-  const per = Math.floor(total / TEMPLATE_PHASES.length);
-  const dayMs = 86400_000;
-
   let created = 0;
   for (let i = 0; i < TEMPLATE_PHASES.length; i++) {
     const name = TEMPLATE_PHASES[i];
     if (existing.has(name)) continue;
-    const from = new Date(opts.start.getTime() + per * i);
-    const to = new Date(i === TEMPLATE_PHASES.length - 1 ? opts.due.getTime() : opts.start.getTime() + per * (i + 1) - dayMs);
     next += 1;
     await tx.workPackage.create({
       data: {
@@ -63,8 +57,9 @@ export async function applyProjectTemplate(
         subject: `阶段：${name}`,
         typeId: phaseType.id,
         statusId: status.id,
-        startDate: from,
-        dueDate: to < from ? from : to,
+        // 阶段先不排期，由项目经理按实际计划填写
+        startDate: null,
+        dueDate: null,
         progress: 0,
         sortOrder: i,
       },

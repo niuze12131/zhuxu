@@ -35,7 +35,7 @@ export async function wpBoard(projectId: number) {
   const cols = new Map(WP_COLUMNS.map((c) => [c.key, [] as Card[]]));
   for (const r of rows) {
     cols.get(r.status.code)?.push({
-      id: String(r.id), code: r.code, title: r.subject, due: r.dueDate,
+      id: String(r.id), code: r.code, title: r.subject, due: r.dueDate ?? undefined,
       meta: `${r.status.name} · ${r.assignee?.user.name ?? "未指派"} · ${r.progress}%`, kind: "wp", href: `/work-packages/${r.id}`,
       assigneeId: r.assigneeId,
     });

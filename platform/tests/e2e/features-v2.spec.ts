@@ -30,6 +30,20 @@ test.describe("12 阶段模板", () => {
     for (const name of ["01_项目调研", "06_会议周报", "12_后期维护"]) expect(body).toContain(`阶段：${name}`);
     await expect(page.locator("tbody tr").filter({ hasText: "阶段：" })).toHaveCount(12);
 
+    // 阶段创建时不排期：开始/截止为空
+    const first = page.locator("tbody tr").filter({ hasText: "01_项目调研" }).first();
+    await expect(first.locator("td").nth(6)).toHaveText("—");
+    await expect(first.locator("td").nth(7)).toHaveText("—");
+
+    // 详情里可以后补日期；两个都空也能保存（经列表预览抽屉进入详情）
+    await first.locator("a").first().click();
+    await page.getByRole("link", { name: "打开完整页面" }).click();
+    await expect(page).toHaveURL(/\/work-packages\/\d+$/, { timeout: 10_000 });
+    await expect(page.locator('.page-sub')).toContainText("未排期");
+    await expect(page.locator('input[name="startDate"]')).toHaveValue("");
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 5_000 });
+
     // 编辑项目页：显示模板并可补齐缺失阶段
     await page.goto("/overview/edit");
     const panel = page.locator(".card").filter({ hasText: "阶段模板" });

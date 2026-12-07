@@ -80,6 +80,7 @@ export async function collectReminders(projectId: number, now = new Date()): Pro
 
   const out: Reminder[] = [];
   for (const w of wps) {
+    if (!w.dueDate) continue;
     out.push({
       kind: w.type.code === "milestone" ? "milestone" : "workpackage",
       id: w.code, title: w.subject, due: w.dueDate,

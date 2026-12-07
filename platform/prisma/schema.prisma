@@ -235,8 +235,8 @@ model WorkPackage {
   priorityId     Int?
   parentId       Int?
   assigneeId     Int?
-  startDate      DateTime
-  dueDate        DateTime
+  startDate      DateTime?
+  dueDate        DateTime?
   progress       Int       @default(0)
   /// 进展备注（最近一次更新）
   note           String?

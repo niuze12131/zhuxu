@@ -18,8 +18,8 @@ export type WpListRow = {
   id: number;
   code: string;
   subject: string;
-  startDate: Date;
-  dueDate: Date;
+  startDate: Date | null;
+  dueDate: Date | null;
   progress: number;
   updatedAt: Date;
   estimatedHours: number | null;

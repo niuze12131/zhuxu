@@ -94,6 +94,7 @@ export async function teamWorkload(projectIds: number[], now = new Date()) {
     const row = rows.get(userId);
     if (!row) continue;
 
+    if (!wp.startDate || !wp.dueDate) continue;
     const spread = spreadHours(wp.startDate, wp.dueDate, wp.estimatedHours ?? 0, weekStarts);
     for (let i = 0; i < 4; i++) row.weeks[i] += spread[i];
     row.total += spread.reduce((a, b) => a + b, 0);

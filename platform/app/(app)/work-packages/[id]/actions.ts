@@ -17,8 +17,8 @@ const schema = z.object({
   status: z.enum(["not_started", "in_progress", "blocked", "done"]),
   priorityCode: z.enum(["high", "mid", "low"]).optional().or(z.literal("")),
   assigneeId: z.coerce.number().int().min(0).default(0),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "开始日期格式不正确"),
-  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "截止日期格式不正确"),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "开始日期格式不正确").optional().or(z.literal("")),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "截止日期格式不正确").optional().or(z.literal("")),
   estimatedHours: z.coerce.number().min(0).max(9999).optional().or(z.literal("")),
   progress: z.coerce.number().int().min(0).max(100),
   baseVersionAt: z.string(),
@@ -44,7 +44,10 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     return { error: "只读观察者不能修改工作包" };
   }
 
-  if (d.dueDate < d.startDate) return { error: "截止日期不能早于开始日期" };
+  // 阶段可以暂不排期：两个都空 = 未排期；只填一个则要求补全
+  if (!d.startDate && d.dueDate) return { error: "填了截止日期就要填开始日期" };
+  if (d.startDate && !d.dueDate) return { error: "填了开始日期就要填截止日期" };
+  if (d.startDate && d.dueDate && d.dueDate < d.startDate) return { error: "截止日期不能早于开始日期" };
 
   // 完成度与状态自动对齐：100% 视为完成；有进度但状态还是未开始，自动转进行中
   let effectiveStatus = d.status;
@@ -71,8 +74,8 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     statusId: statusRow.id,
     priorityId: priority?.id ?? null,
     assigneeId,
-    startDate: new Date(`${d.startDate}T00:00:00+08:00`),
-    dueDate: new Date(`${d.dueDate}T00:00:00+08:00`),
+    startDate: d.startDate ? new Date(`${d.startDate}T00:00:00+08:00`) : null,
+    dueDate: d.dueDate ? new Date(`${d.dueDate}T00:00:00+08:00`) : null,
     estimatedHours: d.estimatedHours === "" || d.estimatedHours === undefined ? null : Number(d.estimatedHours),
     progress: d.progress,
     completedAt: effectiveStatus === "done" ? new Date() : null,

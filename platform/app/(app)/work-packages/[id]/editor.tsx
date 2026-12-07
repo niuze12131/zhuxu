@@ -105,7 +105,7 @@ export function WpEditor({
         <div><span className="dim">状态</span>{statuses.find((s) => s.code === wp.statusCode)?.name}</div>
         <div><span className="dim">负责人</span>{members.find((m) => m.id === wp.assigneeId)?.name ?? "未指派"}</div>
         <div><span className="dim">优先级</span>{priorities.find((p) => p.code === wp.priorityCode)?.name ?? "—"}</div>
-        <div><span className="dim">计划</span>{wp.startDate} → {wp.dueDate}</div>
+        <div><span className="dim">计划</span>{wp.startDate && wp.dueDate ? `${wp.startDate} → ${wp.dueDate}` : "未排期"}</div>
         <div><span className="dim">预估工时</span>{wp.estimatedHours || "—"}</div>
         <div><span className="dim">完成度</span>{wp.progress}%</div>
         <p className="tiny dim" style={{ gridColumn: "1 / -1" }}>当前角色只读；如需修改请联系项目经理或成员。</p>

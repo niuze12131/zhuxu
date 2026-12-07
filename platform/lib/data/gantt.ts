@@ -8,8 +8,8 @@ export type GanttRow = {
   id: string;
   code: string;
   title: string;
-  start: Date;
-  due: Date;
+  start: Date | null;
+  due: Date | null;
   progress: number;
   kind: "phase" | "task" | "milestone" | "risk" | "vuln" | "req" | "bug";
   owner?: string;

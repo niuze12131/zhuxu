@@ -89,7 +89,7 @@ export default async function WorkPackagesPage({
           </thead>
           <tbody>
             {data.rows.map((w) => {
-              const overdue = w.dueDate < new Date() && w.status.code !== "done";
+              const overdue = Boolean(w.dueDate && w.dueDate < new Date() && w.status.code !== "done");
               return (
                 <tr key={w.id}>
                   <td><span className="row-check" data-row-check={w.id} role="checkbox" aria-checked={false} aria-label={`选择 ${w.code}`} tabIndex={0} /></td>
