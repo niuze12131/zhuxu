@@ -11,6 +11,8 @@ export function NewWpForm({
   priorities,
   members,
   parent,
+  phases,
+  defaultParentId,
   defaultStart,
   defaultDue,
 }: {
@@ -19,6 +21,8 @@ export function NewWpForm({
   priorities: { code: string; name: string }[];
   members: { id: number; name: string }[];
   parent: { id: number; code: string; subject: string } | null;
+  phases: { id: number; code: string; subject: string }[];
+  defaultParentId: number;
   defaultStart: string;
   defaultDue: string;
 }) {
@@ -26,7 +30,19 @@ export function NewWpForm({
 
   return (
     <form action={action} className="set-form">
-      <input type="hidden" name="parentId" value={parent?.id ?? 0} />
+      <label className="field">
+        <span className="field-label">所属阶段（可选）</span>
+        <select className="select" name="parentId" defaultValue={String(defaultParentId)}>
+          <option value="0">无（顶层工作包）</option>
+          {parent && !phases.some((p) => p.id === parent.id) ? (
+            <option value={parent.id}>{parent.code} {parent.subject}（当前）</option>
+          ) : null}
+          {phases.map((p) => (
+            <option key={p.id} value={p.id}>{p.code} {p.subject}</option>
+          ))}
+        </select>
+        <span className="field-hint">挂在阶段下的任务，会随阶段一起按父子层级展示；阶段在全部任务完成后自动完成。</span>
+      </label>
       <label className="field">
         <span className="field-label">标题<span className="req">*</span></span>
         <input className="input" name="subject" placeholder="例如：接口联调与环境准备" required />

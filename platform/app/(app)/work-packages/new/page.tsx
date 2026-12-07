@@ -26,7 +26,7 @@ export default async function NewWorkPackagePage({ searchParams }: { searchParam
     ? await prisma.workPackage.findFirst({ where: { id: parentId, projectId: project.id, deletedAt: null }, select: { id: true, code: true, subject: true } })
     : null;
 
-  const [types, statuses, priorities, members] = await Promise.all([
+  const [types, statuses, priorities, members, phases] = await Promise.all([
     prisma.wpType.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } }),
     prisma.wpStatus.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } }),
     prisma.priority.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } }),
@@ -34,6 +34,11 @@ export default async function NewWorkPackagePage({ searchParams }: { searchParam
       where: { projectId: project.id },
       orderBy: { id: "asc" },
       select: { id: true, user: { select: { name: true } } },
+    }),
+    prisma.workPackage.findMany({
+      where: { projectId: project.id, deletedAt: null, code: { startsWith: "WP-" }, type: { code: "phase" } },
+      orderBy: { code: "asc" },
+      select: { id: true, code: true, subject: true },
     }),
   ]);
 
@@ -65,6 +70,8 @@ export default async function NewWorkPackagePage({ searchParams }: { searchParam
             priorities={priorities}
             members={members.map((m) => ({ id: m.id, name: m.user.name }))}
             parent={parent}
+            phases={phases}
+            defaultParentId={parent?.id ?? 0}
             defaultStart={iso(today)}
             defaultDue={plus(14)}
           />

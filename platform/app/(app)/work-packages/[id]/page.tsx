@@ -7,6 +7,7 @@ import {
   getWpActivities,
   getWpAssignees,
   getWpAttachments,
+  getWpChildren,
   getWpNotes,
   getWpPriorities,
   getWpTimeEntries,
@@ -37,7 +38,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;
-  const [collab, members, priorities, activities, statuses, attachments, times, parents, notes] = await Promise.all([
+  const [collab, members, priorities, activities, statuses, attachments, times, parents, notes, children] = await Promise.all([
     user ? getWorkPackageCollab(wp.id, user.id) : Promise.resolve(null),
     getWpAssignees(wp.projectId),
     getWpPriorities(),
@@ -47,6 +48,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
     getWpTimeEntries(wp.id, user?.id ?? 0),
     getParentCandidates(wp.projectId, wp.id),
     getWpNotes(wp.id, user?.id ?? 0),
+    getWpChildren(wp.id),
   ]);
 
   // 属性编辑：项目经理与成员可改，只读观察者不可
@@ -75,7 +77,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
         </div>
         <div className="page-actions">
           {editable && !wp.code.startsWith("R-") && !wp.code.startsWith("I-") ? (
-            <Link className="btn btn-primary btn-sm" href={`/work-packages/new?parent=${wp.id}`}>新建子工作包</Link>
+            <Link className="btn btn-primary btn-sm" href={`/work-packages/new?parent=${wp.id}`}>{wp.type.code === "phase" ? "在此阶段下新建任务" : "新建子工作包"}</Link>
           ) : null}
           <span className="badge badge-outline">更新于 {fmtDT(wp.updatedAt)}</span>
           {collab ? <WatchButton wpId={wp.id} watching={collab.watching} /> : null}
@@ -96,6 +98,12 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 <span>{wp.type.name}</span>
                 <span>·</span>
                 <span>创建于 {fmtDT(wp.createdAt)}</span>
+                {wp.type.code === "phase" ? (
+                  <>
+                    <span>·</span>
+                    <span>任务 {children.length} 条 · 已完成 {children.filter((c) => c.statusCode === "done").length} 条</span>
+                  </>
+                ) : null}
                 {wp.parent ? (
                   <>
                     <span>·</span>
@@ -124,6 +132,31 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 parentLabel={wp.parent ? `${wp.parent.code} ${wp.parent.subject}` : ""}
                 editable={editable}
               />
+
+              {wp.type.code === "phase" ? (
+                <div className="embed-block">
+                  <div className="embed-head">
+                    <span className="card-title">阶段下的任务</span>
+                    <span className="tiny dim">
+                      {children.length === 0 ? "还没有任务" : `${children.filter((c) => c.statusCode === "done").length}/${children.length} 已完成`}
+                    </span>
+                  </div>
+                  {children.length === 0 ? (
+                    <p className="tiny dim" style={{ margin: 0 }}>点右上角「在此阶段下新建任务」，创建的任务会自动挂在当前阶段下。</p>
+                  ) : (
+                    <div style={{ display: "grid", gap: 6 }}>
+                      {children.map((c) => (
+                        <div key={c.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                          <span className="mono tiny dim">{c.code}</span>
+                          <Link className="sm" href={`/work-packages/${c.id}`} style={{ flex: 1 }}>{c.subject}</Link>
+                          <span className={`badge ${c.statusCode === "done" ? "badge-green" : c.statusCode === "blocked" ? "badge-red" : "badge-blue"}`}>{c.statusName}</span>
+                          <span className="tiny dim">{c.progress}%</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : null}
 
             </div>
           </div>

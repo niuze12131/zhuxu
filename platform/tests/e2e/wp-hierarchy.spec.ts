@@ -43,6 +43,42 @@ test.describe("子工作包与自动完成", () => {
     await expect(page.locator(".kv-row")).toContainText("父级");
   });
 
+  test("阶段下建任务：默认父级、阶段页任务列表、列表缩进", async ({ page }) => {
+    await login(page);
+    // 建阶段
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 阶段（关联）");
+    await page.locator('select[name="typeCode"]').selectOption("phase");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    const phaseId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
+
+    await expect(page.getByRole("link", { name: "在此阶段下新建任务" })).toBeVisible();
+    await page.getByRole("link", { name: "在此阶段下新建任务" }).click();
+    await page.waitForTimeout(300);
+    await expect(page.locator('select[name="parentId"]')).toHaveValue(String(phaseId));
+    await page.fill('input[name="subject"]', "E2E 阶段任务");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+
+    await page.goto(`/work-packages/${phaseId}`);
+    await expect(page.locator(".embed-block").filter({ hasText: "阶段下的任务" })).toContainText("E2E 阶段任务");
+
+    // 列表树：任务缩进在阶段下面
+    await page.goto("/work-packages?q=E2E 阶段");
+    const rows = page.locator("tbody tr");
+    await expect(rows.filter({ hasText: "E2E 阶段（关联）" })).toHaveCount(1);
+    await expect(rows.filter({ hasText: "E2E 阶段任务" }).locator(".wp-tree")).toHaveCSS("padding-left", "20px");
+
+    // 通用新建表单也能直接选所属阶段
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 直接挂阶段的任务");
+    await page.locator('select[name="parentId"]').selectOption(String(phaseId));
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    await expect(page.locator(".kv-row")).toContainText("父级");
+  });
+
   test("子工作包全部完成时父工作包自动完成；编辑子包不会丢父级", async ({ page }) => {
     await login(page);
     const parentId = await createWp(page, "自动完成-父");
