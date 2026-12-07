@@ -1,10 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { currentProject } from "@/lib/data/work-packages";
-import { reminderBuckets, BUCKET_LABEL, BUCKET_ORDER } from "@/lib/domain/reminders";
-import { getSessionUser, projectRole } from "@/lib/auth";
+import { reminderBucketsForProjects, BUCKET_LABEL, BUCKET_ORDER } from "@/lib/domain/reminders";
+import { getSessionUser } from "@/lib/auth";
 import { scopedProjectIds } from "@/lib/data/scope";
 import { fmtMD } from "@/lib/format";
 import { prisma } from "@/lib/db";
@@ -25,22 +23,17 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const showIgnored = sp.showIgnored === "1";
   const user = await getSessionUser();
-  const project = await currentProject();
-  if (!project) return <div className="empty-state"><h3>还没有项目</h3></div>;
-
-  // 只有项目成员（或平台管理员）能看该项目的提醒
-  const membership = user ? await projectRole(user.id, project.id) : null;
   const myProjectIds = user ? await scopedProjectIds(user.id, user.isAdmin) : [];
-  if (!membership || !myProjectIds.includes(project.id)) redirect("/dashboard?denied=reminders");
+  if (myProjectIds.length === 0) return <div className="empty-state"><h3>还没有项目</h3></div>;
 
-  const { all, buckets } = await reminderBuckets(project.id);
+  const { all, buckets } = await reminderBucketsForProjects(myProjectIds);
   const acks = user
     ? await prisma.reminderAck.findMany({ where: { userId: user.id }, select: { key: true, ackedAt: true } })
     : [];
   const ackMap = new Map(acks.map((a) => [a.key, a.ackedAt]));
-  const keyOf = (r: { kind: string; id: string }) => `${r.kind}:${r.id}`;
+  const keyOf = (r: { kind: string; id: string; projectId: number }) => `${r.kind}:${r.projectId}:${r.id}`;
   const ignoredCount = all.filter((r) => ackMap.has(keyOf(r))).length;
-  const isVisible = (r: { kind: string; id: string }) => showIgnored || !ackMap.has(keyOf(r));
+  const isVisible = (r: { kind: string; id: string; projectId: number }) => showIgnored || !ackMap.has(keyOf(r));
   const overdue = buckets.get("overdue")!.length;
   const today = buckets.get("today")!.length;
   const week = buckets.get("week")!.length;
@@ -59,7 +52,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
         <div className="titles">
           <h1 className="page-title">到期提醒 <span className="badge badge-outline" style={{ fontWeight: 500 }}>共 {all.length} 条</span></h1>
           <div className="page-sub">
-            九类来源实时聚合（不落表）· 逾期置顶 · 基准 {fmtMD(new Date())}
+            全部项目 · 九类来源实时聚合（不落表）· 逾期置顶 · 基准 {fmtMD(new Date())}
             {ignoredCount ? <> <span className="dim">·</span> 已忽略 {ignoredCount} 条</> : null}
           </div>
         </div>

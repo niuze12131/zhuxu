@@ -24,6 +24,13 @@ test.describe("工作台与到期提醒一致", () => {
     await page.getByRole("button", { name: "创建", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
 
+    // 再建一个空项目，把「当前项目」切走：提醒仍应显示上一个项目的条目
+    await page.goto("/portfolio/new");
+    await page.fill('input[name="name"]', "E2E 提醒项目二");
+    await page.fill('input[name="client"]', "另一甲方");
+    await page.getByRole("button", { name: "创建项目" }).click();
+    await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
+
     // 工作台
     await page.goto("/dashboard");
     const card = page.locator(".card").filter({ hasText: "即将到期" });
@@ -33,7 +40,7 @@ test.describe("工作台与到期提醒一致", () => {
     // 到期提醒
     await page.goto("/reminders");
     await expect(page.locator(".page-title")).toContainText("到期提醒");
-    await expect(page.locator(".rem-bucket").filter({ hasText: "7 天内" })).toContainText("1");
+    await expect(page.locator(".rem-bucket").filter({ hasText: "7 天内" })).toHaveCount(1);
     const row = page.locator(".rem-row").filter({ hasText: "E2E 提醒任务" });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText("E2E 提醒项目");

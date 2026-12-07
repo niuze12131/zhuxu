@@ -6,7 +6,7 @@ import { getSessionUser } from "@/lib/auth";
 import { scopedMemberIds, scopedProjectIds } from "@/lib/data/scope";
 import { currentProject } from "@/lib/data/work-packages";
 import { fmtMD } from "@/lib/format";
-import { collectReminders } from "@/lib/domain/reminders";
+import { collectRemindersForProjects } from "@/lib/domain/reminders";
 
 export default async function DashboardPage() {
   const user = await getSessionUser();
@@ -29,15 +29,11 @@ export default async function DashboardPage() {
     prisma.workPackage.count({
       where: { deletedAt: null, status: { code: "done" }, ...scope, completedAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) } },
     }),
-    prisma.workPackage.count({
-      where: current
-        ? { deletedAt: null, projectId: current.id, dueDate: { lt: new Date() }, status: { code: { not: "done" } } }
-        : { id: -1 },
-    }),
+    prisma.workPackage.count({ where: { deletedAt: null, dueDate: { lt: new Date() }, status: { code: { not: "done" } }, ...scope } }),
   ]);
 
-  // 与「到期提醒」同一数据源：只看当前项目，未来 7 天内
-  const allReminders = current ? await collectReminders(current.id) : [];
+  // 与「到期提醒」同一数据源：全部项目、未来 7 天内
+  const allReminders = await collectRemindersForProjects(projectIds);
   const soon = allReminders
     .filter((r) => ["workpackage", "milestone"].includes(r.kind))
     .filter((r) => {
@@ -50,7 +46,7 @@ export default async function DashboardPage() {
     ["进行中项目", activeProjects, "个"],
     ["我的待办", myTodos, "项"],
     ["本月完成工作包", doneThisMonth, "个"],
-    ["逾期事项（当前项目）", overdue, "项"],
+    ["逾期事项", overdue, "项"],
   ] as const;
 
   return (

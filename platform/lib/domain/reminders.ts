@@ -10,6 +10,7 @@ export type ReminderKind =
 export type Reminder = {
   kind: ReminderKind;
   id: string;
+  projectId: number;
   title: string;
   due: Date;
   level?: "severe" | "high" | "mid" | "low";
@@ -83,38 +84,38 @@ export async function collectReminders(projectId: number, now = new Date()): Pro
     if (!w.dueDate) continue;
     out.push({
       kind: w.type.code === "milestone" ? "milestone" : "workpackage",
-      id: w.code, title: w.subject, due: w.dueDate,
+      id: w.code, projectId, title: w.subject, due: w.dueDate,
       link: `/work-packages/${w.id}`, projectName: project.name,
       ownerName: w.assignee?.user.name,
     });
   }
   for (const r of risks) {
     out.push({
-      kind: "risk", id: `${r.category === "risk" ? "R" : "I"}-${r.id}`, title: r.wp.subject,
+      kind: "risk", id: `${r.category === "risk" ? "R" : "I"}-${r.id}`, projectId, title: r.wp.subject,
       due: r.dueDate!, level: r.level as Reminder["level"], link: `/risks/${r.id}`, projectName: project.name,
     });
   }
   for (const v of vulns) {
-    out.push({ kind: "vuln", id: v.code, title: v.title, due: v.dueAt, level: v.level as Reminder["level"], link: `/vulns/${v.id}`, projectName: project.name });
+    out.push({ kind: "vuln", id: v.code, projectId, title: v.title, due: v.dueAt, level: v.level as Reminder["level"], link: `/vulns/${v.id}`, projectName: project.name });
   }
   for (const r of reqbugs) {
     out.push({
-      kind: r.kind === "requirement" ? "requirement" : "bug", id: r.code, title: r.title,
+      kind: r.kind === "requirement" ? "requirement" : "bug", id: r.code, projectId, title: r.title,
       due: r.expectAt!, level: (r.severity ?? r.priority ?? undefined) as Reminder["level"],
       link: `/reqbug/${r.id}`, projectName: project.name,
     });
   }
   for (const d of deliverables) {
-    out.push({ kind: "workpackage", id: `DEL-${d.id}`, title: `交付物：${d.title}`, due: d.plannedDate, link: `/deliverables`, projectName: project.name });
+    out.push({ kind: "workpackage", id: `DEL-${d.id}`, projectId, title: `交付物：${d.title}`, due: d.plannedDate, link: `/deliverables`, projectName: project.name });
   }
   for (const m of meetings) {
-    out.push({ kind: "meeting", id: `MT-${m.id}`, title: m.title, due: m.startAt, link: `/meetings`, projectName: project.name });
+    out.push({ kind: "meeting", id: `MT-${m.id}`, projectId, title: m.title, due: m.startAt, link: `/meetings`, projectName: project.name });
   }
   if (project.warrantyEnd) {
-    out.push({ kind: "warranty", id: "warranty", title: `${project.name} 质保到期`, due: project.warrantyEnd, link: "/warranty", projectName: project.name, level: "severe" });
+    out.push({ kind: "warranty", id: "warranty", projectId, title: `${project.name} 质保到期`, due: project.warrantyEnd, link: "/warranty", projectName: project.name, level: "severe" });
   }
   if (project.serviceEndDate) {
-    out.push({ kind: "contract", id: "service", title: `${project.name} 服务期到期`, due: project.serviceEndDate, link: "/warranty", projectName: project.name, level: "mid" });
+    out.push({ kind: "contract", id: "service", projectId, title: `${project.name} 服务期到期`, due: project.serviceEndDate, link: "/warranty", projectName: project.name, level: "mid" });
   }
 
   return out.sort((a, b) => a.due.getTime() - b.due.getTime());
@@ -122,6 +123,21 @@ export async function collectReminders(projectId: number, now = new Date()): Pro
 
 export async function reminderBuckets(projectId: number, now = new Date()) {
   const all = await collectReminders(projectId, now);
+  const buckets = new Map<BucketKey, Reminder[]>();
+  for (const k of BUCKET_ORDER) buckets.set(k, []);
+  for (const r of all) buckets.get(bucketOf(r.due, now))!.push(r);
+  return { all, buckets };
+}
+
+
+/** 跨项目聚合（用于「全部项目」组的到期提醒） */
+export async function collectRemindersForProjects(projectIds: number[], now = new Date()): Promise<Reminder[]> {
+  const lists = await Promise.all(projectIds.map((id) => collectReminders(id, now).catch(() => [] as Reminder[])));
+  return lists.flat().sort((a, b) => a.due.getTime() - b.due.getTime());
+}
+
+export async function reminderBucketsForProjects(projectIds: number[], now = new Date()) {
+  const all = await collectRemindersForProjects(projectIds, now);
   const buckets = new Map<BucketKey, Reminder[]>();
   for (const k of BUCKET_ORDER) buckets.set(k, []);
   for (const r of all) buckets.get(bucketOf(r.due, now))!.push(r);
