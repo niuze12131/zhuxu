@@ -62,10 +62,11 @@ test.describe("周报汇总", () => {
     await login(page);
     await page.goto("/weekly/all");
     await expect(page.locator(".page-title")).toContainText("周报汇总");
-    await expect(page.locator(".card-title").filter({ hasText: "项目周报一览" })).toBeVisible();
-    const rows = page.locator(".weekly-table tbody tr");
+    await expect(page.locator(".report-h").filter({ hasText: "项目进展" })).toBeVisible();
+    await expect(page.locator(".report-summary")).toContainText("本周摘要");
+    const rows = page.locator(".report-table tbody tr");
     expect(await rows.count()).toBeGreaterThanOrEqual(8);
-    await expect(page.locator(".weekly-table")).toContainText("暂无工作包");
+    await expect(page.locator(".report-table")).toContainText("暂无工作包");
 
     const first = rows.first();
     const name = (await first.locator("td").first().innerText()).split("\n")[0].trim();

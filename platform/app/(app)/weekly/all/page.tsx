@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
 import { scopedProjectIds } from "@/lib/data/scope";
 import { weeklySummary } from "@/lib/data/weekly-summary";
-import { fmtMD } from "@/lib/format";
+import { fmtMD, fmtDT } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { PrintButton } from "@/components/print-button";
 import { OpenWeekly } from "./open-weekly";
@@ -15,11 +15,21 @@ const HEALTH: Record<string, { label: string; badge: string }> = {
   critical: { label: "严重", badge: "badge-red" },
 };
 
+const LEVEL: Record<string, string> = { severe: "严重", high: "高", mid: "中", low: "低" };
+
 const stripImages = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, "[图片]");
-const brief = (text: string, n = 70) => {
+const brief = (text: string, n = 160) => {
   const t = stripImages(text).replace(/\s+/g, " ").trim();
   return t.length > n ? `${t.slice(0, n)}…` : t;
 };
+
+function weekNumber(d: Date) {
+  const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = target.getUTCDay() || 7;
+  target.setUTCDate(target.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
+  return Math.ceil(((target.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+}
 
 export default async function WeeklyAllPage() {
   const user = await getSessionUser();
@@ -27,21 +37,15 @@ export default async function WeeklyAllPage() {
   const projectIds = await scopedProjectIds(user.id, user.isAdmin);
   const rows = await weeklySummary(projectIds);
 
-  const [riskTop, blockedTop, overdueTop] = await Promise.all([
+  const [riskTop, blockedTop] = await Promise.all([
     prisma.riskDetail.findMany({
       where: { wp: { projectId: { in: projectIds }, deletedAt: null }, status: { notIn: ["closed", "mitigated"] } },
       orderBy: [{ dueDate: "asc" }],
-      take: 4,
-      select: { id: true, level: true, category: true, wp: { select: { subject: true, project: { select: { name: true } } } } },
+      take: 6,
+      select: { id: true, level: true, category: true, response: true, dueDate: true, wp: { select: { subject: true, project: { select: { name: true } } } } },
     }),
     prisma.workPackage.findMany({
       where: { projectId: { in: projectIds }, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "blocked" } },
-      orderBy: { dueDate: "asc" },
-      take: 4,
-      select: { id: true, subject: true, project: { select: { name: true } } },
-    }),
-    prisma.workPackage.findMany({
-      where: { projectId: { in: projectIds }, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: new Date() }, status: { code: { not: "done" } } },
       orderBy: { dueDate: "asc" },
       take: 8,
       select: { id: true, code: true, subject: true, dueDate: true, project: { select: { name: true } }, assignee: { select: { user: { select: { name: true } } } } },
@@ -57,138 +61,166 @@ export default async function WeeklyAllPage() {
   const totalDone = rows.reduce((n, r) => n + r.doneThisWeek.length, 0);
   const totalOverdue = rows.reduce((n, r) => n + r.overdue, 0);
   const blockedProjects = rows.filter((r) => r.blocked > 0).length;
+  const riskCount = rows.reduce((n, r) => n + r.risks, 0);
+
+  const attention = rows.filter((r) => r.total > 0 && (r.health !== "normal" || r.overdue > 0)).slice(0, 3);
+  const summary = `本周期覆盖 ${rows.length} 个项目（${withWps} 个有工作包），共完成工作包 ${totalDone} 项，整体完成率 ${overallPercent}%，逾期 ${totalOverdue} 项，未关闭风险 ${riskCount} 项，${blockedProjects} 个项目存在阻塞。${attention.length ? `建议重点关注：${attention.map((r) => r.name).join("、")}。` : "各项目进度平稳。"}`;
+
+  const activity = rows.filter((r) => r.total > 0 && (r.doneThisWeek.length > 0 || r.notes.length > 0));
+  const projectsWithNext = rows.filter((r) => r.dueNextWeekItems.length > 0);
+  const totalNext = rows.reduce((n, r) => n + r.dueNextWeekItems.length, 0);
 
   return (
-    <div>
-      <div className="page-head">
-        <div className="titles">
-          <h1 className="page-title">周报汇总 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{rows.length} 个项目</span></h1>
-          <div className="page-sub">全部项目 · 本周 {fmtMD(weekStart)} 起 · 有工作包的项目优先，其次按健康度与完成率</div>
+    <div className="report-page">
+      <header className="report-head">
+        <div>
+          <div className="report-kicker">项目群周报 · 第 {weekNumber(weekStart)} 周</div>
+          <h1 className="page-title report-title">项目周报汇总</h1>
+          <div className="report-meta">
+            {fmtMD(weekStart)} — {fmtMD(new Date(weekStart.getTime() + 6 * 86400_000))}
+            <span>·</span>{rows.length} 个项目
+            <span>·</span>编制 {user.name}
+            <span>·</span>生成于 {fmtDT(new Date())}
+          </div>
         </div>
-        <div className="page-actions">
-          <PrintButton />
+        <div className="report-actions">
+          <PrintButton label="打印汇报稿" />
           <Link className="btn btn-ghost btn-sm" href="/weekly">当前项目周报</Link>
         </div>
-      </div>
+      </header>
 
-      <div className="kpi-grid-5 mb-3">
-        <div className="card kpi"><div className="kpi-label">项目</div><div className="kpi-value"><b>{rows.length}</b><span>个</span></div></div>
-        <div className="card kpi"><div className="kpi-label">整体完成率</div><div className="kpi-value"><b>{overallPercent}</b><span>%</span></div></div>
-        <div className="card kpi"><div className="kpi-label">本周完成</div><div className="kpi-value"><b>{totalDone}</b><span>项</span></div></div>
-        <div className="card kpi"><div className="kpi-label">逾期事项</div><div className="kpi-value"><b style={totalOverdue ? { color: "var(--red)" } : undefined}>{totalOverdue}</b><span>项</span></div></div>
-        <div className="card kpi"><div className="kpi-label">有阻塞项目</div><div className="kpi-value"><b style={blockedProjects ? { color: "var(--amber)" } : undefined}>{blockedProjects}</b><span>个</span></div></div>
-      </div>
-
-      <section className="card">
-        <div className="card-head">
-          <div className="card-title">项目周报一览</div>
-          <div className="right"><span className="tiny dim">{withWps} 个有工作包 · {rows.length - withWps} 个暂无</span></div>
-        </div>
-        <div className="card-body" style={{ padding: 0 }}>
-          <div className="table-scroll">
-            <table className="data weekly-table">
-              <thead>
-                <tr>
-                  <th>项目</th>
-                  <th style={{ width: 70 }}>健康</th>
-                  <th style={{ width: 170 }}>完成率</th>
-                  <th style={{ width: 72 }} className="col-num">本周完成</th>
-                  <th style={{ width: 60 }} className="col-num">逾期</th>
-                  <th style={{ width: 70 }} className="col-num">风险</th>
-                  <th style={{ width: 72 }} className="col-num">下周到期</th>
-                  <th>最新进展</th>
-                  <th style={{ width: 96 }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const h = HEALTH[r.health] ?? { label: r.health, badge: "badge-gray" };
-                  const empty = r.total === 0;
-                  const lastNote = r.notes[r.notes.length - 1];
-                  return (
-                    <tr key={r.id} className={empty ? "is-empty" : ""}>
-                      <td>
-                        <div className="sm strong">{r.name}</div>
-                        <div className="tiny dim"><span className="mono">{r.code}</span> · {r.done}/{r.total} 个工作包</div>
-                      </td>
-                      <td><span className={`badge ${h.badge}`}>{h.label}</span></td>
-                      <td>
-                        <div className="weekly-bar-row">
-                          <div className="weekly-bar"><i style={{ width: `${r.percent}%` }} /></div>
-                          <span className="tiny mono">{empty ? "—" : `${r.percent}%`}</span>
-                        </div>
-                      </td>
-                      <td className="col-num sm">{empty ? "—" : r.doneThisWeek.length}</td>
-                      <td className="col-num sm" style={r.overdue ? { color: "var(--red)", fontWeight: 600 } : undefined}>{empty ? "—" : r.overdue}</td>
-                      <td className="col-num sm" style={r.risks ? { color: "var(--amber)" } : undefined}>{empty ? "—" : r.risks}</td>
-                      <td className="col-num sm">{empty ? "—" : r.dueNextWeek}</td>
-                      <td className="sm dim weekly-note-cell">
-                        {lastNote ? (
-                          <>
-                            <span className="mono tiny">{lastNote.wpCode}</span> {brief(lastNote.body, 56)}
-                            <span className="tiny dim"> · {lastNote.authorName}</span>
-                          </>
-                        ) : empty ? "暂无工作包" : "本周暂无备注"}
-                      </td>
-                      <td><OpenWeekly projectId={r.id} name={r.name} /></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+      <section className="report-summary">
+        <div className="report-summary-label">本周摘要</div>
+        <p>{summary}</p>
+        <div className="report-stats">
+          <div><b>{overallPercent}%</b><span>整体完成率</span></div>
+          <div><b>{totalDone}</b><span>本周完成</span></div>
+          <div><b className={totalOverdue ? "is-red" : ""}>{totalOverdue}</b><span>逾期事项</span></div>
+          <div><b className={riskCount ? "is-amber" : ""}>{riskCount}</b><span>未关闭风险</span></div>
+          <div><b>{blockedProjects}</b><span>阻塞项目</span></div>
         </div>
       </section>
 
-      <div className="weekly-hero" style={{ marginTop: 14 }}>
-        <section className="card weekly-watch">
-          <div className="card-head"><div className="card-title">本周关注</div><div className="right"><span className="tiny dim">全部项目</span></div></div>
-          <div className="card-body" style={{ display: "grid", gap: 12 }}>
-            <div>
-              <div className="weekly-line-label">未关闭风险 Top {riskTop.length}</div>
-              {riskTop.length === 0 ? <div className="tiny dim">暂无未关闭风险</div> : riskTop.map((r) => (
-                <div key={r.id} className="weekly-watch-row">
-                  <span className={`badge ${r.level === "severe" ? "badge-red" : r.level === "high" ? "badge-amber" : "badge-outline"}`}>{r.category === "issue" ? "问题" : "风险"}</span>
-                  <div><div className="sm">{r.wp.subject}</div><div className="tiny dim">{r.wp.project.name}</div></div>
-                </div>
-              ))}
-            </div>
-            <div>
-              <div className="weekly-line-label">阻塞中 Top {blockedTop.length}</div>
-              {blockedTop.length === 0 ? <div className="tiny dim">本周无阻塞事项</div> : blockedTop.map((w) => (
-                <div key={w.id} className="weekly-watch-row">
-                  <span className="badge badge-red">阻塞</span>
-                  <div><div className="sm">{w.subject}</div><div className="tiny dim">{w.project.name}</div></div>
-                </div>
-              ))}
-            </div>
+      <section className="report-section">
+        <div className="report-h-row"><span className="report-num">01</span><h2 className="report-h">项目进展</h2></div>
+        <div className="report-table-wrap">
+          <table className="data report-table">
+            <thead>
+              <tr>
+                <th>项目</th>
+                <th style={{ width: 64 }}>健康</th>
+                <th style={{ width: 150 }}>完成率</th>
+                <th style={{ width: 64 }} className="col-num">本周完成</th>
+                <th style={{ width: 56 }} className="col-num">逾期</th>
+                <th style={{ width: 56 }} className="col-num">风险</th>
+                <th style={{ width: 64 }} className="col-num">下周到期</th>
+                <th style={{ width: 78 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const h = HEALTH[r.health] ?? { label: r.health, badge: "badge-gray" };
+                const empty = r.total === 0;
+                return (
+                  <tr key={r.id} className={empty ? "is-empty" : ""}>
+                    <td>
+                      <div className="sm strong">{r.name}</div>
+                      <div className="tiny dim"><span className="mono">{r.code}</span> · {r.done}/{r.total} 个工作包{empty ? " · 暂无工作包" : ""}</div>
+                    </td>
+                    <td><span className={`badge ${h.badge}`}>{h.label}</span></td>
+                    <td>
+                      <div className="weekly-bar-row">
+                        <div className="weekly-bar"><i style={{ width: `${r.percent}%` }} /></div>
+                        <span className="tiny mono">{empty ? "—" : `${r.percent}%`}</span>
+                      </div>
+                    </td>
+                    <td className="col-num sm">{empty ? "—" : r.doneThisWeek.length}</td>
+                    <td className="col-num sm" style={r.overdue ? { color: "var(--red)", fontWeight: 600 } : undefined}>{empty ? "—" : r.overdue}</td>
+                    <td className="col-num sm" style={r.risks ? { color: "var(--amber)" } : undefined}>{empty ? "—" : r.risks}</td>
+                    <td className="col-num sm">{empty ? "—" : r.dueNextWeek}</td>
+                    <td className="no-print"><OpenWeekly projectId={r.id} name={r.name} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="report-section">
+        <div className="report-h-row"><span className="report-num">02</span><h2 className="report-h">本周关键进展</h2></div>
+        {activity.length === 0 ? <p className="report-empty">本周期暂无完成项与进展备注。</p> : activity.map((r) => (
+          <div key={r.id} className="report-project">
+            <div className="report-project-name">{r.name}<span className="tiny dim mono">{r.code}</span></div>
+            {r.doneThisWeek.length > 0 ? (
+              <ul className="report-list">
+                {r.doneThisWeek.slice(0, 4).map((x) => (
+                  <li key={x.code}><span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}</li>
+                ))}
+              </ul>
+            ) : null}
+            {r.notes.length > 0 ? (
+              <blockquote className="report-quote">
+                “{brief(r.notes[r.notes.length - 1].body, 140)}”<span>—— {r.notes[r.notes.length - 1].authorName}</span>
+              </blockquote>
+            ) : null}
           </div>
+        ))}
+      </section>
+
+      <div className="report-two-col">
+        <section className="report-section">
+          <div className="report-h-row"><span className="report-num">03</span><h2 className="report-h">风险与问题</h2></div>
+          {riskTop.length === 0 ? <p className="report-empty">暂无未关闭风险与问题。</p> : (
+            <ol className="report-risks">
+              {riskTop.map((r, i) => (
+                <li key={r.id}>
+                  <div className="report-risk-title">
+                    <span className="report-risk-index">{String(i + 1).padStart(2, "0")}</span>
+                    <span>{r.wp.subject}</span>
+                    <span className={`badge ${r.level === "severe" ? "badge-red" : r.level === "high" ? "badge-amber" : "badge-outline"}`}>{r.category === "issue" ? "问题" : "风险"} · {LEVEL[r.level] ?? r.level}</span>
+                  </div>
+                  <div className="tiny dim">{r.wp.project.name}{r.dueDate ? ` · 应对截止 ${fmtMD(r.dueDate)}` : ""}{r.response ? ` · 措施：${brief(r.response, 60)}` : ""}</div>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
 
-        <section className="card">
-          <div className="card-head">
-            <div className="card-title">跨项目逾期 Top {overdueTop.length}</div>
-            <div className="right"><span className="tiny dim">按截止日升序</span></div>
-          </div>
-          <div className="card-body" style={{ padding: 0 }}>
-            {overdueTop.length === 0 ? <div className="empty-state" style={{ padding: "20px 16px" }}><h3>暂无逾期工作包</h3></div> : (
-              <table className="data">
-                <thead><tr><th style={{ width: 84 }} className="col-num">截止</th><th>工作包</th><th style={{ width: 220 }}>项目</th><th style={{ width: 90 }}>负责人</th></tr></thead>
-                <tbody>
-                  {overdueTop.map((w) => (
-                    <tr key={w.id}>
-                      <td className="col-num sm" style={{ color: "var(--red)" }}>{fmtMD(w.dueDate)}</td>
-                      <td><Link href={`/work-packages/${w.id}`}>{w.subject}</Link> <span className="mono tiny dim">{w.code}</span></td>
-                      <td className="sm dim">{w.project.name}</td>
-                      <td className="sm dim">{w.assignee?.user.name ?? "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+        <section className="report-section">
+          <div className="report-h-row"><span className="report-num">04</span><h2 className="report-h">需要支持</h2></div>
+          {blockedTop.length === 0 ? <p className="report-empty">暂无阻塞事项。</p> : (
+            <ul className="report-list">
+              {blockedTop.map((w) => (
+                <li key={w.id}>
+                  {w.subject}<span className="tiny dim"> · {w.project.name}{w.assignee?.user.name ? ` · ${w.assignee.user.name}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
+
+      <section className="report-section">
+        <div className="report-h-row"><span className="report-num">05</span><h2 className="report-h">下周重点（共 {totalNext} 项）</h2></div>
+        {projectsWithNext.length === 0 ? <p className="report-empty">下周暂无到期工作包。</p> : projectsWithNext.map((r) => (
+          <div key={r.id} className="report-next">
+            <div className="report-next-name">{r.name}</div>
+            <ul className="report-list">
+              {r.dueNextWeekItems.map((x) => (
+                <li key={x.code}>
+                  <span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}
+                  <span className="tiny dim"> · {fmtMD(x.dueDate)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <footer className="report-foot">
+        数据来源：项目台账、风险登记、到期提醒实时汇总；逾期口径与「到期提醒」一致。本页可直接打印或另存 PDF。
+      </footer>
     </div>
   );
 }
