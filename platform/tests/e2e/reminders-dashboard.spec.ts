@@ -35,6 +35,9 @@ test.describe("工作台与到期提醒一致", () => {
     await page.goto("/dashboard");
     await expect(page.locator(".trend-svg")).toBeVisible();
     await expect(page.locator(".cal-grid")).toHaveCount(2);
+    await expect(page.locator(".donut-wrap")).toBeVisible();
+    await expect(page.locator(".proj-progress").first()).toBeVisible();
+    await expect(page.locator(".kpi-label")).toContainText(["进行中项目", "我的待办", "7 天内到期", "本月完成", "逾期事项"]);
     await expect(page.locator(".card").filter({ hasText: "即将到期" })).toHaveCount(0);
     await expect(page.locator(".page-actions")).toHaveCount(0);
 

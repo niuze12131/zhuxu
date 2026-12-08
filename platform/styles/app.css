@@ -2921,9 +2921,8 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .trend-key { display: inline-block; width: 14px; height: 2px; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
 .trend-key.is-done { background: var(--brand); }
 .trend-key.is-created { background: var(--amber); height: 0; border-top: 2px dashed var(--amber); }
-.dash-top { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; align-items: stretch; }
-.dash-top > .card:first-child { display: flex; flex-direction: column; }
-.dash-top > .card:first-child .card-body { flex: 1; display: flex; align-items: center; }
+.dash-top { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+.dash-bottom { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 14px; align-items: start; }
 .todo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 10px; }
 .todo-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--paper); }
 .todo-card .dash-progress { width: 90px; }
@@ -2966,6 +2965,26 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .cal-legend { display: flex; gap: 12px; margin-top: 8px; font-size: 10.5px; color: var(--text-4); }
 .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 1100px) {
-  .dash-top { grid-template-columns: minmax(0, 1fr); }
-  .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-top, .dash-bottom { grid-template-columns: minmax(0, 1fr); }
+  .kpi-grid-4, .kpi-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- 平台：工作台仪表盘 ---------- */
+.kpi-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.donut-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; width: 100%; }
+.donut-legend span { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-3); }
+.donut-legend b { margin-left: auto; color: var(--text); font-weight: 600; }
+.donut-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.proj-progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px 22px; }
+.proj-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.proj-bar { height: 6px; border-radius: 3px; background: var(--canvas-2); overflow: hidden; margin-bottom: 5px; }
+.proj-bar i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+.proj-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+@media (max-width: 1100px) {
+  .kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .kpi-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .donut-legend { grid-template-columns: minmax(0, 1fr); }
 }
