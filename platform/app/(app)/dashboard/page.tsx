@@ -152,19 +152,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         <section className="card">
           <div className="card-head"><div className="card-title">状态分布</div></div>
-          <div className="card-body"><StatusDonut segments={statusSegments} total={statusTotal} /></div>
+          <div className="card-body donut-body"><StatusDonut segments={statusSegments} total={statusTotal} /></div>
         </section>
       </div>
 
       <div className="dash-bottom">
         <section className="card">
           <div className="card-head"><div className="card-title">日历</div><div className="right"><span className="tiny dim">截止 / 会议 / 交付物</span></div></div>
-          <div className="card-body">
+          <div className="card-body cal-body">
             <MonthCalendar calendar={calendar} />
           </div>
         </section>
 
-        <div className="stack">
+        <div className="stack dash-right">
           <section className="card">
             <div className="card-head">
               <div className="card-title">我的待办</div>

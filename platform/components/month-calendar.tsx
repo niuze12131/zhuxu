@@ -5,7 +5,7 @@ const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
 export function MonthCalendar({ calendar }: { calendar: { label: string; prev: string; next: string; days: CalendarDay[] } }) {
   return (
-    <div>
+    <div className="cal-wrap">
       <div className="cal-head">
         <Link className="cal-nav" href={`/dashboard?m=${calendar.prev}`} aria-label="上个月">‹</Link>
         <div className="cal-title">{calendar.label}</div>
@@ -14,7 +14,7 @@ export function MonthCalendar({ calendar }: { calendar: { label: string; prev: s
       <div className="cal-grid cal-week">
         {WEEKDAYS.map((d) => <span key={d} className="cal-weekday">{d}</span>)}
       </div>
-      <div className="cal-grid">
+      <div className="cal-grid cal-days">
         {calendar.days.map((d) => {
           const dots = [
             d.due > 0 ? "due" : null,
