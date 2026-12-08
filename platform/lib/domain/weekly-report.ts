@@ -10,11 +10,12 @@ export async function buildWeeklyReport(projectId: number): Promise<WeeklyReport
   const body = [
     `项目：${w.project.name}（${w.project.code}）`,
     `完成率：${w.percent}%（${w.done}/${w.total}），逾期 ${w.overdue} 条`,
-    `本周完成：${w.doneThisWeek.map((x) => `${x.code} ${x.subject}`).join("；") || "无"}`,
-    `下周计划：${w.dueNextWeek.map((x) => `${x.code} ${x.subject}（${fmtMD(x.dueDate)}）`).join("；") || "无"}`,
+    `本周完成：${w.doneThisWeek.map((x) => `${x.parent ? `${x.parent.code} › ` : ""}${x.code} ${x.subject}`).join("；") || "无"}`,
+    `下周计划：${w.dueNextWeek.map((x) => `${x.parent ? `${x.parent.code} › ` : ""}${x.code} ${x.subject}（${fmtMD(x.dueDate)}）`).join("；") || "无"}`,
     `风险：${w.risks.map((r) => r.wp.subject).join("；") || "无"}`,
     `需支持：${w.blocked.map((x) => `${x.code} ${x.subject}`).join("；") || "无"}`,
     `偏差：${w.deviations.map((d) => `${d.code} ${d.days > 0 ? "+" : ""}${d.days} 天`).join("；") || "无"}`,
+    `本周进展备注（${w.notes.length} 条）：${w.notes.map((n) => `${n.parentCode ? `${n.parentCode} › ` : ""}${n.wpCode}｜${n.authorName}：${n.body.replace(/!\[[^\]]*\]\([^)]*\)/g, "[图片]").replace(/\s+/g, " ").slice(0, 160)}`).join("；") || "无"}`,
   ].join("\n");
   return { title, body };
 }

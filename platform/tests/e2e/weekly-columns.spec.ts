@@ -2,13 +2,45 @@ import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 test.describe("周报", () => {
-  test("六个小节与本期数字渲染", async ({ page }) => {
+  test("七个小节与本期数字渲染", async ({ page }) => {
     await login(page);
     await page.goto("/weekly");
-    for (const t of ["一、项目概况", "二、本周完成", "三、下周计划", "四、风险与问题", "五、需支持", "六、偏差与提醒"]) {
+    for (const t of ["一、项目概况", "二、本周完成与到期", "三、本周进展备注", "四、下周计划", "五、风险与问题", "六、需支持", "七、偏差与提醒"]) {
       await expect(page.locator(".card-title").filter({ hasText: t })).toBeVisible();
     }
     await expect(page.locator(".card-title").filter({ hasText: "本期数字" })).toBeVisible();
+  });
+
+  test("周报展示子工作包层级与本周备注", async ({ page }) => {
+    await login(page);
+    // 建父包
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 周报父任务");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    const parentId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
+    const parentCode = (await page.locator(".page-sub").innerText()).match(/WP-\d+/)?.[0] ?? "";
+
+    // 子包并完成
+    await page.goto(`/work-packages/new?parent=${parentId}`);
+    await page.fill('input[name="subject"]', "E2E 周报子任务");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    await page.locator('select[name="status"]').selectOption("done");
+    await page.fill('input[name="progress"]', "100");
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 5_000 });
+
+    // 子包上写一条备注
+    await page.fill('textarea[name="body"]', "E2E 周报备注：接口联调完成，等待验收");
+    await page.getByRole("button", { name: "添加备注" }).click();
+    await expect(page.locator(".note-item")).toContainText("E2E 周报备注", { timeout: 5_000 });
+
+    await page.goto("/weekly");
+    await expect(page.locator(".card-title").filter({ hasText: "本周进展备注" })).toBeVisible();
+    await expect(page.locator(".card").filter({ hasText: "本周进展备注" })).toContainText("E2E 周报备注：接口联调完成，等待验收");
+    await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText(parentCode);
+    await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText("E2E 周报子任务");
   });
 
   test("生成周报快照写入文档库", async ({ page }) => {
@@ -17,6 +49,11 @@ test.describe("周报", () => {
     await page.getByRole("button", { name: "生成周报快照" }).click();
     await expect(page).toHaveURL(/generated=1/);
     await expect(page.getByText("已生成周报快照")).toBeVisible();
+
+    // 快照正文包含层级与进展备注
+    await page.goto("/docs");
+    await page.locator('a[href^="/docs/"]').filter({ hasText: "项目周报" }).first().click();
+    await expect(page.locator(".doc-body")).toContainText("本周进展备注");
   });
 });
 

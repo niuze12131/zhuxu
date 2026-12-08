@@ -7,6 +7,13 @@ import { GenerateWeekly } from "./generate";
 import { PrintButton } from "@/components/print-button";
 
 const LEVEL: Record<string, string> = { severe: "严重", high: "高", mid: "中" };
+const stripImages = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, "[图片]");
+const brief = (text: string, n = 220) => {
+  const t = stripImages(text).replace(/\s+/g, " ").trim();
+  return t.length > n ? `${t.slice(0, n)}…` : t;
+};
+const wpPath = (x: { code: string; parent: { code: string; subject: string } | null }) =>
+  x.parent ? `${x.parent.code} › ${x.code}` : x.code;
 
 export default async function WeeklyPage({ searchParams }: { searchParams: Promise<{ generated?: string }> }) {
   const sp = await searchParams;
@@ -26,19 +33,29 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       ),
     },
     {
-      title: "二、本周完成与到期",
+      title: "二、本周完成与到期（含子工作包）",
       body: (
         <>
           {w.doneThisWeek.length ? (
             <ul className="sm" style={{ lineHeight: 1.9 }}>
-              {w.doneThisWeek.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}</li>)}
+              {w.doneThisWeek.map((x) => (
+                <li key={x.code}>
+                  <span className="tiny dim">{x.type.name}</span>{" "}
+                  <span className="mono dim">{wpPath(x)}</span> {x.subject}
+                  {x.parent ? <span className="tiny dim"> · 属 {x.parent.subject}</span> : null}
+                </li>
+              ))}
             </ul>
           ) : <p className="sm dim">本周没有工作包被标记完成。</p>}
           {w.dueThisWeek.length ? (
             <>
               <p className="sm" style={{ margin: "10px 0 2px" }}>本周到期未完成（{w.dueThisWeek.length} 项）：</p>
               <ul className="sm" style={{ lineHeight: 1.9 }}>
-                {w.dueThisWeek.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}（{fmtMD(x.dueDate)}）</li>)}
+                {w.dueThisWeek.map((x) => (
+                  <li key={x.code}>
+                    <span className="mono dim">{wpPath(x)}</span> {x.subject}（{fmtMD(x.dueDate)}）
+                  </li>
+                ))}
               </ul>
             </>
           ) : null}
@@ -46,15 +63,37 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       ),
     },
     {
-      title: "三、下周计划",
+      title: `三、本周进展备注（${w.notes.length} 条）`,
+      body: w.notes.length ? (
+        <div style={{ display: "grid", gap: 10 }}>
+          {w.notes.map((n) => (
+            <div key={n.id} style={{ borderLeft: "2px solid var(--line)", paddingLeft: 10 }}>
+              <div className="sm">
+                <span className="mono dim">{n.parentCode ? `${n.parentCode} › ${n.wpCode}` : n.wpCode}</span>{" "}
+                <b>{n.wpSubject}</b>
+                <span className="tiny dim"> · {n.authorName} · {fmtMD(n.createdAt)}</span>
+              </div>
+              <div className="tiny" style={{ color: "var(--text-2)", marginTop: 3, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{brief(n.body)}</div>
+            </div>
+          ))}
+        </div>
+      ) : <p className="sm dim">本周还没有进展备注。</p>,
+    },
+    {
+      title: "四、下周计划",
       body: w.dueNextWeek.length ? (
         <ul className="sm" style={{ lineHeight: 1.9 }}>
-          {w.dueNextWeek.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}（{fmtMD(x.dueDate)}）</li>)}
+          {w.dueNextWeek.map((x) => (
+            <li key={x.code}>
+              <span className="tiny dim">{x.type.name}</span>{" "}
+              <span className="mono dim">{wpPath(x)}</span> {x.subject}（{fmtMD(x.dueDate)}）
+            </li>
+          ))}
         </ul>
       ) : <p className="sm dim">下周无到期工作包。</p>,
     },
     {
-      title: "四、风险与问题",
+      title: "五、风险与问题",
       body: w.risks.length ? (
         <ul className="sm" style={{ lineHeight: 1.9 }}>
           {w.risks.map((r) => (
@@ -67,7 +106,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       ) : <p className="sm dim">无未关闭风险。</p>,
     },
     {
-      title: "五、需支持",
+      title: "六、需支持",
       body: w.blocked.length ? (
         <ul className="sm" style={{ lineHeight: 1.9 }}>
           {w.blocked.map((x) => <li key={x.code}><span className="mono dim">{x.code}</span> {x.subject}<span className="dim"> · 需协调</span></li>)}
@@ -75,7 +114,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       ) : <p className="sm dim">本周无阻塞事项。</p>,
     },
     {
-      title: "六、偏差与提醒",
+      title: "七、偏差与提醒",
       body: (
         <ul className="sm" style={{ lineHeight: 1.9 }}>
           {w.deviations.length
@@ -118,6 +157,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
               <div className="acct-row"><span className="acct-k">完成率</span><span className="acct-v">{w.percent}%</span></div>
               <div className="acct-row"><span className="acct-k">本周完成</span><span className="acct-v">{w.doneThisWeek.length} 项</span></div>
               <div className="acct-row"><span className="acct-k">下周到期</span><span className="acct-v">{w.dueNextWeek.length} 项</span></div>
+              <div className="acct-row"><span className="acct-k">进展备注</span><span className="acct-v">{w.notes.length} 条</span></div>
               <div className="acct-row"><span className="acct-k">阻塞</span><span className="acct-v">{w.blocked.length} 项</span></div>
               <div className="acct-row"><span className="acct-k">偏差条目</span><span className="acct-v">{w.deviations.length} 条</span></div>
             </div>

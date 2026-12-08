@@ -16,23 +16,24 @@ export async function buildWeekly(projectId: number, now = new Date()) {
   const nextWeekStart = weekEnd;
   const nextWeekEnd = addDays(weekEnd, 7);
 
-  const [total, done, overdue, doneThisWeek, dueThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, baseline] = await Promise.all([
+  const [total, done, overdue, doneThisWeek, dueThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, baseline, weekNotes] = await Promise.all([
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: now }, status: { code: { not: "done" } } } }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" }, completedAt: { gte: weekStart, lt: weekEnd } },
-      select: { code: true, subject: true }, take: 10,
+      orderBy: { completedAt: "asc" },
+      select: { code: true, subject: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } }, take: 20,
     }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: weekStart, lt: weekEnd }, status: { code: { not: "done" } } },
       orderBy: { dueDate: "asc" }, take: 10,
-      select: { code: true, subject: true, dueDate: true },
+      select: { code: true, subject: true, dueDate: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } },
     }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: nextWeekStart, lt: nextWeekEnd }, status: { code: { not: "done" } } },
       orderBy: { dueDate: "asc" }, take: 10,
-      select: { code: true, subject: true, dueDate: true },
+      select: { code: true, subject: true, dueDate: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } },
     }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "blocked" } },
@@ -49,7 +50,32 @@ export async function buildWeekly(projectId: number, now = new Date()) {
       where: { baseline: { projectId, isCurrent: true } },
       select: { wpId: true, dueDate: true },
     }),
+    prisma.comment.findMany({
+      where: { wp: { projectId, deletedAt: null }, createdAt: { gte: weekStart, lt: weekEnd } },
+      orderBy: { createdAt: "asc" },
+      take: 60,
+      select: {
+        id: true, body: true, createdAt: true, authorId: true,
+        wp: { select: { code: true, subject: true, parent: { select: { code: true, subject: true } } } },
+      },
+    }),
   ]);
+
+  const noteAuthorIds = [...new Set(weekNotes.map((n) => n.authorId))];
+  const noteAuthors = noteAuthorIds.length
+    ? await prisma.user.findMany({ where: { id: { in: noteAuthorIds } }, select: { id: true, name: true } })
+    : [];
+  const noteName = new Map(noteAuthors.map((u) => [u.id, u.name]));
+  const notes = weekNotes.map((n) => ({
+    id: n.id,
+    wpCode: n.wp?.code ?? "—",
+    wpSubject: n.wp?.subject ?? "—",
+    parentCode: n.wp?.parent?.code ?? null,
+    parentSubject: n.wp?.parent?.subject ?? null,
+    authorName: noteName.get(n.authorId) ?? "—",
+    createdAt: n.createdAt,
+    body: n.body,
+  }));
 
   const currentWps = await prisma.workPackage.findMany({
     where: { projectId, deletedAt: null, code: { startsWith: "WP-" } },
@@ -72,7 +98,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
 
   return {
     project, total, done, percent: total ? Math.round((done / total) * 100) : 0, overdue,
-    doneThisWeek, dueThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, deviations, reminders,
+    doneThisWeek, dueThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, deviations, reminders, notes,
     range: { from: weekStart, to: addDays(weekEnd, -1) },
   };
 }
