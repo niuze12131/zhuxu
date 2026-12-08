@@ -36,6 +36,8 @@ test.describe("详情浮层", () => {
     await page.goto("/work-packages?status=blocked");
     await page.getByRole("link", { name: "硬件到货与部署" }).click();
     await expect(page).toHaveURL(/peek=\d+/);
+    await expect(page.locator(".peek-drawer")).toContainText("进展备注");
+    await expect(page.locator(".peek-drawer")).not.toContainText("描述");
     const drawer = page.locator(".drawer.is-open");
     await expect(drawer).toBeVisible();
     await expect(drawer).toContainText("硬件到货与部署");
