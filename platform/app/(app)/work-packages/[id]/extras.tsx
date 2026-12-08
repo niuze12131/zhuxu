@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { addTimeEntry, addWpNote, deleteTimeEntry, deleteWpAttachment, deleteWpNote, uploadWpAttachment, type AttachmentState, type NoteState, type TimeState } from "./actions";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { NoteBody } from "@/components/note-body";
+import { addTimeEntry, addWpNote, deleteTimeEntry, deleteWpAttachment, deleteWpNote, uploadWpAttachment, type AttachmentState, type NoteState, type TimeState , uploadNoteImage } from "./actions";
 
 export function AttachmentPanel({
   wpId,
@@ -122,6 +123,36 @@ export function NotePanel({
   canDeleteOthers: boolean;
 }) {
   const [state, action, pending] = useActionState<NoteState, FormData>(addWpNote, {});
+  const [body, setBody] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [imgError, setImgError] = useState<string | null>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  // 每次动作返回后清空输入（成功才清）
+  useEffect(() => {
+    if (state.ok) setBody("");
+  }, [state]);
+
+  async function insertImage(file: File) {
+    setUploading(true);
+    setImgError(null);
+    try {
+      const fd = new FormData();
+      fd.append("wpId", String(wpId));
+      fd.append("file", file);
+      const res = await uploadNoteImage(fd);
+      if (res.error || !res.url) {
+        setImgError(res.error ?? "上传失败");
+        return;
+      }
+      const md = `\n![${file.name}](${res.url})\n`;
+      const pos = taRef.current?.selectionStart ?? body.length;
+      setBody((prev) => prev.slice(0, pos) + md + prev.slice(pos));
+    } finally {
+      setUploading(false);
+    }
+  }
 
   return (
     <div className="card">
@@ -130,7 +161,7 @@ export function NotePanel({
         {notes.length === 0 ? <span className="sm dim">还没有备注。</span> : null}
         {notes.map((n) => (
           <div key={n.id} style={{ borderLeft: "2px solid var(--line)", paddingLeft: 10 }}>
-            <div className="sm" style={{ lineHeight: 1.7, whiteSpace: "pre-wrap" }}>{n.body}</div>
+            <NoteBody text={n.body} className="sm" />
             <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 2 }}>
               <span className="tiny dim">{n.authorName} · {n.createdAt}</span>
               {n.mine || canDeleteOthers ? (
@@ -146,10 +177,44 @@ export function NotePanel({
         {canWrite ? (
           <form action={action} style={{ display: "grid", gap: 6, marginTop: 4 }}>
             <input type="hidden" name="wpId" value={wpId} />
-            <textarea className="input" name="body" rows={3} placeholder="写点进展，例如：接口已联调通过，等待甲方确认验收时间" />
+            <textarea
+              ref={taRef}
+              className="input"
+              name="body"
+              rows={3}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              onPaste={(e) => {
+                const file = [...e.clipboardData.items].find((i) => i.type.startsWith("image/"))?.getAsFile();
+                if (file) { e.preventDefault(); void insertImage(file); }
+              }}
+              onDrop={(e) => {
+                const file = [...e.dataTransfer.files].find((f) => f.type.startsWith("image/"));
+                if (file) { e.preventDefault(); void insertImage(file); }
+              }}
+              onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); }}
+              placeholder="写点进展，例如：接口已联调通过，等待甲方确认验收时间（可粘贴或拖入图片）"
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              data-note-image
+              style={{ display: "none" }}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void insertImage(file);
+                e.currentTarget.value = "";
+              }}
+            />
             <div className="set-actions">
               <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "保存中…" : "添加备注"}</button>
+              <button className="btn btn-ghost btn-sm" type="button" disabled={uploading} onClick={() => fileRef.current?.click()}>
+                {uploading ? "图片上传中…" : "插入图片"}
+              </button>
+              <span className="tiny dim">支持粘贴 / 拖入 / 选择图片，单张 ≤ 5MB</span>
             </div>
+            {imgError ? <div className="state-error"><span>{imgError}</span></div> : null}
           </form>
         ) : <span className="tiny dim">只读观察者不能写备注。</span>}
         {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}

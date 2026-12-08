@@ -489,6 +489,8 @@ model Attachment {
   mimeType     String
   size         Int
   storageKey   String
+  /// 用途：file=普通附件，note-image=进展备注内嵌图片（不在附件列表展示）
+  kind         String   @default("file")
   uploadedBy   Int
   supersedesId Int?
   version      Int      @default(1)

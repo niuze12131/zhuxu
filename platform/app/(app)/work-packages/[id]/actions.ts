@@ -287,3 +287,35 @@ export async function deleteWpNote(formData: FormData): Promise<void> {
   await setFlash("ok", "备注已删除");
   revalidatePath(`/work-packages/${note.wpId}`);
 }
+
+
+/* ---------------- 备注内嵌图片 ---------------- */
+
+export type NoteImageState = { url?: string; error?: string };
+
+const NOTE_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+
+export async function uploadNoteImage(formData: FormData): Promise<NoteImageState> {
+  const user = await getSessionUser();
+  if (!user) return { error: "登录已过期" };
+
+  const wpId = Number(formData.get("wpId"));
+  const file = asFile(formData.get("file"));
+  if (!wpId || !file || file.size === 0) return { error: "请选择图片" };
+  if (file.size > MAX_SIZE) return { error: "图片不能超过 5MB" };
+  if (!NOTE_IMAGE_TYPES.has(file.type)) return { error: "仅支持 PNG / JPG / WebP / GIF" };
+
+  const wp = await prisma.workPackage.findUnique({ where: { id: wpId }, select: { projectId: true, code: true } });
+  if (!wp) return { error: "工作包不存在" };
+  const m = await projectRole(user.id, wp.projectId);
+  if (!m || !can(m.role, "wp.edit", { isAdmin: user.isAdmin })) return { error: "当前角色不能上传图片" };
+
+  const stored = await saveFile(file);
+  const att = await prisma.attachment.create({
+    data: { wpId, filename: stored.name, mimeType: file.type, size: stored.size, storageKey: stored.key, kind: "note-image", uploadedBy: user.id },
+    select: { id: true },
+  });
+  await prisma.auditLog.create({ data: { actorId: user.id, action: "upload_note_image", targetType: "work_package", targetId: wpId, detail: stored.name } });
+
+  return { url: `/api/attachments/${att.id}?inline=1` };
+}

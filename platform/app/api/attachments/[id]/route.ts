@@ -4,7 +4,7 @@ import { readStored } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser();
   if (!user) return new Response("未登录", { status: 401 });
 
@@ -24,11 +24,13 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const buf = await readStored(att.storageKey);
   if (!buf) return new Response("文件已丢失", { status: 410 });
 
+  const inline = new URL(req.url).searchParams.get("inline") === "1";
   return new Response(new Uint8Array(buf), {
     headers: {
       "content-type": att.mimeType || "application/octet-stream",
-      "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(att.filename)}`,
+      "content-disposition": `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(att.filename)}`,
       "content-length": String(buf.byteLength),
+      "cache-control": "private, max-age=300",
     },
   });
 }

@@ -69,3 +69,25 @@ test.describe("工作包附件 / 工时 / 父级", () => {
     void parentCode;
   });
 });
+
+test.describe("备注内嵌图片", () => {
+  test("可粘贴/选择图片插入备注，并在备注与浮层中展示", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/5");
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
+      "base64",
+    );
+    await page.setInputFiles("input[data-note-image]", { name: "note.png", mimeType: "image/png", buffer: png });
+    const ta = page.locator('textarea[name="body"]').first();
+    await expect(ta).toHaveValue(/!\[note\.png\]\(\/api\/attachments\/\d+\?inline=1\)/, { timeout: 8_000 });
+    await page.getByRole("button", { name: "添加备注" }).click();
+    await expect(page.locator(".note-img").first()).toBeVisible({ timeout: 8_000 });
+    const ok = await page.locator(".note-img").first().evaluate((el) => (el as HTMLImageElement).naturalWidth > 0);
+    expect(ok).toBeTruthy();
+
+    // 列表浮层同样展示图片
+    await page.goto("/work-packages?peek=5");
+    await expect(page.locator(".peek-note .note-img").first()).toBeVisible({ timeout: 8_000 });
+  });
+});

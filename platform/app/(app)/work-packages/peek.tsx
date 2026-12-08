@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getWorkPackage } from "@/lib/data/work-packages";
 import { prisma } from "@/lib/db";
 import { fmtYMD, fmtDT } from "@/lib/format";
+import { NoteBody } from "@/components/note-body";
 
 /** 列表内浮层预览：?peek=<id>，关闭后回到当前筛选结果 */
 export async function PeekDrawer({ id, closeHref }: { id: number; closeHref: string }) {
@@ -58,7 +59,7 @@ export async function PeekDrawer({ id, closeHref }: { id: number; closeHref: str
               <div className="peek-notes">
                 {notes.map((n) => (
                   <div className="peek-note" key={n.id}>
-                    <p>{n.body}</p>
+                    <NoteBody text={n.body} className="sm" />
                     <div className="tiny dim">{nameOf.get(n.authorId) ?? "—"} · {fmtDT(n.createdAt)}</div>
                   </div>
                 ))}

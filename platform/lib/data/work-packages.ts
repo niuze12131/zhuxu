@@ -170,7 +170,7 @@ export async function getWpActivities(wpId: number) {
 /** 详情页附件 */
 export async function getWpAttachments(wpId: number) {
   const rows = await prisma.attachment.findMany({
-    where: { wpId },
+    where: { wpId, kind: "file" },
     orderBy: { createdAt: "desc" },
     select: { id: true, filename: true, size: true, createdAt: true, uploadedBy: true },
   });
