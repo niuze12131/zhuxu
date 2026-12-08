@@ -98,10 +98,10 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 <span>{wp.type.name}</span>
                 <span>·</span>
                 <span>创建于 {fmtDT(wp.createdAt)}</span>
-                {wp.type.code === "phase" ? (
+                {wp.type.code === "phase" || children.length > 0 ? (
                   <>
                     <span>·</span>
-                    <span>任务 {children.length} 条 · 已完成 {children.filter((c) => c.statusCode === "done").length} 条</span>
+                    <span>子工作包 {children.length} 条 · 已完成 {children.filter((c) => c.statusCode === "done").length} 条</span>
                   </>
                 ) : null}
                 {wp.parent ? (
@@ -133,16 +133,18 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 editable={editable}
               />
 
-              {wp.type.code === "phase" ? (
+              {wp.type.code === "phase" || children.length > 0 ? (
                 <div className="embed-block">
                   <div className="embed-head">
-                    <span className="card-title">阶段下的任务</span>
+                    <span className="card-title">{wp.type.code === "phase" ? "阶段下的任务" : "子工作包"}</span>
                     <span className="tiny dim">
                       {children.length === 0 ? "还没有任务" : `${children.filter((c) => c.statusCode === "done").length}/${children.length} 已完成`}
                     </span>
                   </div>
                   {children.length === 0 ? (
-                    <p className="tiny dim" style={{ margin: 0 }}>点右上角「在此阶段下新建任务」，创建的任务会自动挂在当前阶段下。</p>
+                    <p className="tiny dim" style={{ margin: 0 }}>
+                      {wp.type.code === "phase" ? "点右上角「在此阶段下新建任务」，创建的任务会自动挂在当前阶段下。" : "点右上角「新建子工作包」，创建的工作包会自动挂在当前工作包下。"}
+                    </p>
                   ) : (
                     <div style={{ display: "grid", gap: 6 }}>
                       {children.map((c) => (

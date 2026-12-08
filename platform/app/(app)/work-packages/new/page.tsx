@@ -36,9 +36,9 @@ export default async function NewWorkPackagePage({ searchParams }: { searchParam
       select: { id: true, user: { select: { name: true } } },
     }),
     prisma.workPackage.findMany({
-      where: { projectId: project.id, deletedAt: null, code: { startsWith: "WP-" }, type: { code: "phase" } },
-      orderBy: { code: "asc" },
-      select: { id: true, code: true, subject: true },
+      where: { projectId: project.id, deletedAt: null, code: { startsWith: "WP-" } },
+      orderBy: [{ type: { sort: "asc" } }, { code: "asc" }],
+      select: { id: true, code: true, subject: true, type: { select: { name: true } } },
     }),
   ]);
 
@@ -70,7 +70,7 @@ export default async function NewWorkPackagePage({ searchParams }: { searchParam
             priorities={priorities}
             members={members.map((m) => ({ id: m.id, name: m.user.name }))}
             parent={parent}
-            phases={phases}
+            parentOptions={phases}
             defaultParentId={parent?.id ?? 0}
             defaultStart={iso(today)}
             defaultDue={plus(14)}

@@ -11,7 +11,7 @@ export function NewWpForm({
   priorities,
   members,
   parent,
-  phases,
+  parentOptions,
   defaultParentId,
   defaultStart,
   defaultDue,
@@ -21,7 +21,7 @@ export function NewWpForm({
   priorities: { code: string; name: string }[];
   members: { id: number; name: string }[];
   parent: { id: number; code: string; subject: string } | null;
-  phases: { id: number; code: string; subject: string }[];
+  parentOptions: { id: number; code: string; subject: string; type: { name: string } }[];
   defaultParentId: number;
   defaultStart: string;
   defaultDue: string;
@@ -31,17 +31,17 @@ export function NewWpForm({
   return (
     <form action={action} className="set-form">
       <label className="field">
-        <span className="field-label">所属阶段（可选）</span>
+        <span className="field-label">父工作包（可选）</span>
         <select className="select" name="parentId" defaultValue={String(defaultParentId)}>
           <option value="0">无（顶层工作包）</option>
-          {parent && !phases.some((p) => p.id === parent.id) ? (
+          {parent && !parentOptions.some((p) => p.id === parent.id) ? (
             <option value={parent.id}>{parent.code} {parent.subject}（当前）</option>
           ) : null}
-          {phases.map((p) => (
-            <option key={p.id} value={p.id}>{p.code} {p.subject}</option>
+          {parentOptions.map((p) => (
+            <option key={p.id} value={p.id}>[{p.type.name}] {p.code} {p.subject}</option>
           ))}
         </select>
-        <span className="field-hint">挂在阶段下的任务，会随阶段一起按父子层级展示；阶段在全部任务完成后自动完成。</span>
+        <span className="field-hint">可挂在阶段或任务下；父级在子级全部完成后自动完成，新增未完成子级会自动重开父级。</span>
       </label>
       <label className="field">
         <span className="field-label">标题<span className="req">*</span></span>

@@ -79,6 +79,24 @@ test.describe("子工作包与自动完成", () => {
     await expect(page.locator(".kv-row")).toContainText("父级");
   });
 
+  test("通用新建页可选择任意工作包作为父级", async ({ page }) => {
+    await login(page);
+    const parentId = await createWp(page, "E2E 普通父任务");
+    const parentCode = (await page.locator(".page-sub").innerText()).match(/WP-\d+/)?.[0] ?? "";
+
+    await page.goto("/work-packages/new");
+    const select = page.locator('select[name="parentId"]');
+    await expect(select).toBeVisible();
+    await select.selectOption({ label: `[任务] ${parentCode} E2E 普通父任务` });
+    await page.fill('input[name="subject"]', "E2E 挂在任务下的子包");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    await expect(page.locator(".kv-row")).toContainText(parentCode);
+
+    await page.goto(`/work-packages/${parentId}`);
+    await expect(page.locator(".embed-block").filter({ hasText: "子工作包" })).toContainText("E2E 挂在任务下的子包");
+  });
+
   test("已完成的父包新增子包后自动重开，子包完成后再次自动完成", async ({ page }) => {
     await login(page);
     // 建阶段
