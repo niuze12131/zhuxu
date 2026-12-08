@@ -31,6 +31,12 @@ describe("04 · 权限矩阵", () => {
     }
   });
 
+  it("矩阵成员列与项目经理列一致", () => {
+    for (const [action, row] of Object.entries(MATRIX)) {
+      expect(row[1], action).toBe(row[0]);
+    }
+  });
+
   it("只读观察者仍然只读", () => {
     expect(can("viewer", "wp.delete")).toBe(false);
     expect(can("viewer", "vuln.close")).toBe(false);

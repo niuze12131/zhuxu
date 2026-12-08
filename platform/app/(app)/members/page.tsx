@@ -56,7 +56,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">成员与权限 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{members.length} 人</span></h1>
-          <div className="page-sub">三角色 · 36 行权限矩阵（服务端唯一判定出口）{canManage ? " · 你可管理成员" : " · 仅项目经理可管理"}</div>
+          <div className="page-sub">三角色 · 36 行权限矩阵（服务端唯一判定出口）· 成员与项目经理同权{canManage ? " · 你可管理成员" : ""}</div>
         </div>
       </div>
 
@@ -110,6 +110,9 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                   })}
                 </tbody>
               </table>
+              <div className="tiny dim" style={{ padding: "8px 14px", borderTop: "1px solid var(--line-3)" }}>
+                ● 允许 · △ 仅本人 / 仅草稿 · — 不可。成员列与项目经理列一致，观察者只读。
+              </div>
             </div>
           </div>
         </div>
@@ -131,6 +134,9 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                   ])}
                 </tbody>
               </table>
+              <div className="tiny dim" style={{ padding: "8px 14px", borderTop: "1px solid var(--line-3)" }}>
+                ● 允许 · △ 仅本人 / 仅草稿 · — 不可。成员列与项目经理列一致，观察者只读。
+              </div>
             </div>
           </div>
         </div>

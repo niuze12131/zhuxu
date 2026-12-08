@@ -43,6 +43,11 @@ test.describe("成员 / 文档 / 维保", () => {
     expect(memberCount).toBeGreaterThanOrEqual(6);
     await expect(page.locator("tbody").first()).toContainText("周维");
     await expect(page.getByText("关闭漏洞").first()).toBeVisible();
+    // 矩阵与实现一致：成员列 = 项目经理列，观察者不可
+    const row = page.locator("tr").filter({ hasText: "编辑工作包" }).first();
+    await expect(row.locator("td").nth(1)).toHaveText("●");
+    await expect(row.locator("td").nth(2)).toHaveText("●");
+    await expect(row.locator("td").nth(3)).toHaveText("—");
   });
 
   test("文档库按分类分组", async ({ page }) => {
