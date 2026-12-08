@@ -91,3 +91,23 @@ test.describe("备注内嵌图片", () => {
     await expect(page.locator(".peek-note .note-img").first()).toBeVisible({ timeout: 8_000 });
   });
 });
+
+test.describe("备注顺序", () => {
+  test("新增备注追加在最下面", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/5");
+    const ta = page.locator('textarea[name="body"]').first();
+    await ta.fill("E2E 顺序-第一条");
+    await page.getByRole("button", { name: "添加备注" }).click();
+    await expect(page.locator(".note-item").filter({ hasText: "E2E 顺序-第一条" })).toBeVisible({ timeout: 8_000 });
+    await ta.fill("E2E 顺序-第二条");
+    await page.getByRole("button", { name: "添加备注" }).click();
+    await expect(page.locator(".note-item").filter({ hasText: "E2E 顺序-第二条" })).toBeVisible({ timeout: 8_000 });
+
+    const texts = await page.locator(".note-item").allInnerTexts();
+    const first = texts.findIndex((t) => t.includes("E2E 顺序-第一条"));
+    const second = texts.findIndex((t) => t.includes("E2E 顺序-第二条"));
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(second).toBeGreaterThan(first);
+  });
+});

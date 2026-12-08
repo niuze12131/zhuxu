@@ -160,7 +160,7 @@ export function NotePanel({
       <div className="card-body" style={{ display: "grid", gap: 10 }}>
         {notes.length === 0 ? <span className="sm dim">还没有备注。</span> : null}
         {notes.map((n) => (
-          <div key={n.id} style={{ borderLeft: "2px solid var(--line)", paddingLeft: 10 }}>
+          <div key={n.id} className="note-item" style={{ borderLeft: "2px solid var(--line)", paddingLeft: 10 }}>
             <NoteBody text={n.body} className="sm" />
             <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 2 }}>
               <span className="tiny dim">{n.authorName} · {n.createdAt}</span>

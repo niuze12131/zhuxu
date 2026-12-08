@@ -226,7 +226,7 @@ export async function getParentCandidates(projectId: number, wpId: number) {
 export async function getWpNotes(wpId: number, currentUserId: number) {
   const rows = await prisma.comment.findMany({
     where: { wpId },
-    orderBy: { createdAt: "desc" },
+    orderBy: { createdAt: "asc" },
     select: { id: true, body: true, createdAt: true, authorId: true },
   });
   const users = await prisma.user.findMany({
