@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { setFlash } from "@/lib/flash";
-import { completeParentsIfAllChildrenDone } from "@/lib/domain/wp-hierarchy";
+import { syncAncestors } from "@/lib/domain/wp-hierarchy";
 
 const NEXT: Record<string, string> = { not_started: "in_progress", blocked: "in_progress", in_progress: "done" };
 
@@ -70,7 +70,7 @@ export async function moveCard(id: number, statusCode: string): Promise<{ ok?: b
         summary: `${wp.code} ${wp.status.name} → ${next.name}`,
       },
     });
-    if (statusCode === "done") await completeParentsIfAllChildrenDone(tx, id, user.id);
+    await syncAncestors(tx, id, user.id);
   });
 
   revalidatePath("/board");

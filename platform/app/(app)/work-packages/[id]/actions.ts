@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { setFlash } from "@/lib/flash";
-import { completeParentsIfAllChildrenDone } from "@/lib/domain/wp-hierarchy";
+import { syncAncestors } from "@/lib/domain/wp-hierarchy";
 import { MAX_SIZE, asFile, isAllowedType, removeStored, saveFile } from "@/lib/storage";
 
 export type UpdateState = { ok?: boolean; error?: string; conflict?: boolean };
@@ -108,9 +108,8 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     await tx.auditLog.create({
       data: { actorId: user.id, action: "update_work_package", targetType: "work_package", targetId: d.id, detail: `${d.subject} · ${statusRow.name} / ${d.progress}%` },
     });
-    // 子工作包全部完成时自动完成父级（递归向上）
-    // 状态为已完成或进度到 100% 都视为完成，检查父级
-    if (effectiveStatus === "done" || d.progress >= 100) await completeParentsIfAllChildrenDone(tx, d.id, user.id);
+    // 父子双向同步：子级全完成 → 完成父级；子级重新出现未完成 → 重开父级
+    await syncAncestors(tx, d.id, user.id);
   });
 
   revalidatePath(`/work-packages/${d.id}`);

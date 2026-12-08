@@ -1,62 +1,61 @@
 import type { Prisma } from "@prisma/client";
 
 /**
- * 子工作包全部完成 → 父工作包自动完成。
- * 递归向上：父级完成后，若其兄弟也全部完成，继续标记祖父级。
+ * 父子状态双向同步：
+ * - 子级全部完成 → 逐级把父级置为已完成；
+ * - 父级已完成但出现未完成子级（新增/重开）→ 逐级重新打开，进度按完成比例回算。
  */
-export async function completeParentsIfAllChildrenDone(
-  tx: Prisma.TransactionClient,
-  wpId: number,
-  actorId: number,
-): Promise<number[]> {
-  const completed: number[] = [];
-  let currentId = wpId;
+export async function syncAncestors(tx: Prisma.TransactionClient, wpId: number, actorId: number): Promise<void> {
+  const statusRows = await tx.wpStatus.findMany({ where: { code: { in: ["done", "in_progress"] } }, select: { code: true, id: true } });
+  const doneStatusId = statusRows.find((s) => s.code === "done")?.id;
+  const inProgressStatusId = statusRows.find((s) => s.code === "in_progress")?.id;
+  if (!doneStatusId || !inProgressStatusId) return;
 
+  let currentId = wpId;
   for (let depth = 0; depth < 10; depth++) {
-    const wp = await tx.workPackage.findUnique({
-      where: { id: currentId },
-      select: { id: true, code: true, parentId: true, projectId: true, status: { select: { code: true } } },
-    });
-    if (!wp?.parentId) break;
+    const wp = await tx.workPackage.findUnique({ where: { id: currentId }, select: { parentId: true } });
+    if (!wp?.parentId) return;
 
     const parent = await tx.workPackage.findUnique({
       where: { id: wp.parentId },
-      select: { id: true, code: true, status: { select: { code: true } }, parentId: true, projectId: true },
+      select: { id: true, code: true, projectId: true, progress: true, parentId: true, status: { select: { code: true } } },
     });
-    if (!parent) break;
-    if (parent.status.code === "done") break; // 已经是完成态，不再向上
+    if (!parent) return;
 
     const siblings = await tx.workPackage.findMany({
       where: { parentId: parent.id, deletedAt: null },
       select: { progress: true, status: { select: { code: true } } },
     });
-    if (siblings.length === 0) break;
-    // 完成口径：状态为已完成，或进度已到 100%
+    if (siblings.length === 0) return;
+
     const isDone = (s: { progress: number; status: { code: string } }) => s.status.code === "done" || s.progress >= 100;
-    if (!siblings.every(isDone)) break;
+    const done = siblings.filter(isDone).length;
+    const ratio = Math.min(99, Math.round((done / siblings.length) * 100));
 
-    const doneStatus = await tx.workPackage.findFirst({ where: { status: { code: "done" } }, select: { statusId: true } });
-    const doneStatusId = doneStatus?.statusId ?? (await tx.wpStatus.findUnique({ where: { code: "done" }, select: { id: true } }))?.id;
-    if (!doneStatusId) break;
+    if (done === siblings.length && parent.status.code !== "done") {
+      await tx.workPackage.update({ where: { id: parent.id }, data: { statusId: doneStatusId, progress: 100, completedAt: new Date() } });
+      await tx.activity.create({
+        data: {
+          projectId: parent.projectId, actorId, action: "wp.auto_complete", targetType: "work_package", targetId: parent.id,
+          summary: `${parent.code} 的子工作包全部完成，自动置为已完成`,
+        },
+      });
+    } else if (done < siblings.length && parent.status.code === "done") {
+      await tx.workPackage.update({
+        where: { id: parent.id },
+        data: { statusId: inProgressStatusId, progress: ratio, completedAt: null },
+      });
+      await tx.activity.create({
+        data: {
+          projectId: parent.projectId, actorId, action: "wp.auto_reopen", targetType: "work_package", targetId: parent.id,
+          summary: `${parent.code} 有未完成的子工作包，自动重新打开（进度 ${ratio}%）`,
+        },
+      });
+    } else {
+      // 状态无需变化时停止向上
+      return;
+    }
 
-    await tx.workPackage.update({
-      where: { id: parent.id },
-      data: { statusId: doneStatusId, progress: 100, completedAt: new Date() },
-    });
-    await tx.activity.create({
-      data: {
-        projectId: parent.projectId,
-        actorId,
-        action: "wp.auto_complete",
-        targetType: "work_package",
-        targetId: parent.id,
-        summary: `${parent.code} 的子工作包全部完成，自动置为已完成`,
-      },
-    });
-
-    completed.push(parent.id);
     currentId = parent.id;
   }
-
-  return completed;
 }

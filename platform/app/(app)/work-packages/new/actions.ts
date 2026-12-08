@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { formatWpCode, maxWpSeq, wpCreateSchema } from "@/lib/domain/work-package";
+import { syncAncestors } from "@/lib/domain/wp-hierarchy";
 import { currentProject } from "@/lib/data/work-packages";
 
 export type CreateWpState = { error?: string };
@@ -83,6 +84,8 @@ export async function createWorkPackage(_prev: CreateWpState, formData: FormData
         if (d.note) {
           await tx.comment.create({ data: { wpId: wp.id, authorId: user.id, body: d.note } });
         }
+        // 在已完成阶段下新增子任务时，父级自动重新打开
+        await syncAncestors(tx, wp.id, user.id);
         await tx.activity.create({ data: { projectId: project.id, actorId: user.id, action: "wp.create", targetType: "work_package", targetId: wp.id, summary: `新建工作包：${wp.code} ${d.subject}` } });
         await tx.auditLog.create({ data: { actorId: user.id, action: "create_work_package", targetType: "work_package", targetId: wp.id, detail: `${wp.code} ${d.subject}` } });
         return wp;

@@ -79,6 +79,40 @@ test.describe("子工作包与自动完成", () => {
     await expect(page.locator(".kv-row")).toContainText("父级");
   });
 
+  test("已完成的父包新增子包后自动重开，子包完成后再次自动完成", async ({ page }) => {
+    await login(page);
+    // 建阶段
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 双向同步阶段");
+    await page.locator('select[name="typeCode"]').selectOption("phase");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    const phaseId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
+
+    // 子包 A 完成 → 父包完成
+    const a = await createWp(page, "E2E 子包 A（同步）", phaseId);
+    await markDone(page, a);
+    await page.goto(`/work-packages/${phaseId}`);
+    await expect(page.locator(".page-sub")).toContainText("已完成");
+
+    // 再新增子包 B（未完成）→ 父包自动重开
+    await page.getByRole("link", { name: "在此阶段下新建任务" }).click();
+    await page.waitForTimeout(300);
+    await page.fill('input[name="subject"]', "E2E 子包 B（同步）");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    const b = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
+
+    await page.goto(`/work-packages/${phaseId}`);
+    await expect(page.locator(".page-sub")).toContainText("进行中");
+    await expect(page.locator(".page-actions")).not.toContainText("已完成");
+
+    // B 完成 → 父包再次完成
+    await markDone(page, b);
+    await page.goto(`/work-packages/${phaseId}`);
+    await expect(page.locator(".page-sub")).toContainText("已完成");
+  });
+
   test("子工作包全部完成时父工作包自动完成；编辑子包不会丢父级", async ({ page }) => {
     await login(page);
     const parentId = await createWp(page, "自动完成-父");
