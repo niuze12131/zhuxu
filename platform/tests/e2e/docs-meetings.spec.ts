@@ -19,6 +19,18 @@ test.describe("文档", () => {
     await expect(page.locator("body")).toContainText("E2E 数据迁移方案");
   });
 
+  test("新建文档可指定归属项目", async ({ page }) => {
+    await login(page);
+    await page.goto("/docs/new");
+    await page.locator('select[name="projectId"]').selectOption({ label: "办公园区网络改造" });
+    await page.fill('input[name="title"]', "E2E 指定项目文档");
+    await page.getByRole("button", { name: "创建文档" }).click();
+    await page.waitForURL(/\/docs\/\d+/, { timeout: 10_000 });
+    await page.goto("/docs");
+    const row = page.locator("tr").filter({ hasText: "E2E 指定项目文档" });
+    await expect(row).toContainText("办公园区网络改造");
+  });
+
   test("观察者看不到新建文档入口", async ({ page }) => {
     await login(page, "viewer");
     await page.goto("/docs");
@@ -48,6 +60,18 @@ test.describe("会议", () => {
     await page.waitForTimeout(900);
     await page.reload();
     await expect(page.locator(".card").filter({ hasText: "议程" }).first()).toContainText("下周计划");
+  });
+
+  test("新建会议可指定归属项目", async ({ page }) => {
+    await login(page);
+    await page.goto("/meetings/new");
+    await page.locator('select[name="projectId"]').selectOption({ label: "办公园区网络改造" });
+    await page.fill('input[name="title"]', "E2E 指定项目会议");
+    await page.getByRole("button", { name: "创建会议" }).click();
+    await page.waitForURL(/\/meetings\/\d+/, { timeout: 10_000 });
+    await page.goto("/meetings");
+    const row = page.locator("tbody tr").filter({ hasText: "E2E 指定项目会议" });
+    await expect(row).toContainText("办公园区网络改造");
   });
 
   test("记录决议后出现在列表", async ({ page }) => {

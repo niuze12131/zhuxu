@@ -12,11 +12,17 @@ function nextHourLocal() {
   return `${cn.getUTCFullYear()}-${pad(cn.getUTCMonth() + 1)}-${pad(cn.getUTCDate())}T${pad(cn.getUTCHours())}:00`;
 }
 
-export function MeetingForm() {
+export function MeetingForm({ projects, defaultProjectId }: { projects: { id: number; name: string }[]; defaultProjectId: number }) {
   const [state, action, pending] = useActionState<MeetingCreateState, FormData>(createMeeting, {});
 
   return (
     <form action={action} className="set-form">
+      <label className="field">
+        <span className="field-label">归属项目<span className="req">*</span></span>
+        <select className="select" name="projectId" defaultValue={defaultProjectId}>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
       <label className="field">
         <span className="field-label">会议主题<span className="req">*</span></span>
         <input className="input" name="title" placeholder="例如：周例会 · 集成联调进度对齐" required />

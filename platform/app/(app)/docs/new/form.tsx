@@ -4,11 +4,17 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { createDocument, type DocCreateState } from "../actions";
 
-export function DocForm() {
+export function DocForm({ projects, defaultProjectId }: { projects: { id: number; name: string }[]; defaultProjectId: number }) {
   const [state, action, pending] = useActionState<DocCreateState, FormData>(createDocument, {});
 
   return (
     <form action={action} className="set-form">
+      <label className="field">
+        <span className="field-label">归属项目<span className="req">*</span></span>
+        <select className="select" name="projectId" defaultValue={defaultProjectId}>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
       <label className="field">
         <span className="field-label">标题<span className="req">*</span></span>
         <input className="input" name="title" placeholder="例如：数据迁移方案说明书" required />

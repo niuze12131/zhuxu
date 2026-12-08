@@ -31,6 +31,7 @@ export async function addDecision(formData: FormData): Promise<void> {
 
 
 const meetingSchema = z.object({
+  projectId: z.coerce.number().int().positive().optional(),
   title: z.string().trim().min(2, "会议主题至少 2 个字").max(60),
   startAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "开始时间格式不正确"),
   durationHours: z.coerce.number().min(0.5).max(12).default(1),
@@ -45,15 +46,19 @@ export async function createMeeting(_prev: MeetingCreateState, formData: FormDat
   const user = await getSessionUser();
   if (!user) return { error: "登录已过期" };
 
-  const project = await currentProject();
-  if (!project) return { error: "请先选择项目" };
-
-  const m = await projectRole(user.id, project.id);
-  if (!m || !can(m.role, "meeting.manage", { isAdmin: user.isAdmin })) return { error: "当前角色不能新建会议" };
-
   const parsed = meetingSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
   const d = parsed.data;
+
+  const fallback = await currentProject();
+  const projectId = d.projectId ?? fallback?.id;
+  if (!projectId) return { error: "请选择项目" };
+  const project = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true } });
+  if (!project) return { error: "项目不存在" };
+  if (!user.isAdmin) {
+    const m = await projectRole(user.id, projectId);
+    if (!m || !can(m.role, "meeting.manage", { isAdmin: false })) return { error: "当前角色不能在该项目新建会议" };
+  }
 
   const start = new Date(`${d.startAt}:00+08:00`);
   if (Number.isNaN(start.getTime())) return { error: "开始时间无效" };
@@ -68,7 +73,7 @@ export async function createMeeting(_prev: MeetingCreateState, formData: FormDat
   const meeting = await prisma.$transaction(async (tx) => {
     const created = await tx.meeting.create({
       data: {
-        projectId: project.id,
+        projectId,
         title: d.title,
         startAt: start,
         endAt: end,
@@ -78,7 +83,7 @@ export async function createMeeting(_prev: MeetingCreateState, formData: FormDat
       select: { id: true },
     });
     await tx.auditLog.create({ data: { actorId: user.id, action: "create_meeting", targetType: "meeting", targetId: created.id, detail: d.title } });
-    await tx.activity.create({ data: { projectId: project.id, actorId: user.id, action: "meeting.create", targetType: "meeting", targetId: created.id, summary: `新建会议：${d.title}` } });
+    await tx.activity.create({ data: { projectId, actorId: user.id, action: "meeting.create", targetType: "meeting", targetId: created.id, summary: `新建会议：${d.title}` } });
     return created;
   });
 
