@@ -7,6 +7,7 @@ import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { currentProject } from "@/lib/data/work-packages";
 import { listCategories } from "@/lib/data/collab";
+import { scopedProjectIds } from "@/lib/data/scope";
 import { ThreadForm } from "./form";
 
 export default async function NewThreadPage({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
@@ -19,8 +20,10 @@ export default async function NewThreadPage({ searchParams }: { searchParams: Pr
   const membership = await projectRole(user.id, project.id);
   if (!membership || !can(membership.role, "forum.post", { isAdmin: user.isAdmin })) redirect("/forum?denied=post");
 
+  const projectIds = await scopedProjectIds(user.id, user.isAdmin);
+  const projects = await prisma.project.findMany({ where: { id: { in: projectIds }, archivedAt: null }, orderBy: { id: "asc" }, select: { id: true, name: true } });
   const cats = await listCategories();
-  const counts = await prisma.forumThread.groupBy({ by: ["categoryId"], where: { projectId: project.id }, _count: { _all: true } });
+  const counts = await prisma.forumThread.groupBy({ by: ["categoryId"], where: { projectId: { in: projectIds } }, _count: { _all: true } });
   const countMap = new Map(counts.map((c) => [c.categoryId, c._count._all]));
 
   return (
@@ -31,7 +34,7 @@ export default async function NewThreadPage({ searchParams }: { searchParams: Pr
             <Link href="/forum" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 讨论区</Link>
             发新帖
           </h1>
-          <div className="page-sub">{project.name} · 公告 / 问题讨论 / 经验分享</div>
+          <div className="page-sub">全部项目 · 公告 / 问题讨论 / 经验分享 · 默认发到当前项目</div>
         </div>
       </div>
 
@@ -41,6 +44,7 @@ export default async function NewThreadPage({ searchParams }: { searchParams: Pr
           <div className="card-body">
             <ThreadForm
               projectId={project.id}
+              projects={projects}
               categories={cats.map((c) => ({ code: c.code, name: c.name }))}
               defaultCategory={sp.cat}
             />

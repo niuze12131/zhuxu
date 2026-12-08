@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import Link from "next/link";
 import { fmtYMD } from "@/lib/format";
 import { getSessionUser, projectRole } from "@/lib/auth";
+import { scopedProjectIds } from "@/lib/data/scope";
 import { can } from "@/lib/domain/permissions";
 
 const CAT: Record<string, string> = {
@@ -13,14 +14,15 @@ const CAT: Record<string, string> = {
 
 export default async function DocsPage() {
   const project = await currentProject();
-  if (!project) return null;
   const user = await getSessionUser();
-  const membership = user ? await projectRole(user.id, project.id) : null;
-  const canCreate = Boolean(membership && can(membership.role, "doc.manage", { isAdmin: user?.isAdmin }));
+  if (!user) return null;
+  const projectIds = await scopedProjectIds(user.id, user.isAdmin);
+  const membership = project ? await projectRole(user.id, project.id) : null;
+  const canCreate = Boolean(membership && can(membership.role, "doc.manage", { isAdmin: user.isAdmin }));
   const docs = await prisma.document.findMany({
-    where: { projectId: project.id, deletedAt: null },
-    orderBy: [{ category: "asc" }, { createdAt: "desc" }],
-    select: { id: true, title: true, category: true, version: true, createdAt: true },
+    where: { projectId: { in: projectIds }, deletedAt: null },
+    orderBy: [{ projectId: "asc" }, { category: "asc" }, { createdAt: "desc" }],
+    select: { id: true, title: true, category: true, version: true, createdAt: true, project: { select: { name: true } } },
   });
   const grouped = new Map<string, typeof docs>();
   for (const d of docs) {
@@ -34,7 +36,7 @@ export default async function DocsPage() {
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">文档 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{docs.length} 份</span></h1>
-          <div className="page-sub">按分类归档 · 版本与更新时间可见</div>
+          <div className="page-sub">全部项目 · 按分类归档 · 版本与更新时间可见</div>
         </div>
         {canCreate ? <div className="page-actions"><Link className="btn btn-primary btn-sm" href="/docs/new">新建文档</Link></div> : null}
       </div>
@@ -45,11 +47,12 @@ export default async function DocsPage() {
             <div className="card-head"><div className="card-title">{CAT[cat] ?? cat}</div><div className="right"><span className="tiny dim">{list.length} 份</span></div></div>
             <div className="card-body" style={{ padding: 0 }}>
               <table className="data">
-                <thead><tr><th>文档</th><th style={{ width: 70 }}>版本</th><th style={{ width: 100 }} className="col-num">更新时间</th></tr></thead>
+                <thead><tr><th>文档</th><th style={{ width: 200 }}>项目</th><th style={{ width: 70 }}>版本</th><th style={{ width: 100 }} className="col-num">更新时间</th></tr></thead>
                 <tbody>
                   {list.map((d) => (
                     <tr key={d.id}>
                       <td><a href={`/docs/${d.id}`}>{d.title}</a></td>
+                      <td className="sm dim">{d.project.name}</td>
                       <td className="mono sm dim">v{d.version ?? "1"}</td>
                       <td className="col-num sm dim">{fmtYMD(d.createdAt)}</td>
                     </tr>

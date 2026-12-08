@@ -23,6 +23,14 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
     ],
   },
   {
+    title: "协作",
+    items: [
+      { href: "/docs", label: "文档", icon: "i-folder" },
+      { href: "/forum", label: "讨论区", icon: "i-message" },
+      { href: "/meetings", label: "会议", icon: "i-mic" },
+    ],
+  },
+  {
     title: "当前项目",
     items: [
       { href: "/overview", label: "概览", icon: "i-home" },
@@ -37,15 +45,8 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
       { href: "/members", label: "成员与权限", icon: "i-shield" },
     ],
   },
-  {
-    title: "项目内协作",
-    items: [
-      { href: "/docs", label: "文档", icon: "i-folder" },
-      { href: "/forum", label: "讨论区", icon: "i-message" },
-      { href: "/meetings", label: "会议", icon: "i-mic" },
-    ],
-  },
 ];
+
 
 export function Sidebar({ user, projects, currentProject }: Props) {
   const pathname = usePathname();

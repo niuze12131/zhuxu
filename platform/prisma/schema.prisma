@@ -162,6 +162,7 @@ model Project {
   reqbugs      ReqBugRecord[]
   documents    Document[]
   meetings     Meeting[]
+  forumThreads ForumThread[]
   importJobs   ImportJob[]
   timeEntries  TimeEntry[]
   invitations  InvitationToken[]
@@ -586,6 +587,7 @@ model ForumThread {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
+  project  Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
   category ForumCategory @relation(fields: [categoryId], references: [id])
   posts    ForumPost[]
 

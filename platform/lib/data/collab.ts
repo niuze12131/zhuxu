@@ -51,3 +51,25 @@ export async function userName(id: number) {
   const u = await prisma.user.findUnique({ where: { id }, select: { name: true } });
   return u?.name ?? "未知";
 }
+
+
+export async function listThreadsForProjects(projectIds: number[], category?: string) {
+  return prisma.forumThread.findMany({
+    where: { projectId: { in: projectIds }, ...(category ? { category: { code: category } } : {}) },
+    orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }],
+    select: {
+      id: true, title: true, pinned: true, closed: true, createdAt: true, updatedAt: true, authorId: true,
+      project: { select: { id: true, name: true, code: true } },
+      category: { select: { code: true, name: true } },
+      _count: { select: { posts: true } },
+    },
+  });
+}
+
+export async function listMeetingsForProjects(projectIds: number[]) {
+  return prisma.meeting.findMany({
+    where: { projectId: { in: projectIds } },
+    orderBy: { startAt: "asc" },
+    select: { id: true, title: true, startAt: true, endAt: true, location: true, project: { select: { id: true, name: true } }, _count: { select: { items: true, decisions: true } } },
+  });
+}

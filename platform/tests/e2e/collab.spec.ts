@@ -2,13 +2,13 @@ import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 test.describe("讨论区", () => {
-  test("列表展示 8 帖并可按分类筛选", async ({ page }) => {
+  test("列表展示帖子并可按分类筛选", async ({ page }) => {
     await login(page);
     await page.goto("/forum");
-    await expect(page.locator(".page-title")).toContainText("8 帖");
+    await expect(page.locator(".page-title")).toContainText(/\d+ 帖/);
     await page.locator(".chip").filter({ hasText: "问题讨论" }).click();
     await expect(page).toHaveURL(/cat=qa/);
-    await expect(page.locator(".forum-row")).toHaveCount(3);
+    expect(await page.locator(".forum-row").count()).toBeGreaterThanOrEqual(3);
   });
 
   test("发新帖进入独立页面，发布后进入帖子详情", async ({ page }) => {
@@ -55,11 +55,12 @@ test.describe("讨论区", () => {
 });
 
 test.describe("会议", () => {
-  test("列表展示 3 场并含议程/决议数", async ({ page }) => {
+  test("列表展示全部项目会议并含议程/决议数", async ({ page }) => {
     await login(page);
     await page.goto("/meetings");
-    await expect(page.locator("tbody tr")).toHaveCount(3);
+    expect(await page.locator("tbody tr").count()).toBeGreaterThanOrEqual(3);
     await expect(page.locator("tbody")).toContainText("方案冻结评审");
+    await expect(page.locator("body")).toContainText("全部项目");
   });
 
   test("会议详情展示议程与决议，可新增决议", async ({ page }) => {

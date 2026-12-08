@@ -6,10 +6,12 @@ import { createThread, type ThreadState } from "../actions";
 
 export function ThreadForm({
   projectId,
+  projects,
   categories,
   defaultCategory,
 }: {
   projectId: number;
+  projects: { id: number; name: string }[];
   categories: { code: string; name: string }[];
   defaultCategory?: string;
 }) {
@@ -17,8 +19,13 @@ export function ThreadForm({
 
   return (
     <form action={action} className="set-form">
-      <input type="hidden" name="projectId" value={projectId} />
       <div className="set-grid">
+        <label className="field" style={{ gridColumn: "1 / -1" }}>
+          <span className="field-label">发到项目</span>
+          <select className="select" name="projectId" defaultValue={projectId}>
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
         <div className="field" style={{ gridColumn: "1 / -1" }}>
           <span className="field-label">分类</span>
           <div className="cat-pick">

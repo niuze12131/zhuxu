@@ -2,14 +2,22 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { currentProject } from "@/lib/data/work-packages";
-import { listCategories, listThreads, userName } from "@/lib/data/collab";
+import { listCategories, listThreadsForProjects, userName } from "@/lib/data/collab";
+import { getSessionUser } from "@/lib/auth";
+import { scopedProjectIds } from "@/lib/data/scope";
 import { fmtMD } from "@/lib/format";
 
 export default async function ForumPage({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
   const sp = await searchParams;
   const project = await currentProject();
-  if (!project) return null;
-  const [cats, threads, all] = await Promise.all([listCategories(), listThreads(project.id, sp.cat), listThreads(project.id)]);
+  const user = await getSessionUser();
+  if (!user) return null;
+  const projectIds = await scopedProjectIds(user.id, user.isAdmin);
+  const [cats, threads, all] = await Promise.all([
+    listCategories(),
+    listThreadsForProjects(projectIds, sp.cat),
+    listThreadsForProjects(projectIds),
+  ]);
   const authors = await Promise.all(threads.map((t) => userName(t.authorId)));
 
   const counts = new Map<string, number>();
@@ -20,7 +28,7 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">讨论区 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{all.length} 帖</span></h1>
-          <div className="page-sub">公告 / 问题讨论 / 经验分享 · 项目经理可置顶与关闭</div>
+          <div className="page-sub">全部项目 · 公告 / 问题讨论 / 经验分享 · 项目经理可置顶与关闭</div>
         </div>
         <div className="page-actions">
           <Link className="btn btn-primary btn-sm" href={`/forum/new${sp.cat ? `?cat=${sp.cat}` : ""}`}>发新帖</Link>
@@ -53,7 +61,7 @@ export default async function ForumPage({ searchParams }: { searchParams: Promis
                   {t.closed ? <span className="badge badge-gray">已关闭</span> : null}
                 </span>
                 <span className="forum-meta">
-                  {authors[threads.indexOf(t)]} · {fmtMD(t.updatedAt)} 更新
+                  {authors[threads.indexOf(t)]} · {t.project.name} · {fmtMD(t.updatedAt)} 更新
                 </span>
               </span>
               <span className="forum-arrow">→</span>
