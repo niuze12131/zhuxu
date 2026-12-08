@@ -96,11 +96,11 @@ test.describe("P1 编辑能力", () => {
   test("讨论区可编辑、置顶、关闭、删除", async ({ page }) => {
     await login(page);
     await page.goto("/forum");
-    await page.getByRole("button", { name: "发新帖" }).click();
-    await page.waitForTimeout(300);
+    await page.getByRole("link", { name: "发新帖" }).click();
+    await expect(page).toHaveURL(/\/forum\/new/);
     await page.fill('input[name="title"]', "E2E 帖子");
     await page.fill('textarea[name="body"]', "E2E 帖子内容，用于验证管理操作。");
-    await page.locator(".pop").getByRole("button", { name: /发布|发帖/ }).click();
+    await page.getByRole("button", { name: "发布帖子" }).click();
     await page.waitForURL(/\/forum\/\d+/, { timeout: 10_000 });
 
     await page.getByRole("button", { name: "编辑帖子" }).click();

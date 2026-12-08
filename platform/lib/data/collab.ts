@@ -5,7 +5,7 @@ export async function listThreads(projectId: number, category?: string) {
     where: { projectId, ...(category ? { category: { code: category } } : {}) },
     orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }],
     select: {
-      id: true, title: true, pinned: true, closed: true, createdAt: true, updatedAt: true,
+      id: true, title: true, pinned: true, closed: true, createdAt: true, updatedAt: true, authorId: true,
       category: { select: { code: true, name: true } },
       _count: { select: { posts: true } },
     },
@@ -16,7 +16,7 @@ export async function getThread(id: number) {
   return prisma.forumThread.findUnique({
     where: { id },
     select: {
-      id: true, projectId: true, title: true, body: true, pinned: true, closed: true, createdAt: true, authorId: true,
+      id: true, projectId: true, title: true, body: true, pinned: true, closed: true, createdAt: true, updatedAt: true, authorId: true,
       category: { select: { name: true } },
       posts: { orderBy: { createdAt: "asc" }, select: { id: true, body: true, createdAt: true, authorId: true } },
     },

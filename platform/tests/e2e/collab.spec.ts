@@ -6,20 +6,34 @@ test.describe("讨论区", () => {
     await login(page);
     await page.goto("/forum");
     await expect(page.locator(".page-title")).toContainText("8 帖");
-    await page.getByRole("link", { name: /问题讨论/ }).click();
+    await page.locator(".chip").filter({ hasText: "问题讨论" }).click();
     await expect(page).toHaveURL(/cat=qa/);
-    await expect(page.locator(".rem-row")).toHaveCount(3);
+    await expect(page.locator(".forum-row")).toHaveCount(3);
   });
 
-  test("发新帖后进入帖子详情", async ({ page }) => {
+  test("发新帖进入独立页面，发布后进入帖子详情", async ({ page }) => {
     await login(page);
     await page.goto("/forum");
-    await page.getByRole("button", { name: "发新帖" }).click();
+    await page.getByRole("link", { name: "发新帖" }).click();
+    await expect(page).toHaveURL(/\/forum\/new/);
+    await expect(page.locator(".page-title")).toContainText("发新帖");
     await page.fill('input[name="title"]', "测试帖子：联调环境申请流程");
     await page.fill('textarea[name="body"]', "请在这里补充联调环境申请的具体步骤与联系人。");
-    await page.getByRole("button", { name: "发布" }).click();
+    await page.getByRole("button", { name: "发布帖子" }).click();
     await page.waitForURL(/\/forum\/\d+/);
     await expect(page.locator(".page-title")).toContainText("测试帖子");
+  });
+
+  test("超长无空格文本不会撑破页面", async ({ page }) => {
+    await login(page);
+    await page.goto("/forum/new");
+    await page.fill('input[name="title"]', "超长文本溢出测试");
+    await page.fill('textarea[name="body"]', "A".repeat(400) + "结束");
+    await page.getByRole("button", { name: "发布帖子" }).click();
+    await page.waitForURL(/\/forum\/\d+/);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expect(page.locator(".forum-body").first()).toBeVisible();
   });
 
   test("回复帖子后出现在列表", async ({ page }) => {
@@ -33,14 +47,10 @@ test.describe("讨论区", () => {
     await expect(page.getByText("可以试试把图表数据按需加载。")).toBeVisible();
   });
 
-  test("只读观察者不能发帖", async ({ page }) => {
+  test("只读观察者不能进入发帖页", async ({ page }) => {
     await login(page, "viewer");
-    await page.goto("/forum");
-    await page.getByRole("button", { name: "发新帖" }).click();
-    await page.fill('input[name="title"]', "观察者尝试发帖");
-    await page.fill('textarea[name="body"]', "观察者不应该能发帖，这条应该被拒绝。");
-    await page.getByRole("button", { name: "发布" }).click();
-    await expect(page.locator(".pop .tiny")).toContainText("只读观察者不能发帖");
+    await page.goto("/forum/new");
+    await expect(page).toHaveURL(/\/forum\?denied=post/);
   });
 });
 
