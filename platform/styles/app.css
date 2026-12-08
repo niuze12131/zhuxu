@@ -3172,3 +3172,13 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .weekly-watch-row:last-child { border-bottom: 0; }
 .weekly-watch-row .sm { line-height: 1.6; }
 @media (max-width: 1100px) { .weekly-hero { grid-template-columns: minmax(0, 1fr); } }
+
+/* 周报汇总：项目一览表 */
+.weekly-table td { vertical-align: middle; }
+.weekly-table tr.is-empty { background: color-mix(in srgb, var(--canvas) 45%, transparent); }
+.weekly-bar-row { display: flex; align-items: center; gap: 8px; }
+.weekly-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--canvas-2); overflow: hidden; }
+.weekly-bar i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+.weekly-note-cell { max-width: 330px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weekly-hero { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 1100px) { .weekly-hero { grid-template-columns: minmax(0, 1fr); } }

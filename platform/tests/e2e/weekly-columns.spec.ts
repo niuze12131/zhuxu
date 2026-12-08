@@ -58,18 +58,18 @@ test.describe("周报", () => {
 });
 
 test.describe("周报汇总", () => {
-  test("全部项目周报卡片可按项目切换查看", async ({ page }) => {
+  test("全部项目周报一览可按项目切换查看", async ({ page }) => {
     await login(page);
     await page.goto("/weekly/all");
     await expect(page.locator(".page-title")).toContainText("周报汇总");
-    const cards = page.locator(".weekly-card");
-    expect(await cards.count()).toBeGreaterThanOrEqual(1);
-    await expect(page.locator(".card-title").filter({ hasText: "暂无工作包的项目" })).toBeVisible();
-    await expect(cards.first().locator(".weekly-percent-num")).toContainText("%");
-    await expect(cards.first()).toContainText("本周完成");
+    await expect(page.locator(".card-title").filter({ hasText: "项目周报一览" })).toBeVisible();
+    const rows = page.locator(".weekly-table tbody tr");
+    expect(await rows.count()).toBeGreaterThanOrEqual(8);
+    await expect(page.locator(".weekly-table")).toContainText("暂无工作包");
 
-    const name = (await cards.first().locator(".weekly-card-name").innerText()).trim();
-    await cards.first().getByRole("button", { name: /的周报/ }).click();
+    const first = rows.first();
+    const name = (await first.locator("td").first().innerText()).split("\n")[0].trim();
+    await first.getByRole("button", { name: /的周报/ }).click();
     await expect(page).toHaveURL(/\/weekly$/, { timeout: 10_000 });
     await expect(page.locator(".switch-name")).toContainText(name);
     await expect(page.locator(".page-title")).toContainText("周报");
