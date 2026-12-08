@@ -20,6 +20,7 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
       { href: "/reminders", label: "到期提醒", icon: "i-bell" },
       { href: "/warranty", label: "维保管理", icon: "i-wrench" },
       { href: "/workload", label: "团队负载", icon: "i-users" },
+      { href: "/weekly/all", label: "周报汇总", icon: "i-report" },
     ],
   },
   {

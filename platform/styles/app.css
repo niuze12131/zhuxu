@@ -3131,3 +3131,44 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .note-body { white-space: pre-wrap; line-height: 1.75; overflow-wrap: anywhere; min-width: 0; }
 .note-img-link { display: inline-block; margin-top: 6px; }
 .note-img { display: block; max-width: 360px; max-height: 260px; width: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--canvas); }
+
+/* ---------- 平台：跨项目周报汇总 ---------- */
+.weekly-all-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+@media (max-width: 1200px) { .weekly-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .weekly-all-grid { grid-template-columns: minmax(0, 1fr); } }
+.weekly-card { display: flex; flex-direction: column; padding: 14px 16px; gap: 12px; }
+.weekly-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.weekly-card-name { font-size: 13.5px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.weekly-percent { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; }
+.weekly-percent-num { font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.weekly-percent-num span { font-size: 11px; color: var(--text-4); margin-left: 2px; }
+.weekly-percent-bar { height: 7px; border-radius: 4px; background: var(--canvas-2); overflow: hidden; }
+.weekly-percent-bar i { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+.weekly-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 0; border-top: 1px dashed var(--line-2); border-bottom: 1px dashed var(--line-2); }
+.weekly-stats > div { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.weekly-stats b { font-size: 15px; color: var(--text); }
+.weekly-stats span { font-size: 10px; color: var(--text-4); text-align: center; }
+.weekly-lines { min-height: 54px; }
+.weekly-line-label { font-size: 10.5px; color: var(--text-4); margin-bottom: 3px; }
+.weekly-lines ul { margin: 0; padding-left: 14px; }
+.weekly-lines li { font-size: 11.5px; line-height: 1.7; color: var(--text-2); }
+.weekly-note { background: var(--canvas); border-radius: var(--radius-sm); padding: 6px 8px; }
+.weekly-note .tiny { line-height: 1.7; color: var(--text-2); }
+.weekly-card-foot { margin-top: auto; padding-top: 4px; display: flex; justify-content: flex-end; }
+
+/* 空项目卡片 */
+.weekly-empty { padding: 14px 10px; border: 1px dashed var(--line-2); border-radius: var(--radius-sm); color: var(--text-4); font-size: 11.5px; text-align: center; }
+
+/* 暂无工作包项目列表 */
+.weekly-empty-list { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.weekly-empty-list span { font-size: 11.5px; color: var(--text-3); }
+.weekly-empty-list em { font-style: normal; color: var(--text-4); margin-left: 6px; font-size: 10.5px; }
+
+/* 周报汇总：项目卡片 + 本周关注 */
+.weekly-hero { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+.weekly-hero .weekly-all-grid { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.weekly-watch .card-body { gap: 12px; }
+.weekly-watch-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px dashed var(--line-3); }
+.weekly-watch-row:last-child { border-bottom: 0; }
+.weekly-watch-row .sm { line-height: 1.6; }
+@media (max-width: 1100px) { .weekly-hero { grid-template-columns: minmax(0, 1fr); } }
