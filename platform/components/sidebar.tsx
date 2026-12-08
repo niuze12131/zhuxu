@@ -38,7 +38,7 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: strin
     ],
   },
   {
-    title: "协作",
+    title: "项目内协作",
     items: [
       { href: "/docs", label: "文档", icon: "i-folder" },
       { href: "/forum", label: "讨论区", icon: "i-message" },
