@@ -128,7 +128,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">周报</h1>
-          <div className="page-sub">{fmtMD(w.range.from)} — {fmtMD(w.range.to)} · 由项目数据实时生成</div>
+          <div className="page-sub">{fmtMD(w.range.from)} — {fmtMD(w.range.to)} · 由项目数据实时生成 · 完成按完成时间，到期/逾期按截止日期</div>
         </div>
         <div className="page-actions">
           <ExportPdf target=".weekly-print" filename={`weekly-${w.project.code}-${new Date().toISOString().slice(0, 10)}.pdf`} />

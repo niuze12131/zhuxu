@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { addDays, cnWeekStart } from "@/lib/date";
+import { addDays, cnStartOfDay, cnWeekStart } from "@/lib/date";
 import { reminderBuckets } from "@/lib/domain/reminders";
 
 const DAY = 86400000;
@@ -19,7 +19,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
   const [total, done, overdue, doneThisWeek, dueThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, baseline, weekNotes] = await Promise.all([
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" } } }),
-    prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: now }, status: { code: { not: "done" } } } }),
+    prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: cnStartOfDay(now) }, status: { code: { not: "done" } } } }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" }, completedAt: { gte: weekStart, lt: weekEnd } },
       orderBy: { completedAt: "asc" },

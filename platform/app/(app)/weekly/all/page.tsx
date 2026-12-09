@@ -224,7 +224,7 @@ export default async function WeeklyAllPage() {
       </section>
 
       <footer className="report-foot">
-        数据来源：项目台账、风险登记、到期提醒实时汇总；逾期口径与「到期提醒」一致。本页可导出 PDF 汇报。
+        数据来源：项目台账、风险登记、到期提醒实时汇总。统计口径：本周完成按「完成时间」；本周到期 / 下周重点 / 逾期按「截止日期」；进展备注按「备注创建时间」；完成率按当前全部工作包计算，与创建时间、开始时间无关。本页可导出 PDF 汇报。
       </footer>
     </div>
   );
