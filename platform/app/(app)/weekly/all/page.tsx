@@ -18,10 +18,6 @@ const HEALTH: Record<string, { label: string; badge: string }> = {
 const LEVEL: Record<string, string> = { severe: "严重", high: "高", mid: "中", low: "低" };
 
 const stripImages = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, "[图片]");
-const brief = (text: string, n = 160) => {
-  const t = stripImages(text).replace(/\s+/g, " ").trim();
-  return t.length > n ? `${t.slice(0, n)}…` : t;
-};
 
 function weekNumber(d: Date) {
   const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -168,7 +164,7 @@ export default async function WeeklyAllPage() {
                     <span className="sm">{n.wpSubject}</span>
                   </div>
                   <blockquote className="report-quote">
-                    “{brief(n.body, 140)}”<span>—— {n.authorName}</span>
+                    “{stripImages(n.body)}”<span>—— {n.authorName}</span>
                   </blockquote>
                 </>
               );
@@ -189,7 +185,7 @@ export default async function WeeklyAllPage() {
                     <span>{r.wp.subject}</span>
                     <span className={`badge ${r.level === "severe" ? "badge-red" : r.level === "high" ? "badge-amber" : "badge-outline"}`}>{r.category === "issue" ? "问题" : "风险"} · {LEVEL[r.level] ?? r.level}</span>
                   </div>
-                  <div className="tiny dim">{r.wp.project.name}{r.dueDate ? ` · 应对截止 ${fmtMD(r.dueDate)}` : ""}{r.response ? ` · 措施：${brief(r.response, 60)}` : ""}</div>
+                  <div className="tiny dim">{r.wp.project.name}{r.dueDate ? ` · 应对截止 ${fmtMD(r.dueDate)}` : ""}{r.response ? ` · 措施：${r.response}` : ""}</div>
                 </li>
               ))}
             </ol>

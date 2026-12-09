@@ -8,10 +8,7 @@ import { ExportPdf } from "@/components/export-pdf";
 
 const LEVEL: Record<string, string> = { severe: "严重", high: "高", mid: "中" };
 const stripImages = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, "[图片]");
-const brief = (text: string, n = 220) => {
-  const t = stripImages(text).replace(/\s+/g, " ").trim();
-  return t.length > n ? `${t.slice(0, n)}…` : t;
-};
+
 const wpPath = (x: { code: string; parent: { code: string; subject: string } | null }) =>
   x.parent ? `${x.parent.code} › ${x.code}` : x.code;
 
@@ -73,7 +70,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
                 <b>{n.wpSubject}</b>
                 <span className="tiny dim"> · {n.authorName} · {fmtMD(n.createdAt)}</span>
               </div>
-              <div className="tiny" style={{ color: "var(--text-2)", marginTop: 3, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{brief(n.body)}</div>
+              <div className="tiny" style={{ color: "var(--text-2)", marginTop: 3, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{stripImages(n.body)}</div>
             </div>
           ))}
         </div>

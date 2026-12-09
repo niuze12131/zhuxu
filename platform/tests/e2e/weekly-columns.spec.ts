@@ -58,6 +58,21 @@ test.describe("周报", () => {
 });
 
 test.describe("周报汇总", () => {
+  test("进展备注完整展示，不截断", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/5");
+    const long = "E2E 全文备注：" + "这是用于验证不会被省略号截断的详细进展说明，".repeat(16) + "【结尾标记-不可省略】";
+    await page.locator('textarea[name="body"]').first().fill(long);
+    await page.getByRole("button", { name: "添加备注" }).click();
+    await expect(page.locator(".note-item").filter({ hasText: "【结尾标记-不可省略】" })).toBeVisible({ timeout: 8_000 });
+
+    await page.goto("/weekly");
+    await expect(page.locator("body")).toContainText("【结尾标记-不可省略】");
+    await page.goto("/weekly/all");
+    await expect(page.locator(".report-section").filter({ hasText: "本周关键进展" })).toContainText("【结尾标记-不可省略】");
+    await expect(page.locator(".report-section").filter({ hasText: "本周关键进展" })).not.toContainText("…");
+  });
+
   test("导出 PDF 下载文件", async ({ page }) => {
     await login(page);
     await page.goto("/weekly/all");
