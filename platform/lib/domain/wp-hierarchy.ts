@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { latestCompletedAt } from "./wp-completion";
 
 /**
  * 父子状态双向同步：
@@ -18,13 +19,13 @@ export async function syncAncestors(tx: Prisma.TransactionClient, wpId: number, 
 
     const parent = await tx.workPackage.findUnique({
       where: { id: wp.parentId },
-      select: { id: true, code: true, projectId: true, progress: true, parentId: true, status: { select: { code: true } } },
+      select: { id: true, code: true, projectId: true, progress: true, parentId: true, completedAt: true, status: { select: { code: true } } },
     });
     if (!parent) return;
 
     const siblings = await tx.workPackage.findMany({
       where: { parentId: parent.id, deletedAt: null },
-      select: { progress: true, status: { select: { code: true } } },
+      select: { progress: true, completedAt: true, status: { select: { code: true } } },
     });
     if (siblings.length === 0) return;
 
@@ -32,14 +33,21 @@ export async function syncAncestors(tx: Prisma.TransactionClient, wpId: number, 
     const done = siblings.filter(isDone).length;
     const ratio = Math.min(99, Math.round((done / siblings.length) * 100));
 
-    if (done === siblings.length && parent.status.code !== "done") {
-      await tx.workPackage.update({ where: { id: parent.id }, data: { statusId: doneStatusId, progress: 100, completedAt: new Date() } });
-      await tx.activity.create({
-        data: {
-          projectId: parent.projectId, actorId, action: "wp.auto_complete", targetType: "work_package", targetId: parent.id,
-          summary: `${parent.code} 的子工作包全部完成，自动置为已完成`,
-        },
-      });
+    if (done === siblings.length) {
+      // 父级完成时间 = 最后一个子级的完成时间
+      const latest = latestCompletedAt(siblings) ?? parent.completedAt ?? new Date();
+      const statusChanged = parent.status.code !== "done";
+      const timeChanged = !parent.completedAt || parent.completedAt.getTime() !== latest.getTime();
+      if (!statusChanged && !timeChanged) return;
+      await tx.workPackage.update({ where: { id: parent.id }, data: { statusId: doneStatusId, progress: 100, completedAt: latest } });
+      if (statusChanged) {
+        await tx.activity.create({
+          data: {
+            projectId: parent.projectId, actorId, action: "wp.auto_complete", targetType: "work_package", targetId: parent.id,
+            summary: `${parent.code} 的子工作包全部完成，自动置为已完成`,
+          },
+        });
+      }
     } else if (done < siblings.length && parent.status.code === "done") {
       await tx.workPackage.update({
         where: { id: parent.id },
