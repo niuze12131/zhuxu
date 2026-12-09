@@ -23,6 +23,7 @@ export type WpListRow = {
   progress: number;
   updatedAt: Date;
   estimatedHours: number | null;
+  completedAt: Date | null;
   type: { code: string; name: string };
   status: { code: string; name: string };
   priority: { code: string; name: string } | null;
@@ -50,7 +51,7 @@ export async function listWorkPackages(f: WpFilters) {
       orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
       select: {
         id: true, code: true, subject: true, startDate: true, dueDate: true,
-        progress: true, updatedAt: true, estimatedHours: true, parentId: true,
+        progress: true, updatedAt: true, estimatedHours: true, parentId: true, completedAt: true,
         type: { select: { code: true, name: true } },
         status: { select: { code: true, name: true } },
         priority: { select: { code: true, name: true } },

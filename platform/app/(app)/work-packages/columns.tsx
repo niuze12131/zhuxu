@@ -6,6 +6,7 @@ import { saveColumns } from "./columns-action";
 export const COLUMNS = [
   { key: "start", label: "开始" },
   { key: "due", label: "截止" },
+  { key: "completed", label: "完成时间" },
   { key: "progress", label: "进度" },
   { key: "estimate", label: "预估" },
   { key: "type", label: "类型" },

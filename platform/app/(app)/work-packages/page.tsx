@@ -83,6 +83,7 @@ export default async function WorkPackagesPage({
               <th style={{ width: 84, display: hiddenCols.includes("assignee") ? "none" : undefined }}>负责人</th>
               <th style={{ width: 84, display: hiddenCols.includes("start") ? "none" : undefined }}>开始</th>
               <th style={{ width: 84, display: hiddenCols.includes("due") ? "none" : undefined }}>截止</th>
+              <th style={{ width: 96, display: hiddenCols.includes("completed") ? "none" : undefined }}>完成时间</th>
               <th style={{ width: 120, display: hiddenCols.includes("progress") ? "none" : undefined }}>进度</th>
               <th style={{ width: 64, display: hiddenCols.includes("estimate") ? "none" : undefined }} className="col-num">预估</th>
             </tr>
@@ -110,6 +111,7 @@ export default async function WorkPackagesPage({
                   <td className={`sm ${overdue ? "" : "dim"}`} style={overdue ? { color: "var(--red)", fontWeight: 600 } : undefined}>
                     {fmtMD(w.dueDate)}
                   </td>
+                  <td className="sm dim">{w.completedAt ? fmtMD(w.completedAt) : "—"}</td>
                   <td>
                     <div className="progress"><i style={{ width: `${w.progress}%` }} /></div>
                   </td>
@@ -118,7 +120,7 @@ export default async function WorkPackagesPage({
               );
             })}
             {data.rows.length === 0 ? (
-              <tr><td colSpan={10}>
+              <tr><td colSpan={11}>
                 <div className="empty-state">
                   <h3>没有匹配的工作包</h3>
                   <p>当前筛选条件下没有结果，清空筛选试试。</p>
