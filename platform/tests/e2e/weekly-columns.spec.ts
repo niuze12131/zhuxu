@@ -41,6 +41,7 @@ test.describe("周报", () => {
     await expect(page.locator(".card").filter({ hasText: "本周进展备注" })).toContainText("E2E 周报备注：接口联调完成，等待验收");
     await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText(parentCode);
     await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText("E2E 周报子任务");
+    await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText("完成于");
   });
 
   test("生成周报快照写入文档库", async ({ page }) => {

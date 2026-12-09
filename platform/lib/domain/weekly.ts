@@ -23,7 +23,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" }, completedAt: { gte: weekStart, lt: weekEnd } },
       orderBy: { completedAt: "asc" },
-      select: { code: true, subject: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } }, take: 20,
+      select: { code: true, subject: true, dueDate: true, completedAt: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } }, take: 20,
     }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: weekStart, lt: weekEnd }, status: { code: { not: "done" } } },

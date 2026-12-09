@@ -33,15 +33,23 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       title: "二、本周完成与到期（含子工作包）",
       body: (
         <>
+          <p className="sm" style={{ margin: "0 0 2px" }}>本周完成（按完成时间，{w.doneThisWeek.length} 项）：</p>
           {w.doneThisWeek.length ? (
             <ul className="sm" style={{ lineHeight: 1.9 }}>
-              {w.doneThisWeek.map((x) => (
-                <li key={x.code}>
-                  <span className="tiny dim">{x.type.name}</span>{" "}
-                  <span className="mono dim">{wpPath(x)}</span> {x.subject}
-                  {x.parent ? <span className="tiny dim"> · 属 {x.parent.subject}</span> : null}
-                </li>
-              ))}
+              {w.doneThisWeek.map((x) => {
+                const late = x.completedAt && x.dueDate ? Math.floor((x.completedAt.getTime() - x.dueDate.getTime()) / 86400000) : 0;
+                return (
+                  <li key={x.code}>
+                    <span className="tiny dim">{x.type.name}</span>{" "}
+                    <span className="mono dim">{wpPath(x)}</span> {x.subject}
+                    <span className="tiny dim">
+                      {" · "}完成于 {x.completedAt ? fmtMD(x.completedAt) : "—"}
+                      {x.dueDate ? ` · 截止 ${fmtMD(x.dueDate)}` : ""}
+                      {late > 0 ? ` · 逾期 ${late} 天完成` : ""}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           ) : <p className="sm dim">本周没有工作包被标记完成。</p>}
           {w.dueThisWeek.length ? (

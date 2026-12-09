@@ -151,7 +151,10 @@ export default async function WeeklyAllPage() {
             {r.doneThisWeek.length > 0 ? (
               <ul className="report-list">
                 {r.doneThisWeek.slice(0, 4).map((x) => (
-                  <li key={x.code}><span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}</li>
+                  <li key={x.code}>
+                    <span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}
+                    {x.completedAt ? <span className="tiny dim"> · 完成于 {fmtMD(x.completedAt)}</span> : null}
+                  </li>
                 ))}
               </ul>
             ) : null}

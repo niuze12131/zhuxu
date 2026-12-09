@@ -9,7 +9,7 @@ export type WeeklySummary = {
   done: number;
   percent: number;
   overdue: number;
-  doneThisWeek: { code: string; subject: string; type: string; parentCode: string | null }[];
+  doneThisWeek: { code: string; subject: string; type: string; parentCode: string | null; completedAt: Date | null; dueDate: Date | null }[];
   dueNextWeek: number;
   dueNextWeekItems: { code: string; subject: string; dueDate: Date | null; type: string; parentCode: string | null }[];
   risks: number;
@@ -32,7 +32,7 @@ export async function weeklySummary(projectIds: number[]): Promise<WeeklySummary
         done: w.done,
         percent: w.percent,
         overdue: w.overdue,
-        doneThisWeek: w.doneThisWeek.map((x) => ({ code: x.code, subject: x.subject, type: x.type.name, parentCode: x.parent?.code ?? null })),
+        doneThisWeek: w.doneThisWeek.map((x) => ({ code: x.code, subject: x.subject, type: x.type.name, parentCode: x.parent?.code ?? null, completedAt: x.completedAt, dueDate: x.dueDate })),
         dueNextWeek: w.dueNextWeek.length,
         dueNextWeekItems: w.dueNextWeek.map((x) => ({ code: x.code, subject: x.subject, dueDate: x.dueDate, type: x.type.name, parentCode: x.parent?.code ?? null })),
         risks: w.risks.length,
