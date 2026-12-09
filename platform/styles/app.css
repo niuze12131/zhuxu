@@ -3232,3 +3232,14 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
   .report-page { max-width: none; }
   .report-section, .report-summary { break-inside: avoid; }
 }
+
+/* 汇报稿：备注所属工作包 + 导出 PDF */
+.report-note-wp { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 0 18px; }
+.report-quote { margin-top: 4px; }
+.export-pdf { display: inline-flex; align-items: center; gap: 8px; }
+
+/* 导出 PDF 时收窄版心，提升打印字号 */
+.pdf-mode .report-page, .pdf-mode .weekly-print { max-width: 760px; margin: 0 auto; }
+.pdf-mode .report-title { font-size: 24px; }
+.pdf-mode .report-table { font-size: 11px; }
+.pdf-mode .report-actions, .pdf-mode .page-actions, .pdf-mode .no-print { display: none !important; }

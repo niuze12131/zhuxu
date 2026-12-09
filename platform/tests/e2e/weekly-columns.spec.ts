@@ -58,6 +58,19 @@ test.describe("周报", () => {
 });
 
 test.describe("周报汇总", () => {
+  test("导出 PDF 下载文件", async ({ page }) => {
+    await login(page);
+    await page.goto("/weekly/all");
+    const dl = page.waitForEvent("download", { timeout: 60_000 });
+    await page.getByRole("button", { name: "导出 PDF" }).click();
+    const file = await dl;
+    expect(file.suggestedFilename()).toMatch(/^weekly-summary-\d{4}-\d{2}-\d{2}\.pdf$/);
+
+    // 单项目周报也有导出入口
+    await page.goto("/weekly");
+    await expect(page.getByRole("button", { name: "导出 PDF" })).toBeVisible();
+  });
+
   test("全部项目周报一览可按项目切换查看", async ({ page }) => {
     await login(page);
     await page.goto("/weekly/all");

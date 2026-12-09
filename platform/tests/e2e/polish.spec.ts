@@ -28,10 +28,11 @@ test.describe("附件预览", () => {
 });
 
 test.describe("打印", () => {
-  test("周报有打印按钮，打印样式隐藏导航", async ({ page }) => {
+  test("周报提供导出 PDF，打印样式隐藏导航", async ({ page }) => {
     await login(page);
     await page.goto("/weekly");
-    await expect(page.getByRole("button", { name: /打印/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "导出 PDF" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /打印/ })).toHaveCount(0);
     // 打印介质下侧栏与顶栏应被隐藏
     await page.emulateMedia({ media: "print" });
     await expect(page.locator(".sidebar")).toBeHidden();

@@ -4,7 +4,7 @@ import { currentProject } from "@/lib/data/work-packages";
 import { buildWeekly } from "@/lib/domain/weekly";
 import { fmtMD } from "@/lib/format";
 import { GenerateWeekly } from "./generate";
-import { PrintButton } from "@/components/print-button";
+import { ExportPdf } from "@/components/export-pdf";
 
 const LEVEL: Record<string, string> = { severe: "严重", high: "高", mid: "中" };
 const stripImages = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, "[图片]");
@@ -127,14 +127,14 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
   ];
 
   return (
-    <div>
+    <div className="weekly-print">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">周报</h1>
           <div className="page-sub">{fmtMD(w.range.from)} — {fmtMD(w.range.to)} · 由项目数据实时生成</div>
         </div>
         <div className="page-actions">
-          <PrintButton />
+          <ExportPdf target=".weekly-print" filename={`weekly-${w.project.code}-${new Date().toISOString().slice(0, 10)}.pdf`} />
           <GenerateWeekly projectId={w.project.id} />
         </div>
       </div>

@@ -6,7 +6,7 @@ import { scopedProjectIds } from "@/lib/data/scope";
 import { weeklySummary } from "@/lib/data/weekly-summary";
 import { fmtMD, fmtDT } from "@/lib/format";
 import { prisma } from "@/lib/db";
-import { PrintButton } from "@/components/print-button";
+import { ExportPdf } from "@/components/export-pdf";
 import { OpenWeekly } from "./open-weekly";
 
 const HEALTH: Record<string, { label: string; badge: string }> = {
@@ -84,7 +84,7 @@ export default async function WeeklyAllPage() {
           </div>
         </div>
         <div className="report-actions">
-          <PrintButton label="打印汇报稿" />
+          <ExportPdf target=".report-page" blocks=":scope > .report-head, :scope > .report-summary, :scope > .report-section, :scope > .report-two-col, :scope > .report-foot" filename={`weekly-summary-${new Date().toISOString().slice(0, 10)}.pdf`} />
           <Link className="btn btn-ghost btn-sm" href="/weekly">当前项目周报</Link>
         </div>
       </header>
@@ -159,11 +159,20 @@ export default async function WeeklyAllPage() {
                 ))}
               </ul>
             ) : null}
-            {r.notes.length > 0 ? (
-              <blockquote className="report-quote">
-                “{brief(r.notes[r.notes.length - 1].body, 140)}”<span>—— {r.notes[r.notes.length - 1].authorName}</span>
-              </blockquote>
-            ) : null}
+            {r.notes.length > 0 ? (() => {
+              const n = r.notes[r.notes.length - 1];
+              return (
+                <>
+                  <div className="report-note-wp">
+                    <span className="mono tiny dim">{n.parentCode ? `${n.parentCode} › ` : ""}{n.wpCode}</span>
+                    <span className="sm">{n.wpSubject}</span>
+                  </div>
+                  <blockquote className="report-quote">
+                    “{brief(n.body, 140)}”<span>—— {n.authorName}</span>
+                  </blockquote>
+                </>
+              );
+            })() : null}
           </div>
         ))}
       </section>
@@ -219,7 +228,7 @@ export default async function WeeklyAllPage() {
       </section>
 
       <footer className="report-foot">
-        数据来源：项目台账、风险登记、到期提醒实时汇总；逾期口径与「到期提醒」一致。本页可直接打印或另存 PDF。
+        数据来源：项目台账、风险登记、到期提醒实时汇总；逾期口径与「到期提醒」一致。本页可导出 PDF 汇报。
       </footer>
     </div>
   );
