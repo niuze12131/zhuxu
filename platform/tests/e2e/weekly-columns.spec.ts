@@ -87,6 +87,32 @@ test.describe("周报汇总", () => {
     await expect(page.getByRole("button", { name: "导出 PDF" })).toBeVisible();
   });
 
+  test("周报完整展示本周全部完成项（不截断）", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 批量父任务");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    const parentId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
+
+    for (let i = 1; i <= 5; i++) {
+      await page.goto(`/work-packages/new?parent=${parentId}`);
+      await page.fill('input[name="subject"]', `E2E 批量完成-${i}`);
+      await page.getByRole("button", { name: "创建", exact: true }).click();
+      await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+      await page.locator('select[name="status"]').selectOption("done");
+      await page.fill('input[name="progress"]', "100");
+      await page.getByRole("button", { name: "保存", exact: true }).click();
+      await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 8_000 });
+    }
+
+    await page.goto("/weekly/all");
+    const progress = page.locator(".report-section").filter({ hasText: "本周关键进展" });
+    for (let i = 1; i <= 5; i++) {
+      await expect(progress).toContainText(`E2E 批量完成-${i}`);
+    }
+  });
+
   test("全部项目周报一览可按项目切换查看", async ({ page }) => {
     await login(page);
     await page.goto("/weekly/all");

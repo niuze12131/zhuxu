@@ -150,7 +150,7 @@ export default async function WeeklyAllPage() {
             <div className="report-project-name">{r.name}<span className="tiny dim mono">{r.code}</span></div>
             {r.doneThisWeek.length > 0 ? (
               <ul className="report-list">
-                {r.doneThisWeek.slice(0, 4).map((x) => (
+                {r.doneThisWeek.map((x) => (
                   <li key={x.code}>
                     <span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}
                     {x.completedAt ? <span className="tiny dim"> · 完成于 {fmtMD(x.completedAt)}</span> : null}

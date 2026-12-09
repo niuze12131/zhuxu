@@ -23,16 +23,16 @@ export async function buildWeekly(projectId: number, now = new Date()) {
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" }, completedAt: { gte: weekStart, lt: weekEnd } },
       orderBy: { completedAt: "asc" },
-      select: { code: true, subject: true, dueDate: true, completedAt: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } }, take: 20,
+      select: { code: true, subject: true, dueDate: true, completedAt: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } }, take: 200,
     }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: weekStart, lt: weekEnd }, status: { code: { not: "done" } } },
-      orderBy: { dueDate: "asc" }, take: 10,
+      orderBy: { dueDate: "asc" }, take: 100,
       select: { code: true, subject: true, dueDate: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } },
     }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: nextWeekStart, lt: nextWeekEnd }, status: { code: { not: "done" } } },
-      orderBy: { dueDate: "asc" }, take: 10,
+      orderBy: { dueDate: "asc" }, take: 100,
       select: { code: true, subject: true, dueDate: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } },
     }),
     prisma.workPackage.findMany({
@@ -41,7 +41,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
     }),
     prisma.riskDetail.findMany({
       where: { wp: { projectId, deletedAt: null }, status: { notIn: ["closed", "mitigated"] } },
-      orderBy: { dueDate: "asc" }, take: 5,
+      orderBy: { dueDate: "asc" }, take: 20,
       select: { id: true, category: true, level: true, dueDate: true, wp: { select: { subject: true } } },
     }),
     prisma.vulnRecord.count({ where: { projectId, deletedAt: null, status: { notIn: ["closed", "accepted"] } } }),
