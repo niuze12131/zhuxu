@@ -145,35 +145,51 @@ export default async function WeeklyAllPage() {
 
       <section className="report-section">
         <div className="report-h-row"><span className="report-num">02</span><h2 className="report-h">本周关键进展</h2></div>
-        {activity.length === 0 ? <p className="report-empty">本周期暂无完成项与进展备注。</p> : activity.map((r) => (
-          <div key={r.id} className="report-project">
-            <div className="report-project-name">{r.name}<span className="tiny dim mono">{r.code}</span></div>
-            {r.doneThisWeek.length > 0 ? (
-              <ul className="report-list">
-                {r.doneThisWeek.map((x) => (
-                  <li key={x.code}>
-                    <span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}
-                    {x.completedAt ? <span className="tiny dim"> · 完成于 {fmtMD(x.completedAt)}</span> : null}
+        {activity.length === 0 ? <p className="report-empty">本周期暂无完成项与进展备注。</p> : activity.map((r) => {
+          const doneCodes = new Set(r.doneThisWeek.map((x) => x.code));
+          const notesByCode = new Map<string, (typeof r.notes)[number]>();
+          for (const n of r.notes) notesByCode.set(n.wpCode, n);
+          const extraNotes = r.notes.filter((n) => !doneCodes.has(n.wpCode));
+
+          return (
+            <div key={r.id} className="report-project">
+              <div className="report-project-name">{r.name}<span className="tiny dim mono">{r.code}</span></div>
+              <ul className="report-list report-progress-list">
+                {r.doneThisWeek.map((x) => {
+                  const note = notesByCode.get(x.code);
+                  return (
+                    <li key={x.code}>
+                      <div className="report-item-main">
+                        <span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}
+                      </div>
+                      <div className="report-item-meta">
+                        负责人 {x.owner ?? "—"} · 完成于 {x.completedAt ? fmtMD(x.completedAt) : "—"}
+                      </div>
+                      {note ? (
+                        <blockquote className="report-quote">
+                          “{stripImages(note.body)}”<span>—— {note.authorName} · {fmtMD(note.createdAt)}</span>
+                        </blockquote>
+                      ) : null}
+                    </li>
+                  );
+                })}
+                {extraNotes.map((n) => (
+                  <li key={`n-${n.wpCode}-${n.createdAt.toISOString()}`}>
+                    <div className="report-item-main">
+                      <span className="mono tiny dim">{n.parentCode ? `${n.parentCode} › ` : ""}{n.wpCode}</span> {n.wpSubject}
+                    </div>
+                    <div className="report-item-meta">
+                      负责人 {n.owner ?? "—"} · {n.completedAt ? `完成于 ${fmtMD(n.completedAt)}` : `未完成 · 当前状态 ${n.statusName}`}
+                    </div>
+                    <blockquote className="report-quote">
+                      “{stripImages(n.body)}”<span>—— {n.authorName} · {fmtMD(n.createdAt)}</span>
+                    </blockquote>
                   </li>
                 ))}
               </ul>
-            ) : null}
-            {r.notes.length > 0 ? (() => {
-              const n = r.notes[r.notes.length - 1];
-              return (
-                <>
-                  <div className="report-note-wp">
-                    <span className="mono tiny dim">{n.parentCode ? `${n.parentCode} › ` : ""}{n.wpCode}</span>
-                    <span className="sm">{n.wpSubject}</span>
-                  </div>
-                  <blockquote className="report-quote">
-                    “{stripImages(n.body)}”<span>—— {n.authorName}</span>
-                  </blockquote>
-                </>
-              );
-            })() : null}
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </section>
 
       <div className="report-two-col">

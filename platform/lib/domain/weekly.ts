@@ -23,7 +23,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" }, completedAt: { gte: weekStart, lt: weekEnd } },
       orderBy: { completedAt: "asc" },
-      select: { code: true, subject: true, dueDate: true, completedAt: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } }, take: 200,
+      select: { code: true, subject: true, dueDate: true, completedAt: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } }, assignee: { select: { user: { select: { name: true } } } } }, take: 200,
     }),
     prisma.workPackage.findMany({
       where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: weekStart, lt: weekEnd }, status: { code: { not: "done" } } },
@@ -56,7 +56,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
       take: 60,
       select: {
         id: true, body: true, createdAt: true, authorId: true,
-        wp: { select: { code: true, subject: true, parent: { select: { code: true, subject: true } } } },
+        wp: { select: { code: true, subject: true, completedAt: true, status: { select: { name: true } }, assignee: { select: { user: { select: { name: true } } } }, parent: { select: { code: true, subject: true } } } },
       },
     }),
   ]);
@@ -73,6 +73,9 @@ export async function buildWeekly(projectId: number, now = new Date()) {
     parentCode: n.wp?.parent?.code ?? null,
     parentSubject: n.wp?.parent?.subject ?? null,
     authorName: noteName.get(n.authorId) ?? "—",
+    owner: n.wp?.assignee?.user.name ?? null,
+    completedAt: n.wp?.completedAt ?? null,
+    statusName: n.wp?.status.name ?? "—",
     createdAt: n.createdAt,
     body: n.body,
   }));

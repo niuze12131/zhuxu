@@ -9,12 +9,12 @@ export type WeeklySummary = {
   done: number;
   percent: number;
   overdue: number;
-  doneThisWeek: { code: string; subject: string; type: string; parentCode: string | null; completedAt: Date | null; dueDate: Date | null }[];
+  doneThisWeek: { code: string; subject: string; type: string; parentCode: string | null; completedAt: Date | null; dueDate: Date | null; owner: string | null }[];
   dueNextWeek: number;
   dueNextWeekItems: { code: string; subject: string; dueDate: Date | null; type: string; parentCode: string | null }[];
   risks: number;
   blocked: number;
-  notes: { authorName: string; wpCode: string; wpSubject: string; parentCode: string | null; body: string; createdAt: Date }[];
+  notes: { authorName: string; wpCode: string; wpSubject: string; parentCode: string | null; body: string; createdAt: Date; owner: string | null; completedAt: Date | null; statusName: string }[];
   notificationWaiting: number;
 };
 
@@ -32,12 +32,12 @@ export async function weeklySummary(projectIds: number[]): Promise<WeeklySummary
         done: w.done,
         percent: w.percent,
         overdue: w.overdue,
-        doneThisWeek: w.doneThisWeek.map((x) => ({ code: x.code, subject: x.subject, type: x.type.name, parentCode: x.parent?.code ?? null, completedAt: x.completedAt, dueDate: x.dueDate })),
+        doneThisWeek: w.doneThisWeek.map((x) => ({ code: x.code, subject: x.subject, type: x.type.name, parentCode: x.parent?.code ?? null, completedAt: x.completedAt, dueDate: x.dueDate, owner: x.assignee?.user.name ?? null })),
         dueNextWeek: w.dueNextWeek.length,
         dueNextWeekItems: w.dueNextWeek.map((x) => ({ code: x.code, subject: x.subject, dueDate: x.dueDate, type: x.type.name, parentCode: x.parent?.code ?? null })),
         risks: w.risks.length,
         blocked: w.blocked.length,
-        notes: w.notes.slice(-2).map((n) => ({ authorName: n.authorName, wpCode: n.wpCode, wpSubject: n.wpSubject, parentCode: n.parentCode, body: n.body, createdAt: n.createdAt })),
+        notes: w.notes.slice(-2).map((n) => ({ authorName: n.authorName, wpCode: n.wpCode, wpSubject: n.wpSubject, parentCode: n.parentCode, body: n.body, createdAt: n.createdAt, owner: n.owner, completedAt: n.completedAt, statusName: n.statusName })),
         notificationWaiting: w.reminders.week + w.reminders.today,
       };
     }),

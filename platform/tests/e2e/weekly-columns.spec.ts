@@ -42,6 +42,7 @@ test.describe("周报", () => {
     await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText(parentCode);
     await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText("E2E 周报子任务");
     await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText("完成于");
+    await expect(page.locator(".card").filter({ hasText: "本周完成与到期" })).toContainText("负责人");
   });
 
   test("生成周报快照写入文档库", async ({ page }) => {
@@ -111,6 +112,8 @@ test.describe("周报汇总", () => {
     for (let i = 1; i <= 5; i++) {
       await expect(progress).toContainText(`E2E 批量完成-${i}`);
     }
+    await expect(progress).toContainText("负责人");
+    await expect(progress).toContainText("完成于");
   });
 
   test("全部项目周报一览可按项目切换查看", async ({ page }) => {

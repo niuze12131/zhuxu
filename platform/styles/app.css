@@ -3243,3 +3243,9 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .pdf-mode .report-title { font-size: 24px; }
 .pdf-mode .report-table { font-size: 11px; }
 .pdf-mode .report-actions, .pdf-mode .page-actions, .pdf-mode .no-print { display: none !important; }
+
+/* 周报：进展条目负责人/完成时间 */
+.report-progress-list li { padding: 4px 0 8px; border-bottom: 1px dashed var(--line-3); }
+.report-progress-list li:last-child { border-bottom: 0; }
+.report-item-main { font-size: 12.5px; line-height: 1.7; color: var(--text); }
+.report-item-meta { font-size: 10.5px; color: var(--text-4); margin-top: 1px; }

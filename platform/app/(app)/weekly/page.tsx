@@ -43,6 +43,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
                     <span className="tiny dim">{x.type.name}</span>{" "}
                     <span className="mono dim">{wpPath(x)}</span> {x.subject}
                     <span className="tiny dim">
+                      {" · "}负责人 {x.assignee?.user.name ?? "—"}
                       {" · "}完成于 {x.completedAt ? fmtMD(x.completedAt) : "—"}
                       {x.dueDate ? ` · 截止 ${fmtMD(x.dueDate)}` : ""}
                       {late > 0 ? ` · 逾期 ${late} 天完成` : ""}
