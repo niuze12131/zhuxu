@@ -57,7 +57,7 @@ export default async function GanttPage({ searchParams }: { searchParams: Promis
           <div style={{ padding: "8px 12px", fontSize: 11, color: "var(--text-3)" }}>{scope === "reg" ? "登记事项" : "工作包"}</div>
           <div style={{ position: "relative", height: 28 }}>
             {months.map((m) => (
-              <span key={m.label} style={{ position: "absolute", left: `${m.left}%`, width: `${m.width}%`, fontSize: 11, color: "var(--text-3)", padding: "6px 8px", borderLeft: "1px solid var(--line-3)" }}>{m.label}</span>
+              <span key={m.label} data-month={m.label} style={{ position: "absolute", left: `${m.left}%`, width: `${m.width}%`, fontSize: 11, color: "var(--text-3)", padding: "6px 8px", borderLeft: "1px solid var(--line-3)" }}>{m.label}</span>
             ))}
           </div>
         </div>

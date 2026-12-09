@@ -1,8 +1,34 @@
 import { prisma } from "@/lib/db";
 
 const DAY = 86400000;
-const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
-export const dayIndex = (start: Date, d: Date) => Math.floor((startOfDay(d).getTime() - startOfDay(start).getTime()) / DAY) + 1;
+const CN_OFFSET = 8 * 3600_000; // 东八区
+/** 东八区日历日序号（忽略服务器时区） */
+const cnDay = (d: Date) => Math.floor((d.getTime() + CN_OFFSET) / DAY);
+export const dayIndex = (start: Date, d: Date) => cnDay(d) - cnDay(start) + 1;
+
+/** 按东八区日历生成月份刻度；与项目起止日取交集，首月不会出现负区间导致标签重叠 */
+export function buildMonthScale(start: Date, due: Date, totalDays: number) {
+  const startDayNum = cnDay(start);
+  const dueDayNum = cnDay(due);
+  const sd = new Date(start.getTime() + CN_OFFSET);
+  let y = sd.getUTCFullYear();
+  let m = sd.getUTCMonth();
+
+  const months: { label: string; left: number; width: number }[] = [];
+  for (let guard = 0; guard < 120; guard++) {
+    const monthStartNum = Math.floor(Date.UTC(y, m, 1) / DAY);
+    if (monthStartNum > dueDayNum) break;
+    const nextMonthNum = Math.floor(Date.UTC(y, m + 1, 1) / DAY);
+    const left = Math.max(0, monthStartNum - startDayNum);
+    const right = Math.min(totalDays, nextMonthNum - startDayNum);
+    if (right > left) {
+      months.push({ label: `${m + 1}月`, left: (left / totalDays) * 100, width: ((right - left) / totalDays) * 100 });
+    }
+    m += 1;
+    if (m > 11) { m = 0; y += 1; }
+  }
+  return months;
+}
 
 export type GanttRow = {
   id: string;
@@ -70,17 +96,8 @@ export async function ganttData(projectId: number) {
     reg.push({ id: `r${r.id}`, code: r.code, title: r.title, start: r.createdAt, due: r.expectAt!, progress: 0, kind: r.kind === "requirement" ? "req" : "bug", href: `/reqbug/${r.id}` });
   }
 
-  // 月份刻度
-  const months: { label: string; left: number; width: number }[] = [];
-  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
-  while (cursor <= project.dueDate) {
-    const mStart = new Date(cursor);
-    const mEnd = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
-    const left = Math.max(0, Math.floor((mStart.getTime() - startOfDay(start).getTime()) / DAY));
-    const width = Math.floor((mEnd.getTime() - mStart.getTime()) / DAY);
-    months.push({ label: `${mStart.getMonth() + 1}月`, left: (left / totalDays) * 100, width: (width / totalDays) * 100 });
-    cursor.setMonth(cursor.getMonth() + 1);
-  }
+  // 月份刻度（按东八区日历）
+  const months = buildMonthScale(start, project.dueDate, totalDays);
 
   const todayIndex = dayIndex(start, new Date());
   const todayLeft = todayIndex >= 1 && todayIndex <= totalDays ? ((todayIndex - 1) / totalDays) * 100 : null;

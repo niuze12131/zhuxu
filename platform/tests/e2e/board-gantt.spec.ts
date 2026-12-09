@@ -41,6 +41,22 @@ test.describe("时间线", () => {
     await expect(page.getByText("8月")).toBeVisible();
   });
 
+  test("月份刻度按东八区显示且不重叠", async ({ page }) => {
+    await login(page);
+    await page.waitForTimeout(1000);
+    await page.locator(".switch-btn").click();
+    await page.getByRole("menuitem", { name: /园区能耗监测二期/ }).click();
+    await expect(page.locator(".switch-name")).toContainText("园区能耗监测二期");
+    await page.goto("/gantt");
+
+    const labels = page.locator("[data-month]");
+    await expect(labels.first()).toHaveText("12月");
+    const boxes = await labels.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    expect(boxes.length).toBeGreaterThanOrEqual(6);
+    const xs = boxes.map((b) => Math.round(b.x));
+    expect(new Set(xs).size).toBe(xs.length);
+  });
+
   test("登记事项视图只显示台账区间条", async ({ page }) => {
     await login(page);
     await page.goto("/gantt?scope=reg");
