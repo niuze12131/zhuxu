@@ -226,9 +226,13 @@ export async function deleteTimeEntry(formData: FormData): Promise<void> {
 
 export type NoteState = { ok?: boolean; error?: string };
 
+const NOTE_TEXT_MAX = 1000;
+const stripNoteImages = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
+
 const noteSchema = z.object({
   wpId: z.coerce.number().int().positive(),
-  body: z.string().trim().min(2, "备注至少 2 个字").max(500, "备注最多 500 字"),
+  body: z.string().trim().min(2, "备注至少 2 个字").max(20000, "备注内容过长")
+    .refine((v) => stripNoteImages(v).length <= NOTE_TEXT_MAX, { message: `备注最多 ${NOTE_TEXT_MAX} 字` }),
 });
 
 export async function addWpNote(_prev: NoteState, formData: FormData): Promise<NoteState> {
@@ -293,6 +297,7 @@ export async function deleteWpNote(formData: FormData): Promise<void> {
 export type NoteImageState = { url?: string; error?: string };
 
 const NOTE_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+const NOTE_IMAGE_MAX_SIZE = 10 * 1024 * 1024;
 
 export async function uploadNoteImage(formData: FormData): Promise<NoteImageState> {
   const user = await getSessionUser();
@@ -301,7 +306,7 @@ export async function uploadNoteImage(formData: FormData): Promise<NoteImageStat
   const wpId = Number(formData.get("wpId"));
   const file = asFile(formData.get("file"));
   if (!wpId || !file || file.size === 0) return { error: "请选择图片" };
-  if (file.size > MAX_SIZE) return { error: "图片不能超过 5MB" };
+  if (file.size > NOTE_IMAGE_MAX_SIZE) return { error: "图片不能超过 10MB" };
   if (!NOTE_IMAGE_TYPES.has(file.type)) return { error: "仅支持 PNG / JPG / WebP / GIF" };
 
   const wp = await prisma.workPackage.findUnique({ where: { id: wpId }, select: { projectId: true, code: true } });

@@ -111,3 +111,28 @@ test.describe("备注顺序", () => {
     expect(second).toBeGreaterThan(first);
   });
 });
+
+test.describe("备注限制", () => {
+  test("备注最多 1000 字，超过会被拒绝", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/5");
+    const ta = page.locator('textarea[name="body"]').first();
+    await ta.fill("字".repeat(1001));
+    await page.getByRole("button", { name: "添加备注" }).click();
+    await expect(page.locator(".state-error")).toContainText("备注最多 1000 字", { timeout: 8_000 });
+
+    await ta.fill("字".repeat(1000));
+    await page.getByRole("button", { name: "添加备注" }).click();
+    await expect(page.locator(".note-item").filter({ hasText: "字".repeat(1000) })).toBeVisible({ timeout: 8_000 });
+  });
+
+  test("备注图片上限 10MB（6MB 图片可上传）", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/5");
+    const ta = page.locator('textarea[name="body"]').first();
+    const big = Buffer.alloc(6 * 1024 * 1024, 7);
+    await page.setInputFiles("input[data-note-image]", { name: "big.png", mimeType: "image/png", buffer: big });
+    await expect(ta).toHaveValue(/\/api\/attachments\/\d+\?inline=1/, { timeout: 30_000 });
+    await expect(page.getByText(/单张 ≤ 10MB/)).toBeVisible();
+  });
+});

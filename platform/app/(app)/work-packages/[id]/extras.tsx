@@ -212,7 +212,7 @@ export function NotePanel({
               <button className="btn btn-ghost btn-sm" type="button" disabled={uploading} onClick={() => fileRef.current?.click()}>
                 {uploading ? "图片上传中…" : "插入图片"}
               </button>
-              <span className="tiny dim">支持粘贴 / 拖入 / 选择图片，单张 ≤ 5MB</span>
+              <span className="tiny dim">支持粘贴 / 拖入 / 选择图片，单张 ≤ 10MB · 备注 ≤ 1000 字</span>
             </div>
             {imgError ? <div className="state-error"><span>{imgError}</span></div> : null}
           </form>
