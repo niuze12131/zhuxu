@@ -96,6 +96,13 @@ test.describe("周报汇总", () => {
     expect(await rows.count()).toBeGreaterThanOrEqual(8);
     await expect(page.locator(".report-table")).toContainText("暂无工作包");
 
+    // 03 风险与问题、04 需要支持 上下排列，不并排
+    const risk = await page.locator(".report-h").filter({ hasText: "风险与问题" }).boundingBox();
+    const support = await page.locator(".report-h").filter({ hasText: "需要支持" }).boundingBox();
+    expect(risk && support).toBeTruthy();
+    expect(support!.y).toBeGreaterThan(risk!.y + 10);
+    expect(Math.abs(support!.x - risk!.x)).toBeLessThan(2);
+
     const first = rows.first();
     const name = (await first.locator("td").first().innerText()).split("\n")[0].trim();
     await first.getByRole("button", { name: /的周报/ }).click();

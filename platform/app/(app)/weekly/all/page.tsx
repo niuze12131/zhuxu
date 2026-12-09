@@ -80,7 +80,7 @@ export default async function WeeklyAllPage() {
           </div>
         </div>
         <div className="report-actions">
-          <ExportPdf target=".report-page" blocks=":scope > .report-head, :scope > .report-summary, :scope > .report-section, :scope > .report-two-col, :scope > .report-foot" filename={`weekly-summary-${new Date().toISOString().slice(0, 10)}.pdf`} />
+          <ExportPdf target=".report-page" blocks=":scope > .report-head, :scope > .report-summary, :scope > .report-section, :scope > .report-two-col > .report-section, :scope > .report-foot" filename={`weekly-summary-${new Date().toISOString().slice(0, 10)}.pdf`} />
           <Link className="btn btn-ghost btn-sm" href="/weekly">当前项目周报</Link>
         </div>
       </header>
