@@ -31,8 +31,9 @@ export async function buildWeekly(projectId: number, now = new Date()) {
       select: { code: true, subject: true, dueDate: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } },
     }),
     prisma.workPackage.findMany({
-      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: nextWeekEnd }, status: { code: { not: "done" } } },
-      orderBy: { dueDate: "asc" }, take: 100,
+      // 全部未完成的工作包（含以后到期、未排期）
+      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: { not: "done" } } },
+      orderBy: { dueDate: "asc" }, take: 200,
       select: { code: true, subject: true, dueDate: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } },
     }),
     prisma.workPackage.findMany({
@@ -61,10 +62,12 @@ export async function buildWeekly(projectId: number, now = new Date()) {
     }),
   ]);
 
-  const dueNextWeek = dueNextWeekRaw.map((x) => ({
-    ...x,
-    carried: Boolean(x.dueDate && x.dueDate.getTime() < nextWeekStart.getTime()),
-  }));
+  const timingOf = (due: Date | null) =>
+    !due ? "unscheduled" : due.getTime() < nextWeekStart.getTime() ? "carried" : due.getTime() < nextWeekEnd.getTime() ? "next" : "later";
+  const timingRank: Record<string, number> = { carried: 0, next: 1, later: 2, unscheduled: 3 };
+  const dueNextWeek = dueNextWeekRaw
+    .map((x) => ({ ...x, carried: timingOf(x.dueDate) === "carried", timing: timingOf(x.dueDate) }))
+    .sort((a, b) => (timingRank[a.timing] - timingRank[b.timing]) || ((a.dueDate?.getTime() ?? 0) - (b.dueDate?.getTime() ?? 0)) || a.code.localeCompare(b.code));
 
   const noteAuthorIds = [...new Set(weekNotes.map((n) => n.authorId))];
   const noteAuthors = noteAuthorIds.length

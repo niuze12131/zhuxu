@@ -229,16 +229,18 @@ export default async function WeeklyAllPage() {
       </div>
 
       <section className="report-section">
-        <div className="report-h-row"><span className="report-num">05</span><h2 className="report-h">下周重点（共 {totalNext} 项）</h2></div>
-        {projectsWithNext.length === 0 ? <p className="report-empty">下周暂无到期或未完成结转的工作包。</p> : projectsWithNext.map((r) => (
+        <div className="report-h-row"><span className="report-num">05</span><h2 className="report-h">下周重点（全部未完成，共 {totalNext} 项）</h2></div>
+        {projectsWithNext.length === 0 ? <p className="report-empty">当前没有未完成的工作包。</p> : projectsWithNext.map((r) => (
           <div key={r.id} className="report-next">
             <div className="report-next-name">{r.name}</div>
             <ul className="report-list">
               {r.dueNextWeekItems.map((x) => (
                 <li key={x.code}>
                   <span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}
-                  <span className="tiny dim"> · {fmtMD(x.dueDate)}</span>
-                  {x.carried ? <span className="badge badge-amber" style={{ marginLeft: 6 }}>结转</span> : null}
+                  <span className="tiny dim"> · {x.dueDate ? fmtMD(x.dueDate) : "未排期"}</span>
+                  {x.timing === "carried" ? <span className="badge badge-amber" style={{ marginLeft: 6 }}>结转</span> : null}
+                  {x.timing === "later" ? <span className="badge badge-outline" style={{ marginLeft: 6 }}>后续</span> : null}
+                  {x.timing === "unscheduled" ? <span className="badge badge-gray" style={{ marginLeft: 6 }}>未排期</span> : null}
                 </li>
               ))}
             </ul>

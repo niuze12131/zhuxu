@@ -140,7 +140,7 @@ test.describe("周报汇总", () => {
     await expect(page.locator(".report-quote span")).toHaveCount(0);
   });
 
-  test("逾期未完成的工作包结转进下周重点", async ({ page }) => {
+  test("所有未完成工作包都进入下周重点（逾期/未来/未排期）", async ({ page }) => {
     await login(page);
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 逾期结转任务");
@@ -149,15 +149,37 @@ test.describe("周报汇总", () => {
     await page.getByRole("button", { name: "创建", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
 
+    // 以后到期的
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 未来任务");
+    await page.fill('input[name="startDate"]', "2027-06-01");
+    await page.fill('input[name="dueDate"]', "2027-06-02");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+
+    // 未排期的
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 未排期任务");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+
     await page.goto("/weekly");
     const next = page.locator(".card").filter({ hasText: "下周计划" });
     await expect(next).toContainText("E2E 逾期结转任务");
     await expect(next).toContainText("结转");
+    await expect(next).toContainText("E2E 未来任务");
+    await expect(next).toContainText("后续");
+    await expect(next).toContainText("E2E 未排期任务");
+    await expect(next).toContainText("未排期");
 
     await page.goto("/weekly/all");
     const reportNext = page.locator(".report-section").filter({ hasText: "下周重点" });
     await expect(reportNext).toContainText("E2E 逾期结转任务");
     await expect(reportNext).toContainText("结转");
+    await expect(reportNext).toContainText("E2E 未来任务");
+    await expect(reportNext).toContainText("后续");
+    await expect(reportNext).toContainText("E2E 未排期任务");
+    await expect(reportNext).toContainText("未排期");
   });
 
   test("全部项目周报一览可按项目切换查看", async ({ page }) => {

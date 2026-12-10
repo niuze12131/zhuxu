@@ -103,18 +103,20 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       ) : <p className="sm dim">本周还没有进展备注。</p>,
     },
     {
-      title: "四、下周计划（含未完成结转）",
+      title: "四、下周计划（全部未完成项）",
       body: w.dueNextWeek.length ? (
         <ul className="sm" style={{ lineHeight: 1.9 }}>
           {w.dueNextWeek.map((x) => (
             <li key={x.code}>
               <span className="tiny dim">{x.type.name}</span>{" "}
-              <span className="mono dim">{wpPath(x)}</span> {x.subject}（{fmtMD(x.dueDate)}）
-              {x.carried ? <span className="badge badge-amber" style={{ marginLeft: 6 }}>结转</span> : null}
+              <span className="mono dim">{wpPath(x)}</span> {x.subject}（{x.dueDate ? fmtMD(x.dueDate) : "未排期"}）
+              {x.timing === "carried" ? <span className="badge badge-amber" style={{ marginLeft: 6 }}>结转</span> : null}
+              {x.timing === "later" ? <span className="badge badge-outline" style={{ marginLeft: 6 }}>后续</span> : null}
+              {x.timing === "unscheduled" ? <span className="badge badge-gray" style={{ marginLeft: 6 }}>未排期</span> : null}
             </li>
           ))}
         </ul>
-      ) : <p className="sm dim">下周无到期或未完成结转的工作包。</p>,
+      ) : <p className="sm dim">当前没有未完成的工作包。</p>,
     },
     {
       title: "五、风险与问题",

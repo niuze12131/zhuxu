@@ -11,7 +11,7 @@ export async function buildWeeklyReport(projectId: number): Promise<WeeklyReport
     `项目：${w.project.name}（${w.project.code}）`,
     `完成率：${w.percent}%（${w.done}/${w.total}），逾期 ${w.overdue} 条`,
     `本周完成：${w.doneThisWeek.map((x) => `${x.parent ? `${x.parent.code} › ` : ""}${x.code} ${x.subject}`).join("；") || "无"}`,
-    `下周重点（含未完成结转）：${w.dueNextWeek.map((x) => `${x.parent ? `${x.parent.code} › ` : ""}${x.code} ${x.subject}（${fmtMD(x.dueDate)}）`).join("；") || "无"}`,
+    `下周重点（全部未完成）：${w.dueNextWeek.map((x) => `${x.parent ? `${x.parent.code} › ` : ""}${x.code} ${x.subject}（${fmtMD(x.dueDate)}）`).join("；") || "无"}`,
     `风险：${w.risks.map((r) => r.wp.subject).join("；") || "无"}`,
     `需支持：${w.blocked.map((x) => `${x.code} ${x.subject}`).join("；") || "无"}`,
     `偏差：${w.deviations.map((d) => `${d.code} ${d.days > 0 ? "+" : ""}${d.days} 天`).join("；") || "无"}`,
