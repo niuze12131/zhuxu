@@ -183,7 +183,7 @@ export default async function WeeklyAllPage() {
                       </div>
                       {notes.map((n) => (
                         <blockquote key={n.createdAt.toISOString()} className="report-quote">
-                          “{stripImages(n.body)}”<span>—— {n.authorName} · {fmtMD(n.createdAt)}</span>
+                          “{stripImages(n.body)}”
                         </blockquote>
                       ))}
                     </li>

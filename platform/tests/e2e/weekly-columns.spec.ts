@@ -136,6 +136,8 @@ test.describe("周报汇总", () => {
     await expect(items.first()).toContainText("E2E 合并备注-第二条");
     const text = await items.first().innerText();
     expect((text.match(/负责人/g) ?? []).length).toBe(1);
+    expect(text).not.toContain("——");
+    await expect(page.locator(".report-quote span")).toHaveCount(0);
   });
 
   test("全部项目周报一览可按项目切换查看", async ({ page }) => {

@@ -94,8 +94,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
               </div>
               {g.notes.map((n) => (
                 <div key={n.id} className="week-note-item">
-                  <div className="tiny" style={{ color: "var(--text-2)", marginTop: 4, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{stripImages(n.body)}</div>
-                  <div className="tiny dim">{n.authorName} · {fmtMD(n.createdAt)}</div>
+                  <div className="tiny" style={{ color: "var(--text-2)", lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{stripImages(n.body)}</div>
                 </div>
               ))}
             </div>
