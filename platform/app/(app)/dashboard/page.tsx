@@ -124,18 +124,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <section className="xmas-banner">
-        <img className="xh-deco xh-holly" src="/christmas/hq/holly.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-tree" src="/christmas/hq/tree.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-bells" src="/christmas/hq/bells.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-stockings" src="/christmas/hq/stockings.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-orn1" src="/christmas/hq/ornament-red.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-orn2" src="/christmas/hq/ornament-green.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-ring" src="/christmas/hq/wreath.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-bell-left" src="/christmas/hq/bells.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-bell-right" src="/christmas/hq/bells.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-center-tree" src="/christmas/hq/tree.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-center-gifts" src="/christmas/hq/gifts.svg" alt="" aria-hidden />
         <img className="xh-deco xh-snow1" src="/christmas/hq/snow6.svg" alt="" aria-hidden />
         <img className="xh-deco xh-snow2" src="/christmas/hq/snow6.svg" alt="" aria-hidden />
         <div className="xmas-banner-copy">
           <span className="xmas-kicker">MERRY CHRISTMAS</span>
           <h2>圣诞快乐</h2>
-          <p>愿每个里程碑都如期点亮，愿这一年的收尾顺利漂亮。</p>
         </div>
       </section>
 
