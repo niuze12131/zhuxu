@@ -2,7 +2,6 @@
 
 | 文件 | 来源 | 许可 |
 |---|---|---|
-| `scene-dark.svg`, `scene-light.svg` | [unDraw](https://undraw.co/)「Christmas tree」插画，按主题色重新着色 | unDraw license：可免费用于个人与商业项目，无需署名；不可将插画本身作为素材再分发 |
-| `snowflake.svg`, `snowflake-soft.svg`, `lights-red.svg` | [Material Design Icons](https://github.com/Templarian/MaterialDesign) via [Iconify](https://iconify.design/) (`mdi:*`) | Apache License 2.0 |
+| `hq/*.svg`（圣诞树、花环、铃铛、冬青、彩球、圣诞帽、圣诞袜、雪花、灯串、花环横幅） | [ChristmasHQ Free Holiday Icons](https://christmashq.com/designs/clip-art/)（Christmas HQ × Maverick Studio） | Christmas HQ Original Designs License：可用于商业网站/产品，无需署名（推荐署名）；不得将素材本身作为主要卖点再分发。使用说明见 https://christmashq.com/designs/license/ |
 
-`lights-red.svg` only replaces `currentColor` with the theme red; icon shapes unchanged.
+本项目的圣诞皮肤仅在界面装饰中使用上述素材，素材不构成产品主要内容；保留此说明作为来源与署名。

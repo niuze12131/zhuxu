@@ -37,7 +37,7 @@ test.describe("账号设置", () => {
     await expect(page.locator("html")).toHaveAttribute("data-skin", "christmas");
     await page.goto("/dashboard");
     await expect(page.locator(".xmas-banner")).toBeVisible();
-    await expect(page.locator(".xmas-scene")).toBeVisible();
+    await expect(page.locator(".xh-deco").first()).toBeVisible();
     await page.goto("/account?tab=appearance");
 
     // 恢复默认

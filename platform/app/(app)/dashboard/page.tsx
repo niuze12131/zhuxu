@@ -124,12 +124,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <section className="xmas-banner">
+        <img className="xh-deco xh-holly" src="/christmas/hq/holly.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-tree" src="/christmas/hq/tree.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-bells" src="/christmas/hq/bells.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-snow1" src="/christmas/hq/snow6.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-snow2" src="/christmas/hq/snow6.svg" alt="" aria-hidden />
         <div className="xmas-banner-copy">
           <span className="xmas-kicker">MERRY CHRISTMAS</span>
-          <h2>圣诞快乐，愿每个里程碑都如期点亮</h2>
-          <p>把本周的待办收个尾，给这一年的项目一个漂亮的收口。</p>
+          <h2>圣诞快乐</h2>
+          <p>愿每个里程碑都如期点亮，愿这一年的收尾顺利漂亮。</p>
         </div>
-        <img className="xmas-scene" src="/christmas/scene-dark.svg" alt="" />
       </section>
 
       <div className="kpi-grid-5 mb-3">

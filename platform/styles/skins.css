@@ -1283,221 +1283,236 @@ html[data-skin="pixel"] #page-gantt .bar > i {
 }
 
 /* ==========================================================================
-   圣诞 · 松林红金
+   圣诞 · 红绿经典（松绿 + 圣诞红 + 奶油白）
    ========================================================================== */
 html[data-skin="christmas"] {
-  --shell-bg: linear-gradient(180deg, #0b271d, #103528 55%, #0a231a);
-  --shell-line: transparent;
-  --shell-text: #d8e6dc;
-  --shell-text-dim: #7fa18f;
+  --shell-bg: #0c3b2a;
+  --shell-line: #082e20;
+  --shell-text: #d9e8df;
+  --shell-text-dim: #84a393;
   --shell-hover: rgba(255, 255, 255, 0.07);
-  --shell-active-bg: linear-gradient(120deg, #a52a2f, #7e1d22);
-  --shell-active-text: #fff8ee;
+  --shell-active-bg: #b3282f;
+  --shell-active-text: #fff8ef;
   --shell-active-bar: #e0b45a;
-  --shell-active-icon: #f2dca8;
-  --shell-brand-bg: linear-gradient(140deg, #c0392b, #8d1f24);
-  --shell-brand-fg: #fff6ea;
+  --shell-active-icon: #f4d9a0;
+  --shell-brand-bg: linear-gradient(140deg, #c0392b, #8f1f24);
+  --shell-brand-fg: #fff7ea;
   --shell-title: #fff7ea;
   --shell-sub: #86a897;
-  --shell-switch-bg: rgba(255, 255, 255, 0.08);
-  --shell-switch-line: rgba(255, 255, 255, 0.14);
-  --shell-switch-text: #f4ecdc;
+  --shell-switch-bg: #124a35;
+  --shell-switch-line: #1c5a42;
+  --shell-switch-text: #eef5ef;
   --shell-switch-dot: #e0b45a;
-  --topbar-bg: rgba(255, 250, 240, 0.9);
-  --topbar-line: #e6d8c2;
+  --topbar-bg: #8f1f24;
+  --topbar-line: #6f151a;
 
-  --c-done: #2f6b4f; --c-done-2: #4e8f6f; --c-doing: #cfe3d6;
-  --c-phase: #a52a2f; --c-phase-2: #c95a5a; --c-todo-bg: #f2ebdc;
-  --c-todo-line: #e4d7c2; --c-baseline: #d9c9ad;
-  --c-milestone: #c8a24a; --c-milestone-2: #ddbf74; --c-late: #a52a2f; --c-late-2: #8d2227;
-  --c-info: #3c6e5a; --c-muted: #8b978d; --c-violet: #7b5a4e;
+  --c-done: #2f6b4f; --c-done-2: #4e8f6f; --c-doing: #e0b45a;
+  --c-phase: #b3282f; --c-phase-2: #d06a63; --c-todo-bg: #f4eadb;
+  --c-todo-line: #e8d9c4; --c-baseline: #d8c3a4;
+  --c-milestone: #c99a3d; --c-milestone-2: #e0b45a; --c-late: #b3282f; --c-late-2: #8f1f24;
+  --c-info: #2f5f7a; --c-muted: #8b978d; --c-violet: #6d4a63;
 
-  --canvas: #f7f3e9;
-  --canvas-2: #efe8d9;
-  --paper: #fffdf7;
-  --paper-2: #fbf7ef;
+  --canvas: #faf3e7;
+  --canvas-2: #f2e6d2;
+  --paper: #fffdf8;
+  --paper-2: #fbf6ec;
 
-  --line: #e3d8c4;
-  --line-2: #eee4d3;
-  --line-3: #f6efe2;
+  --line: #e7d8c2;
+  --line-2: #f0e4d1;
+  --line-3: #f8f0e2;
 
-  --text: #1d2a23;
-  --text-2: #4f5c53;
-  --text-3: #819087;
-  --text-4: #a7b3a9;
+  --text: #16362b;
+  --text-2: #4f6358;
+  --text-3: #87968c;
+  --text-4: #b0b9b0;
 
-  --brand: #a52a2f;
-  --brand-600: #8d2227;
-  --brand-700: #6f1a1f;
-  --brand-50: #fbeceb;
-  --brand-100: #f5d7d5;
-  --brand-line: #e9bbb8;
+  --brand: #b3282f;
+  --brand-600: #9a2027;
+  --brand-700: #7d1a20;
+  --brand-50: #fbe9e8;
+  --brand-100: #f6d3d1;
+  --brand-line: #edb8b4;
 
   --amber: #a8791f;
   --amber-600: #8f6518;
   --amber-50: #faf2dd;
   --amber-line: #ecd9ad;
 
-  --green: #2f6b4f;
-  --green-50: #e8f1ea;
+  --green: #245c46;
+  --green-50: #e7f0ea;
+
+  --blue: #2f5f7a;
+  --blue-50: #e8eff4;
+  --blue-line: #cbdbe5;
+
+  --violet: #6d4a63;
+  --violet-50: #f2eaf0;
 }
 
 html[data-skin="christmas"] body {
   background:
-    url("/christmas/snowflake-soft.svg") 0 0 / 160px 160px repeat,
-    radial-gradient(720px 420px at 8% -8%, rgba(47, 107, 79, 0.1) 0%, transparent 62%),
-    radial-gradient(680px 420px at 96% 2%, rgba(165, 42, 47, 0.08) 0%, transparent 60%),
-    radial-gradient(620px 380px at 50% 106%, rgba(200, 162, 74, 0.12) 0%, transparent 62%),
-    #f7f3e9;
+    radial-gradient(760px 460px at 8% -8%, rgba(12, 59, 42, 0.08), transparent 62%),
+    radial-gradient(720px 440px at 96% 4%, rgba(179, 40, 47, 0.08), transparent 60%),
+    #faf3e7;
   background-attachment: fixed;
 }
 
-/* 飘雪 */
+/* 动态飘雪（轻量、只在最上层，不拦截交互） */
 html[data-skin="christmas"] body::after {
   content: "";
   position: fixed;
   inset: -12% 0 0;
-  z-index: 15;
+  z-index: 0;
   pointer-events: none;
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.85) 1.1px, transparent 1.8px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.65) 1.4px, transparent 2px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0.9px, transparent 1.5px);
-  background-size: 210px 210px, 330px 330px, 460px 460px;
-  background-position: 0 0, 40px 80px, 120px 30px;
-  opacity: 0.55;
-  animation: zx-snow 32s linear infinite;
+  background-image: url("/christmas/hq/snow6.svg"), url("/christmas/hq/snow6.svg"), url("/christmas/hq/snow6.svg");
+  background-size: 180px 180px, 260px 260px, 130px 130px;
+  background-position: 20px -120px, 140px -260px, 280px -60px;
+  background-repeat: repeat;
+  opacity: 0.1;
+  animation: zx-xmas-snow 26s linear infinite;
 }
-@keyframes zx-snow {
-  from { transform: translateY(-6%); }
-  to { transform: translateY(6%); }
+@keyframes zx-xmas-snow {
+  from { background-position: 20px -120px, 140px -260px, 280px -60px; }
+  to { background-position: 60px 1080px, 80px 900px, 340px 1200px; }
 }
-
-/* 顶部小彩灯 */
-html[data-skin="christmas"] .topbar { position: sticky; }
-html[data-skin="christmas"] .topbar::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: -2px;
-  height: 3px;
-  background: repeating-linear-gradient(90deg, #a52a2f 0 7px, transparent 7px 9px, #c8a24a 9px 16px, transparent 16px 18px);
-  opacity: 0.55;
-}
-
-html[data-skin="christmas"] .sidebar {
-  background: linear-gradient(180deg, #0b271d, #103528 55%, #0a231a);
-  box-shadow: 8px 0 40px -26px rgba(11, 39, 29, 0.9);
-}
-html[data-skin="christmas"] .nav-item.is-active {
-  background: linear-gradient(120deg, #a52a2f, #7e1d22);
-  color: #fff8ee;
-  box-shadow: 0 6px 18px -10px rgba(165, 42, 47, 0.8);
-}
-html[data-skin="christmas"] .brand-mark {
-  background: linear-gradient(140deg, #c0392b, #8d1f24);
-  box-shadow: 0 8px 20px -8px rgba(165, 42, 47, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-}
-html[data-skin="christmas"] .card { border-color: color-mix(in srgb, var(--line) 82%, #c8a24a); }
-html[data-skin="christmas"] .btn-primary { background: var(--brand); }
-html[data-skin="christmas"] .btn-primary:hover { background: var(--brand-600); }
-html[data-skin="christmas"] .page-title::before,
-html[data-skin="christmas"] .report-title::before { background: var(--brand); }
-
 @media (prefers-reduced-motion: reduce) {
   html[data-skin="christmas"] body::after { animation: none; }
 }
 
-/* 圣诞素材装饰 */
+/* 顶栏：深红 */
+html[data-skin="christmas"] .app { position: relative; z-index: 1; }
+html[data-skin="christmas"] .topbar { color: #f8efe0; }
+html[data-skin="christmas"] .topbar .icon-btn,
+html[data-skin="christmas"] .topbar .btn-ghost { color: #f0dcc2; border-color: rgba(255, 247, 234, 0.28); }
+html[data-skin="christmas"] .topbar .icon-btn:hover,
+html[data-skin="christmas"] .topbar .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+html[data-skin="christmas"] .search { background: rgba(255, 247, 234, 0.1); border-color: rgba(255, 247, 234, 0.24); color: #e9d7bd; }
+html[data-skin="christmas"] .search input { color: #fff7ea; }
+html[data-skin="christmas"] .search input::placeholder { color: #cfb9a4; }
+html[data-skin="christmas"] .search:focus-within { background: rgba(255, 247, 234, 0.16); border-color: rgba(255, 247, 234, 0.45); box-shadow: 0 0 0 3px rgba(224, 180, 90, 0.18); }
 
-html[data-skin="christmas"] .topbar::after {
-  height: 14px;
-  bottom: -7px;
-  background: url("/christmas/lights-red.svg") repeat-x center / auto 14px;
-  opacity: 0.45;
+/* 侧栏：松绿 + 花环 */
+html[data-skin="christmas"] .sidebar { background: #0c3b2a; border-right: 1px solid #082e20; }
+html[data-skin="christmas"] .nav-item.is-active {
+  background: #b3282f;
+  color: #fff8ef;
+  box-shadow: 0 6px 18px -10px rgba(179, 40, 47, 0.8);
+}
+html[data-skin="christmas"] .brand-mark {
+  background: linear-gradient(140deg, #c0392b, #8f1f24);
+  box-shadow: 0 8px 20px -8px rgba(179, 40, 47, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 html[data-skin="christmas"] .sidebar::after {
   content: "";
   position: absolute;
-  right: -22px;
-  bottom: 58px;
-  width: 160px;
-  height: 160px;
+  right: -16px;
+  bottom: 50px;
+  width: 152px;
+  height: 152px;
   pointer-events: none;
-  background: url("/christmas/scene-dark.svg") center bottom / contain no-repeat;
-  opacity: 0.16;
+  background: url("/christmas/hq/wreath.svg") center / contain no-repeat;
+  opacity: 0.92;
 }
-html[data-skin="christmas"] .sidebar { position: sticky; overflow: hidden; }
 
+/* 标题：衬线 + 冬青 */
+html[data-skin="christmas"] .page-title,
+html[data-skin="christmas"] .report-title,
+html[data-skin="christmas"] .auth2-head h1,
+html[data-skin="christmas"] .xmas-banner h2 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", "Songti SC", "Noto Serif SC", serif;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+html[data-skin="christmas"] .page-title::before,
+html[data-skin="christmas"] .report-title::before { background: #b3282f; }
+html[data-skin="christmas"] .page-title::after {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  vertical-align: -3px;
+  background: url("/christmas/hq/holly.svg") center / contain no-repeat;
+}
+
+html[data-skin="christmas"] .card { border-color: #e7d8c2; }
+html[data-skin="christmas"] .btn-primary {
+  background: #b3282f;
+  border-color: #9a2027;
+  color: #fff8ef;
+}
+html[data-skin="christmas"] .btn-primary:hover { background: #9a2027; }
+html[data-skin="christmas"] .badge-green { background: #e7f0ea; color: #245c46; }
+html[data-skin="christmas"] .progress i,
+html[data-skin="christmas"] .proj-bar i,
+html[data-skin="christmas"] .weekly-bar i { background: #2f6b4f; }
+
+/* 工作台主视觉：深红 + 松枝/铃铛/圣诞树 */
 .xmas-banner { display: none; }
 html[data-skin="christmas"] .xmas-banner {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  justify-content: center;
+  min-height: 272px;
   margin-bottom: 14px;
-  padding: 18px 24px;
-  border: 1px solid rgba(200, 162, 74, 0.5);
+  padding: 42px 24px;
+  border: 1px solid #6f151a;
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(420px 160px at 88% 10%, rgba(200, 162, 74, 0.22), transparent 70%),
-    linear-gradient(120deg, #0d2f23, #144434 55%, #0c2a20);
-  color: #f6eee0;
+    radial-gradient(680px 320px at 50% -20%, rgba(224, 180, 90, 0.16), transparent 70%),
+    linear-gradient(150deg, #9c232b, #8f1f24 55%, #76181e);
+  color: #fdf6e7;
   overflow: hidden;
+  text-align: center;
 }
-html[data-skin="christmas"] .xmas-banner::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/christmas/snowflake.svg") 0 0 / 52px 52px repeat;
-  opacity: 0.08;
-  pointer-events: none;
-}
-.xmas-banner-copy { position: relative; z-index: 1; }
-.xmas-kicker { font-size: 10px; letter-spacing: 0.22em; color: #e0b45a; font-weight: 700; }
-.xmas-banner h2 { margin: 4px 0 4px; font-size: 20px; line-height: 1.45; color: #fff7ea; }
-.xmas-banner p { margin: 0; font-size: 12px; color: #b9cdbf; }
-.xmas-scene { position: relative; z-index: 1; height: 190px; width: auto; flex: none; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.26)); }
-html[data-skin="christmas"] .card { position: relative; }
-html[data-skin="christmas"] .card::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 18px; right: 18px; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(200, 162, 74, 0.55), transparent);
-  pointer-events: none;
-}
-html[data-skin="christmas"] .btn-primary { box-shadow: inset 0 -2px 0 rgba(200, 162, 74, 0.45); }
+.xmas-banner-copy { position: relative; z-index: 2; max-width: 600px; }
+.xmas-kicker { font-size: 11px; letter-spacing: 0.42em; color: #eccb8c; font-weight: 700; }
+.xmas-banner h2 { margin: 8px 0 6px; font-size: 36px; line-height: 1.25; color: #fffaf0; }
+.xmas-banner p { margin: 0; font-size: 12.5px; color: #f0d5b9; }
+.xh-deco { position: absolute; pointer-events: none; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.28)); }
+.xh-holly { left: 18px; top: 14px; width: 118px; transform: rotate(-12deg); }
+.xh-tree { right: -18px; bottom: -26px; width: 220px; }
+.xh-bells { left: 20px; bottom: -12px; width: 210px; transform: rotate(3deg); }
+.xh-snow1 { right: 210px; top: 28px; width: 40px; opacity: 0.9; }
+.xh-snow2 { left: 210px; top: 120px; width: 28px; opacity: 0.75; }
 @media (max-width: 900px) {
-  .xmas-scene { display: none; }
+  .xh-deco { display: none; }
+  html[data-skin="christmas"] .xmas-banner { min-height: 200px; }
+  html[data-skin="christmas"] .xmas-banner h2 { font-size: 28px; }
 }
 
-/* 圣诞登录页 */
+/* 登录页：奶油底 + 素材围合 */
+html[data-skin="christmas"] .auth2 { background: #faf3e7; }
 html[data-skin="christmas"] .auth2::before {
-  background-image: radial-gradient(color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px);
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px);
+  opacity: 0.35;
 }
 html[data-skin="christmas"] .auth2::after {
   content: "";
   position: absolute;
-  right: 5%;
-  bottom: 4%;
-  width: min(380px, 30vw);
-  height: min(380px, 30vw);
-  background: url("/christmas/scene-light.svg") bottom right / contain no-repeat;
-  opacity: 0.9;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
+  background:
+    url("/christmas/hq/tree.svg") right 4% bottom 4% / 280px no-repeat,
+    url("/christmas/hq/wreath.svg") left 5% top 8% / 150px no-repeat,
+    url("/christmas/hq/bells.svg") left 6% bottom 6% / 180px no-repeat,
+    url("/christmas/hq/holly.svg") right 9% top 7% / 120px no-repeat,
+    url("/christmas/hq/snow6.svg") left 24% top 26% / 38px no-repeat,
+    url("/christmas/hq/snow6.svg") right 26% bottom 24% / 30px no-repeat;
 }
 html[data-skin="christmas"] .auth2-box {
   z-index: 1;
-  border-color: #e3d3b6;
-  box-shadow: 0 26px 60px -32px rgba(11, 59, 46, 0.4);
+  border-color: #e7d8c2;
+  box-shadow: 0 30px 70px -40px rgba(22, 54, 43, 0.35);
 }
 html[data-skin="christmas"] .auth2-box::before {
   content: "";
   position: absolute;
   top: 0; left: 22px; right: 22px; height: 2px;
-  background: linear-gradient(90deg, transparent, #c8a24a, transparent);
+  background: linear-gradient(90deg, transparent, #b3282f, transparent);
 }
 @media (max-width: 900px) {
-  html[data-skin="christmas"] .auth2::after { display: none; }
+  html[data-skin="christmas"] .auth2::after { opacity: 0.35; }
 }
