@@ -1376,7 +1376,8 @@ html[data-skin="christmas"] body::after {
   to { background-position: 60px 1080px, 80px 900px, 340px 1200px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-skin="christmas"] body::after { animation: none; }
+  html[data-skin="christmas"] body::after,
+  html[data-skin="christmas"] .auth2-xmas::before { animation: none; }
 }
 
 /* 顶栏：深红 */
@@ -1474,6 +1475,9 @@ html[data-skin="christmas"] .xmas-banner {
 .xh-holly { left: 18px; top: 14px; width: 118px; transform: rotate(-12deg); }
 .xh-tree { right: -18px; bottom: -26px; width: 220px; }
 .xh-bells { left: 20px; bottom: -12px; width: 210px; transform: rotate(3deg); }
+.xh-stockings { right: 236px; top: 8px; width: 62px; transform: rotate(4deg); }
+.xh-orn1 { left: 420px; top: -6px; width: 30px; }
+.xh-orn2 { left: 468px; top: -12px; width: 34px; }
 .xh-snow1 { right: 210px; top: 28px; width: 40px; opacity: 0.9; }
 .xh-snow2 { left: 210px; top: 120px; width: 28px; opacity: 0.75; }
 @media (max-width: 900px) {
@@ -1482,28 +1486,89 @@ html[data-skin="christmas"] .xmas-banner {
   html[data-skin="christmas"] .xmas-banner h2 { font-size: 28px; }
 }
 
-/* 登录页：奶油底 + 素材围合 */
-html[data-skin="christmas"] .auth2 { background: #faf3e7; }
-html[data-skin="christmas"] .auth2::before {
-  background-image: radial-gradient(color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px);
-  opacity: 0.35;
+/* 登录页：左侧圣诞场景 + 右侧登录卡 */
+.auth2-xmas { display: none; }
+html[data-skin="christmas"] .auth2 {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(440px, 0.92fr);
+  align-items: stretch;
+  padding: 0;
+  background: #faf3e7;
 }
-html[data-skin="christmas"] .auth2::after {
+html[data-skin="christmas"] .auth2::before,
+html[data-skin="christmas"] .auth2::after { display: none; }
+html[data-skin="christmas"] .auth2-xmas {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  background:
+    radial-gradient(640px 420px at 26% 18%, rgba(224, 180, 90, 0.16), transparent 66%),
+    radial-gradient(520px 420px at 88% 82%, rgba(179, 40, 47, 0.24), transparent 68%),
+    linear-gradient(155deg, #0b3527, #0c3b2a 52%, #082a20);
+}
+html[data-skin="christmas"] .auth2-xmas::before {
   content: "";
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    url("/christmas/hq/tree.svg") right 4% bottom 4% / 280px no-repeat,
-    url("/christmas/hq/wreath.svg") left 5% top 8% / 150px no-repeat,
-    url("/christmas/hq/bells.svg") left 6% bottom 6% / 180px no-repeat,
-    url("/christmas/hq/holly.svg") right 9% top 7% / 120px no-repeat,
-    url("/christmas/hq/snow6.svg") left 24% top 26% / 38px no-repeat,
-    url("/christmas/hq/snow6.svg") right 26% bottom 24% / 30px no-repeat;
-}
-html[data-skin="christmas"] .auth2-box {
+  inset: -10% 0 0;
   z-index: 1;
+  pointer-events: none;
+  background-image: url("/christmas/hq/snow6.svg"), url("/christmas/hq/snow6.svg");
+  background-size: 58px 58px, 88px 88px;
+  background-position: 20px -80px, 120px -220px;
+  opacity: 0.2;
+  animation: zx-xmas-snow 30s linear infinite;
+}
+html[data-skin="christmas"] .auth2-xmas::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 62%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(7, 31, 23, 0.88), rgba(7, 31, 23, 0.28) 55%, transparent);
+}
+.xa { position: absolute; user-select: none; pointer-events: none; }
+.xa-garland { top: -34px; left: 50%; width: 470px; height: auto; transform: translateX(-50%); z-index: 3; }
+.xa-wreath { top: 150px; left: 24px; width: 158px; z-index: 3; transform: rotate(-7deg); }
+.xa-stockings { top: 158px; right: 40px; width: 108px; z-index: 3; transform: rotate(5deg); }
+.xa-hang { position: absolute; top: 150px; z-index: 3; display: flex; flex-direction: column; align-items: center; }
+.xa-hang i { display: block; width: 1px; background: linear-gradient(#e0b45a, rgba(224, 180, 90, 0.15)); }
+.xa-hang img { display: block; width: 32px; margin-top: 2px; }
+.xa-hang1 { left: 43%; }
+.xa-hang1 i { height: 46px; }
+.xa-hang2 { left: 51%; }
+.xa-hang2 i { height: 28px; }
+.xa-hang3 { left: 59%; }
+.xa-hang3 i { height: 68px; }
+.xa-santa { right: 148px; bottom: 286px; width: 138px; z-index: 3; transform: rotate(-3deg); }
+.xa-snowman { left: 238px; bottom: 170px; width: 92px; z-index: 3; }
+.xa-candy1 { top: 358px; left: 70px; width: 48px; z-index: 3; transform: rotate(-16deg); }
+.xa-candy2 { top: 392px; left: 126px; width: 38px; z-index: 3; transform: rotate(14deg); }
+.xa-holly2 { top: 556px; left: 44px; width: 86px; z-index: 3; transform: rotate(8deg); opacity: 0.95; }
+.xa-gifts { bottom: -18px; left: 24px; width: 168px; z-index: 3; }
+.xa-bells { bottom: 6px; left: 31%; width: 156px; z-index: 3; transform: rotate(3deg); }
+.xa-tree { bottom: -46px; right: -26px; width: 300px; z-index: 3; }
+.xa-snow1 { top: 46%; left: 27%; width: 34px; opacity: 0.85; z-index: 3; }
+.xa-snow2 { top: 58%; right: 30%; width: 26px; opacity: 0.7; z-index: 3; }
+.xa-copy { position: absolute; left: 56px; top: 42%; z-index: 4; max-width: 330px; color: #fdf6e8; }
+.xa-kicker { font-size: 10px; letter-spacing: 0.38em; color: #e0b45a; font-weight: 700; }
+.xa-copy h2 {
+  margin: 10px 0 8px;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", "Songti SC", "Noto Serif SC", serif;
+  font-size: 32px;
+  line-height: 1.42;
+  font-weight: 600;
+  color: #fff8ea;
+}
+.xa-copy p { margin: 0; font-size: 11.5px; letter-spacing: 0.12em; color: #a9c2b5; }
+html[data-skin="christmas"] .auth2-box {
+  margin: 48px auto;
+  align-self: center;
+  z-index: 2;
+  width: min(392px, calc(100vw - 64px));
   border-color: #e7d8c2;
   box-shadow: 0 30px 70px -40px rgba(22, 54, 43, 0.35);
 }
@@ -1513,6 +1578,8 @@ html[data-skin="christmas"] .auth2-box::before {
   top: 0; left: 22px; right: 22px; height: 2px;
   background: linear-gradient(90deg, transparent, #b3282f, transparent);
 }
-@media (max-width: 900px) {
-  html[data-skin="christmas"] .auth2::after { opacity: 0.35; }
+@media (max-width: 980px) {
+  html[data-skin="christmas"] .auth2 { display: flex; padding: 24px; }
+  html[data-skin="christmas"] .auth2-xmas { display: none; }
+  html[data-skin="christmas"] .auth2-box { margin: 0; }
 }

@@ -127,6 +127,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <img className="xh-deco xh-holly" src="/christmas/hq/holly.svg" alt="" aria-hidden />
         <img className="xh-deco xh-tree" src="/christmas/hq/tree.svg" alt="" aria-hidden />
         <img className="xh-deco xh-bells" src="/christmas/hq/bells.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-stockings" src="/christmas/hq/stockings.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-orn1" src="/christmas/hq/ornament-red.svg" alt="" aria-hidden />
+        <img className="xh-deco xh-orn2" src="/christmas/hq/ornament-green.svg" alt="" aria-hidden />
         <img className="xh-deco xh-snow1" src="/christmas/hq/snow6.svg" alt="" aria-hidden />
         <img className="xh-deco xh-snow2" src="/christmas/hq/snow6.svg" alt="" aria-hidden />
         <div className="xmas-banner-copy">
