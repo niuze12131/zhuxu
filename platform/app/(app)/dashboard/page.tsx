@@ -123,6 +123,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
       </div>
 
+      <section className="xmas-banner">
+        <div className="xmas-banner-copy">
+          <span className="xmas-kicker">MERRY CHRISTMAS</span>
+          <h2>圣诞快乐，愿每个里程碑都如期点亮</h2>
+          <p>把本周的待办收个尾，给这一年的项目一个漂亮的收口。</p>
+        </div>
+        <img className="xmas-scene" src="/christmas/scene-dark.svg" alt="" />
+      </section>
+
       <div className="kpi-grid-5 mb-3">
         {kpis.map((k) => (
           <div key={k.label} className="card kpi">

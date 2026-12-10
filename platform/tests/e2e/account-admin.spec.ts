@@ -35,6 +35,10 @@ test.describe("账号设置", () => {
     await page.getByRole("button", { name: "圣诞 · 松林红金" }).click();
     await page.waitForTimeout(900);
     await expect(page.locator("html")).toHaveAttribute("data-skin", "christmas");
+    await page.goto("/dashboard");
+    await expect(page.locator(".xmas-banner")).toBeVisible();
+    await expect(page.locator(".xmas-scene")).toBeVisible();
+    await page.goto("/account?tab=appearance");
 
     // 恢复默认
     await page.getByRole("button", { name: "像素·复古纸张" }).click();

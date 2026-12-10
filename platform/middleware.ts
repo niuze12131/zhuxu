@@ -5,7 +5,7 @@ const PUBLIC = ["/login", "/register", "/invite", "/forgot", "/reset", "/api/hea
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (PUBLIC.some((p) => pathname === p || pathname.startsWith(p + "/"))) return NextResponse.next();
-  if (pathname.startsWith("/_next") || pathname.startsWith("/favicon") || pathname.startsWith("/assets")) {
+  if (pathname.startsWith("/_next") || pathname.startsWith("/favicon") || pathname.startsWith("/assets") || pathname.startsWith("/christmas") || pathname.startsWith("/fonts")) {
     return NextResponse.next();
   }
   const ok = req.cookies.get("zx_session")?.value;
