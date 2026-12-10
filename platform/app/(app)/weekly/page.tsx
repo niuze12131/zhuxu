@@ -18,6 +18,16 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
   if (!project) return null;
   const w = await buildWeekly(project.id);
 
+  const noteGroups = new Map<string, { code: string; parentCode: string | null; subject: string; owner: string | null; completedAt: Date | null; statusName: string; notes: typeof w.notes }>();
+  for (const n of w.notes) {
+    const g = noteGroups.get(n.wpCode) ?? {
+      code: n.wpCode, parentCode: n.parentCode, subject: n.wpSubject, owner: n.owner,
+      completedAt: n.completedAt, statusName: n.statusName, notes: [] as typeof w.notes,
+    };
+    g.notes.push(n);
+    noteGroups.set(n.wpCode, g);
+  }
+
   const sections = [
     {
       title: "一、项目概况",
@@ -71,15 +81,23 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
     {
       title: `三、本周进展备注（${w.notes.length} 条）`,
       body: w.notes.length ? (
-        <div style={{ display: "grid", gap: 10 }}>
-          {w.notes.map((n) => (
-            <div key={n.id} style={{ borderLeft: "2px solid var(--line)", paddingLeft: 10 }}>
+        <div style={{ display: "grid", gap: 12 }}>
+          {[...noteGroups.values()].map((g) => (
+            <div key={g.code} style={{ borderLeft: "2px solid var(--line)", paddingLeft: 10 }}>
               <div className="sm">
-                <span className="mono dim">{n.parentCode ? `${n.parentCode} › ${n.wpCode}` : n.wpCode}</span>{" "}
-                <b>{n.wpSubject}</b>
-                <span className="tiny dim"> · {n.authorName} · {fmtMD(n.createdAt)}</span>
+                <span className="mono dim">{g.parentCode ? `${g.parentCode} › ${g.code}` : g.code}</span>{" "}
+                <b>{g.subject}</b>
+                <span className="tiny dim">
+                  {" · "}负责人 {g.owner ?? "—"}
+                  {" · "}{g.completedAt ? `完成于 ${fmtMD(g.completedAt)}` : `未完成（${g.statusName}）`}
+                </span>
               </div>
-              <div className="tiny" style={{ color: "var(--text-2)", marginTop: 3, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{stripImages(n.body)}</div>
+              {g.notes.map((n) => (
+                <div key={n.id} className="week-note-item">
+                  <div className="tiny" style={{ color: "var(--text-2)", marginTop: 4, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{stripImages(n.body)}</div>
+                  <div className="tiny dim">{n.authorName} · {fmtMD(n.createdAt)}</div>
+                </div>
+              ))}
             </div>
           ))}
         </div>

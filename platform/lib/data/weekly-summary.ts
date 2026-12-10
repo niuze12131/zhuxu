@@ -37,7 +37,7 @@ export async function weeklySummary(projectIds: number[]): Promise<WeeklySummary
         dueNextWeekItems: w.dueNextWeek.map((x) => ({ code: x.code, subject: x.subject, dueDate: x.dueDate, type: x.type.name, parentCode: x.parent?.code ?? null })),
         risks: w.risks.length,
         blocked: w.blocked.length,
-        notes: w.notes.slice(-2).map((n) => ({ authorName: n.authorName, wpCode: n.wpCode, wpSubject: n.wpSubject, parentCode: n.parentCode, body: n.body, createdAt: n.createdAt, owner: n.owner, completedAt: n.completedAt, statusName: n.statusName })),
+        notes: w.notes.map((n) => ({ authorName: n.authorName, wpCode: n.wpCode, wpSubject: n.wpSubject, parentCode: n.parentCode, body: n.body, createdAt: n.createdAt, owner: n.owner, completedAt: n.completedAt, statusName: n.statusName })),
         notificationWaiting: w.reminders.week + w.reminders.today,
       };
     }),

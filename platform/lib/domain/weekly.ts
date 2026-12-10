@@ -53,7 +53,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
     prisma.comment.findMany({
       where: { wp: { projectId, deletedAt: null }, createdAt: { gte: weekStart, lt: weekEnd } },
       orderBy: { createdAt: "asc" },
-      take: 60,
+      take: 300,
       select: {
         id: true, body: true, createdAt: true, authorId: true,
         wp: { select: { code: true, subject: true, completedAt: true, status: { select: { name: true } }, assignee: { select: { user: { select: { name: true } } } }, parent: { select: { code: true, subject: true } } } },

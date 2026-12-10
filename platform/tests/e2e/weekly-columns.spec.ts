@@ -116,6 +116,28 @@ test.describe("周报汇总", () => {
     await expect(progress).toContainText("完成于");
   });
 
+  test("同一工作包只显示一处负责人，本周备注全部展示", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 重复备注工作包");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+
+    for (const text of ["E2E 合并备注-第一条", "E2E 合并备注-第二条"]) {
+      await page.locator('textarea[name="body"]').first().fill(text);
+      await page.getByRole("button", { name: "添加备注" }).click();
+      await expect(page.locator(".note-item").filter({ hasText: text })).toBeVisible({ timeout: 8_000 });
+    }
+
+    await page.goto("/weekly/all");
+    const items = page.locator(".report-progress-list > li").filter({ hasText: "E2E 重复备注工作包" });
+    await expect(items).toHaveCount(1);
+    await expect(items.first()).toContainText("E2E 合并备注-第一条");
+    await expect(items.first()).toContainText("E2E 合并备注-第二条");
+    const text = await items.first().innerText();
+    expect((text.match(/负责人/g) ?? []).length).toBe(1);
+  });
+
   test("全部项目周报一览可按项目切换查看", async ({ page }) => {
     await login(page);
     await page.goto("/weekly/all");

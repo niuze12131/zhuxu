@@ -146,46 +146,49 @@ export default async function WeeklyAllPage() {
       <section className="report-section">
         <div className="report-h-row"><span className="report-num">02</span><h2 className="report-h">本周关键进展</h2></div>
         {activity.length === 0 ? <p className="report-empty">本周期暂无完成项与进展备注。</p> : activity.map((r) => {
-          const doneCodes = new Set(r.doneThisWeek.map((x) => x.code));
-          const notesByCode = new Map<string, (typeof r.notes)[number]>();
-          for (const n of r.notes) notesByCode.set(n.wpCode, n);
-          const extraNotes = r.notes.filter((n) => !doneCodes.has(n.wpCode));
+          const doneByCode = new Map(r.doneThisWeek.map((x) => [x.code, x]));
+          const noteGroups = new Map<string, (typeof r.notes)>();
+          for (const n of r.notes) {
+            const arr = noteGroups.get(n.wpCode) ?? [];
+            arr.push(n);
+            noteGroups.set(n.wpCode, arr);
+          }
+          const codes = [
+            ...r.doneThisWeek.map((x) => x.code),
+            ...[...noteGroups.keys()].filter((code) => !doneByCode.has(code)),
+          ];
 
           return (
             <div key={r.id} className="report-project">
               <div className="report-project-name">{r.name}<span className="tiny dim mono">{r.code}</span></div>
               <ul className="report-list report-progress-list">
-                {r.doneThisWeek.map((x) => {
-                  const note = notesByCode.get(x.code);
+                {codes.map((code) => {
+                  const done = doneByCode.get(code);
+                  const notes = noteGroups.get(code) ?? [];
+                  const sample = done ?? notes[0];
+                  if (!sample) return null;
+                  const subject = done?.subject ?? notes[0]?.wpSubject ?? "—";
+                  const parentCode = done?.parentCode ?? notes[0]?.parentCode ?? null;
+                  const owner = done?.owner ?? notes[0]?.owner ?? null;
+                  const completedAt = done?.completedAt ?? notes[0]?.completedAt ?? null;
+                  const statusName = notes[0]?.statusName ?? "—";
                   return (
-                    <li key={x.code}>
+                    <li key={code}>
                       <div className="report-item-main">
-                        <span className="mono tiny dim">{x.parentCode ? `${x.parentCode} › ` : ""}{x.code}</span> {x.subject}
+                        <span className="mono tiny dim">{parentCode ? `${parentCode} › ` : ""}{code}</span> {subject}
                       </div>
                       <div className="report-item-meta">
-                        负责人 {x.owner ?? "—"} · 完成于 {x.completedAt ? fmtMD(x.completedAt) : "—"}
+                        负责人 {owner ?? "—"} · {done ? "完成于" : completedAt ? "完成于" : "未完成"} {completedAt ? fmtMD(completedAt) : ""}
+                        {!done && !completedAt ? ` · 当前状态 ${statusName}` : ""}
                       </div>
-                      {note ? (
-                        <blockquote className="report-quote">
-                          “{stripImages(note.body)}”<span>—— {note.authorName} · {fmtMD(note.createdAt)}</span>
+                      {notes.map((n) => (
+                        <blockquote key={n.createdAt.toISOString()} className="report-quote">
+                          “{stripImages(n.body)}”<span>—— {n.authorName} · {fmtMD(n.createdAt)}</span>
                         </blockquote>
-                      ) : null}
+                      ))}
                     </li>
                   );
                 })}
-                {extraNotes.map((n) => (
-                  <li key={`n-${n.wpCode}-${n.createdAt.toISOString()}`}>
-                    <div className="report-item-main">
-                      <span className="mono tiny dim">{n.parentCode ? `${n.parentCode} › ` : ""}{n.wpCode}</span> {n.wpSubject}
-                    </div>
-                    <div className="report-item-meta">
-                      负责人 {n.owner ?? "—"} · {n.completedAt ? `完成于 ${fmtMD(n.completedAt)}` : `未完成 · 当前状态 ${n.statusName}`}
-                    </div>
-                    <blockquote className="report-quote">
-                      “{stripImages(n.body)}”<span>—— {n.authorName} · {fmtMD(n.createdAt)}</span>
-                    </blockquote>
-                  </li>
-                ))}
               </ul>
             </div>
           );

@@ -3249,3 +3249,7 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .report-progress-list li:last-child { border-bottom: 0; }
 .report-item-main { font-size: 12.5px; line-height: 1.7; color: var(--text); }
 .report-item-meta { font-size: 10.5px; color: var(--text-4); margin-top: 1px; }
+
+/* 单项目周报：按工作包分组的备注 */
+.week-note-item { margin-top: 6px; padding: 6px 8px; background: var(--canvas); border-radius: var(--radius-sm); }
+.week-note-item .tiny.dim { margin-top: 2px; }
