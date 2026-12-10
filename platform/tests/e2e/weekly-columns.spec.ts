@@ -156,6 +156,9 @@ test.describe("周报汇总", () => {
     await page.fill('input[name="dueDate"]', "2027-06-02");
     await page.getByRole("button", { name: "创建", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
+    await page.locator('textarea[name="body"]').first().fill("E2E 未来任务备注");
+    await page.getByRole("button", { name: "添加备注" }).click();
+    await expect(page.locator(".note-item").filter({ hasText: "E2E 未来任务备注" })).toBeVisible({ timeout: 8_000 });
 
     // 未排期的
     await page.goto("/work-packages/new");
@@ -178,6 +181,7 @@ test.describe("周报汇总", () => {
     await expect(reportNext).toContainText("结转");
     await expect(reportNext).toContainText("E2E 未来任务");
     await expect(reportNext).toContainText("后续");
+    await expect(reportNext).toContainText("E2E 未来任务备注");
     await expect(reportNext).toContainText("E2E 未排期任务");
     await expect(reportNext).toContainText("未排期");
   });

@@ -38,7 +38,7 @@ export default async function WeeklyAllPage() {
       where: { wp: { projectId: { in: projectIds }, deletedAt: null }, status: { notIn: ["closed", "mitigated"] } },
       orderBy: [{ dueDate: "asc" }],
       take: 6,
-      select: { id: true, level: true, category: true, response: true, dueDate: true, wp: { select: { subject: true, project: { select: { name: true } } } } },
+      select: { id: true, level: true, category: true, response: true, dueDate: true, wp: { select: { code: true, subject: true, project: { select: { name: true } } } } },
     }),
     prisma.workPackage.findMany({
       where: { projectId: { in: projectIds }, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "blocked" } },
@@ -47,6 +47,31 @@ export default async function WeeklyAllPage() {
       select: { id: true, code: true, subject: true, dueDate: true, project: { select: { name: true } }, assignee: { select: { user: { select: { name: true } } } } },
     }),
   ]);
+
+  const specialCodes = [...new Set([
+    ...riskTop.map((r) => r.wp.code),
+    ...blockedTop.map((w) => w.code),
+    ...rows.flatMap((r) => r.dueNextWeekItems.map((x) => x.code)),
+  ])];
+  const specialNotes = specialCodes.length
+    ? await prisma.comment.findMany({
+        where: { wp: { projectId: { in: projectIds }, deletedAt: null, code: { in: specialCodes } } },
+        orderBy: { createdAt: "asc" },
+        take: 500,
+        select: { id: true, body: true, wp: { select: { code: true } } },
+      })
+    : [];
+  const notesByCode = new Map<string, { id: number; body: string }[]>();
+  for (const n of specialNotes) {
+    const code = n.wp?.code;
+    if (!code) continue;
+    const arr = notesByCode.get(code) ?? [];
+    arr.push({ id: n.id, body: n.body });
+    notesByCode.set(code, arr);
+  }
+  const noteQuotes = (code: string) => (notesByCode.get(code) ?? []).map((n) => (
+    <blockquote key={n.id} className="report-quote">“{stripImages(n.body)}”</blockquote>
+  ));
 
   const today = new Date();
   const weekStart = new Date(today.getTime() - ((today.getDay() + 6) % 7) * 86400_000);
@@ -208,6 +233,7 @@ export default async function WeeklyAllPage() {
                     <span className={`badge ${r.level === "severe" ? "badge-red" : r.level === "high" ? "badge-amber" : "badge-outline"}`}>{r.category === "issue" ? "问题" : "风险"} · {LEVEL[r.level] ?? r.level}</span>
                   </div>
                   <div className="tiny dim">{r.wp.project.name}{r.dueDate ? ` · 应对截止 ${fmtMD(r.dueDate)}` : ""}{r.response ? ` · 措施：${r.response}` : ""}</div>
+                  {noteQuotes(r.wp.code)}
                 </li>
               ))}
             </ol>
@@ -221,6 +247,7 @@ export default async function WeeklyAllPage() {
               {blockedTop.map((w) => (
                 <li key={w.id}>
                   {w.subject}<span className="tiny dim"> · {w.project.name}{w.assignee?.user.name ? ` · ${w.assignee.user.name}` : ""}</span>
+                  {noteQuotes(w.code)}
                 </li>
               ))}
             </ul>
@@ -241,6 +268,7 @@ export default async function WeeklyAllPage() {
                   {x.timing === "carried" ? <span className="badge badge-amber" style={{ marginLeft: 6 }}>结转</span> : null}
                   {x.timing === "later" ? <span className="badge badge-outline" style={{ marginLeft: 6 }}>后续</span> : null}
                   {x.timing === "unscheduled" ? <span className="badge badge-gray" style={{ marginLeft: 6 }}>未排期</span> : null}
+                  {noteQuotes(x.code)}
                 </li>
               ))}
             </ul>
