@@ -103,17 +103,18 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
       ) : <p className="sm dim">本周还没有进展备注。</p>,
     },
     {
-      title: "四、下周计划",
+      title: "四、下周计划（含未完成结转）",
       body: w.dueNextWeek.length ? (
         <ul className="sm" style={{ lineHeight: 1.9 }}>
           {w.dueNextWeek.map((x) => (
             <li key={x.code}>
               <span className="tiny dim">{x.type.name}</span>{" "}
               <span className="mono dim">{wpPath(x)}</span> {x.subject}（{fmtMD(x.dueDate)}）
+              {x.carried ? <span className="badge badge-amber" style={{ marginLeft: 6 }}>结转</span> : null}
             </li>
           ))}
         </ul>
-      ) : <p className="sm dim">下周无到期工作包。</p>,
+      ) : <p className="sm dim">下周无到期或未完成结转的工作包。</p>,
     },
     {
       title: "五、风险与问题",
@@ -179,7 +180,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
             <div className="card-body">
               <div className="acct-row"><span className="acct-k">完成率</span><span className="acct-v">{w.percent}%</span></div>
               <div className="acct-row"><span className="acct-k">本周完成</span><span className="acct-v">{w.doneThisWeek.length} 项</span></div>
-              <div className="acct-row"><span className="acct-k">下周到期</span><span className="acct-v">{w.dueNextWeek.length} 项</span></div>
+              <div className="acct-row"><span className="acct-k">下周重点</span><span className="acct-v">{w.dueNextWeek.length} 项</span></div>
               <div className="acct-row"><span className="acct-k">进展备注</span><span className="acct-v">{w.notes.length} 条</span></div>
               <div className="acct-row"><span className="acct-k">阻塞</span><span className="acct-v">{w.blocked.length} 项</span></div>
               <div className="acct-row"><span className="acct-k">偏差条目</span><span className="acct-v">{w.deviations.length} 条</span></div>

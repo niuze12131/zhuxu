@@ -16,7 +16,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
   const nextWeekStart = weekEnd;
   const nextWeekEnd = addDays(weekEnd, 7);
 
-  const [total, done, overdue, doneThisWeek, dueThisWeek, dueNextWeek, blocked, risks, vulns, reqbugs, baseline, weekNotes] = await Promise.all([
+  const [total, done, overdue, doneThisWeek, dueThisWeek, dueNextWeekRaw, blocked, risks, vulns, reqbugs, baseline, weekNotes] = await Promise.all([
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: cnStartOfDay(now) }, status: { code: { not: "done" } } } }),
@@ -31,7 +31,7 @@ export async function buildWeekly(projectId: number, now = new Date()) {
       select: { code: true, subject: true, dueDate: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } },
     }),
     prisma.workPackage.findMany({
-      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { gte: nextWeekStart, lt: nextWeekEnd }, status: { code: { not: "done" } } },
+      where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: nextWeekEnd }, status: { code: { not: "done" } } },
       orderBy: { dueDate: "asc" }, take: 100,
       select: { code: true, subject: true, dueDate: true, type: { select: { name: true } }, parent: { select: { code: true, subject: true } } },
     }),
@@ -60,6 +60,11 @@ export async function buildWeekly(projectId: number, now = new Date()) {
       },
     }),
   ]);
+
+  const dueNextWeek = dueNextWeekRaw.map((x) => ({
+    ...x,
+    carried: Boolean(x.dueDate && x.dueDate.getTime() < nextWeekStart.getTime()),
+  }));
 
   const noteAuthorIds = [...new Set(weekNotes.map((n) => n.authorId))];
   const noteAuthors = noteAuthorIds.length
