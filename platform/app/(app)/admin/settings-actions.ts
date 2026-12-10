@@ -62,7 +62,7 @@ export async function saveOrgAppearance(_prev: SettingsState, formData: FormData
 
   const skin = String(formData.get("skin") ?? "pixel");
   const pxtheme = String(formData.get("pxtheme") ?? "paper");
-  const allowedSkins = ["default", "neon", "candy", "pop", "hud", "pixel"];
+  const allowedSkins = ["default", "neon", "candy", "pop", "hud", "pixel", "christmas"];
   if (!allowedSkins.includes(skin)) return { error: "皮肤不存在" };
   const allowedPx = ["matrix", "famicom", "paper", "snes"];
   if (skin === "pixel" && !allowedPx.includes(pxtheme)) return { error: "像素主题不存在" };

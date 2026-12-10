@@ -9,6 +9,7 @@ const SKINS: { skin: string; pxtheme: string; name: string }[] = [
   { skin: "candy", pxtheme: "", name: "糖果" },
   { skin: "pop", pxtheme: "", name: "新粗野" },
   { skin: "hud", pxtheme: "", name: "指挥舱" },
+  { skin: "christmas", pxtheme: "", name: "圣诞 · 松林红金" },
   { skin: "pixel", pxtheme: "matrix", name: "像素·矩阵绿" },
   { skin: "pixel", pxtheme: "famicom", name: "像素·红白机" },
   { skin: "pixel", pxtheme: "paper", name: "像素·复古纸张" },

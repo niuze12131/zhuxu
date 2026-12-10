@@ -30,6 +30,12 @@ test.describe("账号设置", () => {
     await expect(page.locator("html")).toHaveAttribute("data-skin", "neon");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-skin", "neon");
+
+    // 圣诞皮肤
+    await page.getByRole("button", { name: "圣诞 · 松林红金" }).click();
+    await page.waitForTimeout(900);
+    await expect(page.locator("html")).toHaveAttribute("data-skin", "christmas");
+
     // 恢复默认
     await page.getByRole("button", { name: "像素·复古纸张" }).click();
     await page.waitForTimeout(700);

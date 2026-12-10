@@ -1281,3 +1281,127 @@ html[data-skin="pixel"] #page-gantt .bar > i {
   background-image: repeating-linear-gradient(90deg, transparent 0 5px, var(--px-deep) 5px 6px);
   border-radius: 0;
 }
+
+/* ==========================================================================
+   圣诞 · 松林红金
+   ========================================================================== */
+html[data-skin="christmas"] {
+  --shell-bg: linear-gradient(180deg, #0b271d, #103528 55%, #0a231a);
+  --shell-line: transparent;
+  --shell-text: #d8e6dc;
+  --shell-text-dim: #7fa18f;
+  --shell-hover: rgba(255, 255, 255, 0.07);
+  --shell-active-bg: linear-gradient(120deg, #a52a2f, #7e1d22);
+  --shell-active-text: #fff8ee;
+  --shell-active-bar: #e0b45a;
+  --shell-active-icon: #f2dca8;
+  --shell-brand-bg: linear-gradient(140deg, #c0392b, #8d1f24);
+  --shell-brand-fg: #fff6ea;
+  --shell-title: #fff7ea;
+  --shell-sub: #86a897;
+  --shell-switch-bg: rgba(255, 255, 255, 0.08);
+  --shell-switch-line: rgba(255, 255, 255, 0.14);
+  --shell-switch-text: #f4ecdc;
+  --shell-switch-dot: #e0b45a;
+  --topbar-bg: rgba(255, 250, 240, 0.9);
+  --topbar-line: #e6d8c2;
+
+  --c-done: #2f6b4f; --c-done-2: #4e8f6f; --c-doing: #cfe3d6;
+  --c-phase: #a52a2f; --c-phase-2: #c95a5a; --c-todo-bg: #f2ebdc;
+  --c-todo-line: #e4d7c2; --c-baseline: #d9c9ad;
+  --c-milestone: #c8a24a; --c-milestone-2: #ddbf74; --c-late: #a52a2f; --c-late-2: #8d2227;
+  --c-info: #3c6e5a; --c-muted: #8b978d; --c-violet: #7b5a4e;
+
+  --canvas: #f7f3e9;
+  --canvas-2: #efe8d9;
+  --paper: #fffdf7;
+  --paper-2: #fbf7ef;
+
+  --line: #e3d8c4;
+  --line-2: #eee4d3;
+  --line-3: #f6efe2;
+
+  --text: #1d2a23;
+  --text-2: #4f5c53;
+  --text-3: #819087;
+  --text-4: #a7b3a9;
+
+  --brand: #a52a2f;
+  --brand-600: #8d2227;
+  --brand-700: #6f1a1f;
+  --brand-50: #fbeceb;
+  --brand-100: #f5d7d5;
+  --brand-line: #e9bbb8;
+
+  --amber: #a8791f;
+  --amber-600: #8f6518;
+  --amber-50: #faf2dd;
+  --amber-line: #ecd9ad;
+
+  --green: #2f6b4f;
+  --green-50: #e8f1ea;
+}
+
+html[data-skin="christmas"] body {
+  background:
+    radial-gradient(720px 420px at 8% -8%, rgba(47, 107, 79, 0.1) 0%, transparent 62%),
+    radial-gradient(680px 420px at 96% 2%, rgba(165, 42, 47, 0.08) 0%, transparent 60%),
+    radial-gradient(620px 380px at 50% 106%, rgba(200, 162, 74, 0.12) 0%, transparent 62%),
+    #f7f3e9;
+  background-attachment: fixed;
+}
+
+/* 飘雪 */
+html[data-skin="christmas"] body::after {
+  content: "";
+  position: fixed;
+  inset: -12% 0 0;
+  z-index: 15;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 1.1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.65) 1.4px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0.9px, transparent 1.5px);
+  background-size: 210px 210px, 330px 330px, 460px 460px;
+  background-position: 0 0, 40px 80px, 120px 30px;
+  opacity: 0.55;
+  animation: zx-snow 32s linear infinite;
+}
+@keyframes zx-snow {
+  from { transform: translateY(-6%); }
+  to { transform: translateY(6%); }
+}
+
+/* 顶部小彩灯 */
+html[data-skin="christmas"] .topbar { position: sticky; }
+html[data-skin="christmas"] .topbar::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, #a52a2f 0 7px, transparent 7px 9px, #c8a24a 9px 16px, transparent 16px 18px);
+  opacity: 0.55;
+}
+
+html[data-skin="christmas"] .sidebar {
+  background: linear-gradient(180deg, #0b271d, #103528 55%, #0a231a);
+  box-shadow: 8px 0 40px -26px rgba(11, 39, 29, 0.9);
+}
+html[data-skin="christmas"] .nav-item.is-active {
+  background: linear-gradient(120deg, #a52a2f, #7e1d22);
+  color: #fff8ee;
+  box-shadow: 0 6px 18px -10px rgba(165, 42, 47, 0.8);
+}
+html[data-skin="christmas"] .brand-mark {
+  background: linear-gradient(140deg, #c0392b, #8d1f24);
+  box-shadow: 0 8px 20px -8px rgba(165, 42, 47, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+html[data-skin="christmas"] .card { border-color: color-mix(in srgb, var(--line) 82%, #c8a24a); }
+html[data-skin="christmas"] .btn-primary { background: var(--brand); }
+html[data-skin="christmas"] .btn-primary:hover { background: var(--brand-600); }
+html[data-skin="christmas"] .page-title::before,
+html[data-skin="christmas"] .report-title::before { background: var(--brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="christmas"] body::after { animation: none; }
+}
