@@ -17,29 +17,20 @@ export default async function LoginPage({
     <main className="auth2">
       <IconSprite />
 
-      <aside className="auth2-xmas" aria-hidden>
-        <img className="xa xa-garland" src="/christmas/hq/garland.svg" alt="" />
-        <img className="xa xa-santa" src="/christmas/hq/santa.svg" alt="" />
-        <img className="xa xa-snowman" src="/christmas/hq/snowman.svg" alt="" />
-        <img className="xa xa-candy1" src="/christmas/hq/candy.svg" alt="" />
-        <img className="xa xa-candy2" src="/christmas/hq/candy.svg" alt="" />
-        <img className="xa xa-holly2" src="/christmas/hq/holly.svg" alt="" />
-        <img className="xa xa-wreath" src="/christmas/hq/wreath.svg" alt="" />
-        <img className="xa xa-stockings" src="/christmas/hq/stockings.svg" alt="" />
-        <span className="xa-hang xa-hang1"><i /><img src="/christmas/hq/ornament-red.svg" alt="" /></span>
-        <span className="xa-hang xa-hang2"><i /><img src="/christmas/hq/ornament-green.svg" alt="" /></span>
-        <span className="xa-hang xa-hang3"><i /><img src="/christmas/hq/ornament-red.svg" alt="" /></span>
-        <img className="xa xa-gifts" src="/christmas/hq/gifts.svg" alt="" />
-        <img className="xa xa-bells" src="/christmas/hq/bells.svg" alt="" />
-        <img className="xa xa-tree" src="/christmas/hq/tree.svg" alt="" />
-        <img className="xa xa-snow1" src="/christmas/hq/snow6.svg" alt="" />
-        <img className="xa xa-snow2" src="/christmas/hq/snow6.svg" alt="" />
-        <div className="xa-copy">
-          <span className="xa-kicker">MERRY CHRISTMAS</span>
-          <h2>愿每一次交付<br />都赶上最好的时刻</h2>
-          <p>筑序 · 项目管理</p>
+      <div className="auth2-deco" aria-hidden>
+        <img className="xd xd-wreath" src="/christmas/hq/wreath.svg" alt="" />
+        <img className="xd xd-santa" src="/christmas/hq/santa.svg" alt="" />
+        <img className="xd xd-snowman" src="/christmas/hq/snowman.svg" alt="" />
+        <img className="xd xd-gifts" src="/christmas/hq/gifts.svg" alt="" />
+        <img className="xd xd-tree" src="/christmas/hq/tree.svg" alt="" />
+        <img className="xd xd-holly" src="/christmas/hq/holly.svg" alt="" />
+        <img className="xd xd-snowbig1" src="/christmas/hq/snow-white.svg" alt="" />
+        <img className="xd xd-snowbig2" src="/christmas/hq/snow-white.svg" alt="" />
+        <div className="xd-ground" />
+        <div className="xd-bulbs">
+          <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
         </div>
-      </aside>
+      </div>
 
       <div className="auth2-box">
         <header className="auth2-head">
