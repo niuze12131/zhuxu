@@ -31,7 +31,7 @@ test.describe("平台设置", () => {
   test("全局外观可设为组织默认", async ({ page }) => {
     await login(page);
     await page.goto("/admin?tab=appearance");
-    await expect(page.locator(".set-skin")).toHaveCount(10);
+    await expect(page.locator(".set-skin")).toHaveCount(9);
     await expect(page.locator(".set-skin.is-on")).toContainText("复古纸张");
     await page.getByRole("button", { name: /指挥舱/ }).click();
     await page.getByRole("button", { name: "设为组织默认" }).click();

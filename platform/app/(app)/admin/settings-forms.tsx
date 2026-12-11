@@ -13,7 +13,6 @@ const SKINS = [
   { skin: "candy", pxtheme: "", name: "糖果" },
   { skin: "pop", pxtheme: "", name: "新粗野" },
   { skin: "hud", pxtheme: "", name: "指挥舱" },
-  { skin: "christmas", pxtheme: "", name: "圣诞 · 松林红金" },
 ];
 
 export function OrgForm({

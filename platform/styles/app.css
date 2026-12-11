@@ -3304,4 +3304,3 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .progress-scale span:last-child { text-align: right; }
 .progress-scale span.is-past { color: var(--text-3); }
 
-.sw-christmas { background: linear-gradient(135deg, #0c2a20 42%, #a52a2f 62%, #c8a24a 78%, #f7f3e9 78%); }

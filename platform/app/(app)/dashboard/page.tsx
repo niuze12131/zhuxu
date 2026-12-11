@@ -123,19 +123,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
       </div>
 
-      <section className="xmas-banner">
-        <img className="xh-deco xh-ring" src="/christmas/hq/wreath.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-bell-left" src="/christmas/hq/bells.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-bell-right" src="/christmas/hq/bells.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-center-tree" src="/christmas/hq/tree.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-center-gifts" src="/christmas/hq/gifts.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-snow1" src="/christmas/hq/snow6.svg" alt="" aria-hidden />
-        <img className="xh-deco xh-snow2" src="/christmas/hq/snow6.svg" alt="" aria-hidden />
-        <div className="xmas-banner-copy">
-          <span className="xmas-kicker">MERRY CHRISTMAS</span>
-          <h2>圣诞快乐</h2>
-        </div>
-      </section>
+
 
       <div className="kpi-grid-5 mb-3">
         {kpis.map((k) => (

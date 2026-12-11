@@ -17,20 +17,6 @@ export default async function LoginPage({
     <main className="auth2">
       <IconSprite />
 
-      <div className="auth2-deco" aria-hidden>
-        <img className="xd xd-wreath" src="/christmas/hq/wreath.svg" alt="" />
-        <img className="xd xd-santa" src="/christmas/hq/santa.svg" alt="" />
-        <img className="xd xd-snowman" src="/christmas/hq/snowman.svg" alt="" />
-        <img className="xd xd-gifts" src="/christmas/hq/gifts.svg" alt="" />
-        <img className="xd xd-tree" src="/christmas/hq/tree.svg" alt="" />
-        <img className="xd xd-holly" src="/christmas/hq/holly.svg" alt="" />
-        <img className="xd xd-snowbig1" src="/christmas/hq/snow-white.svg" alt="" />
-        <img className="xd xd-snowbig2" src="/christmas/hq/snow-white.svg" alt="" />
-        <div className="xd-ground" />
-        <div className="xd-bulbs">
-          <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
-        </div>
-      </div>
 
       <div className="auth2-box">
         <header className="auth2-head">
