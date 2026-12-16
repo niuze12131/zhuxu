@@ -235,8 +235,9 @@ html[data-skin="candy"] {
 
   --text: #2b2033;
   --text-2: #6b5a72;
-  --text-3: #9b8aa3;
-  --text-4: #bfb1c6;
+  /* 数据层灰阶按 AA 校准（原 #9b8aa3 / #bfb1c6 分别只有 3.20 / 2.03） */
+  --text-3: #7e6b88;
+  --text-4: #9d88a8;
 
   --brand: #ff5c8a;
   --brand-600: #f04a7a;
@@ -415,8 +416,9 @@ html[data-skin="pop"] {
 
   --text: #14110d;
   --text-2: #4a4437;
-  --text-3: #7c7364;
-  --text-4: #a79c88;
+  /* 数据层灰阶按 AA 校准（原 #7c7364 在画布上只有 3.91） */
+  --text-3: #71695c;
+  --text-4: #91846a;
 
   --brand: #ff4d2e;
   --brand-600: #f03d1e;
@@ -1148,7 +1150,7 @@ html[data-skin="pixel"] .page-title::before {
   vertical-align: -2px; background: var(--px-accent); box-shadow: 2px 2px 0 var(--px-deep);
 }
 html[data-skin="pixel"] .page-sub { font-family: var(--px-font); font-size: 11px; color: var(--text-3); }
-html[data-skin="pixel"] .page-sub .dim { color: var(--text-4); }
+html[data-skin="pixel"] .page-sub .dim { color: var(--text-3); }
 
 html[data-skin="pixel"] .board-col { background: color-mix(in srgb, var(--px-accent) 5%, transparent); border: 1px solid var(--line-2); border-radius: 0; }
 html[data-skin="pixel"] .bcard { background: var(--px-panel-2); border: 1px solid var(--line-2); border-radius: 0; box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45); }
@@ -1230,7 +1232,7 @@ html[data-skin="pixel"][data-pxtheme="paper"] {
   --red: #a01818; --red-600: #8a1414; --red-50: rgba(160, 24, 24, 0.1); --red-line: rgba(160, 24, 24, 0.45);
   --blue: #1f5e42; --blue-50: rgba(31, 94, 66, 0.12); --blue-line: rgba(31, 94, 66, 0.45);
   --violet: #5b3f7a; --violet-50: rgba(91, 63, 122, 0.12);
-  --text: #33261c; --text-2: #4a3826; --text-3: #7a6450; --text-4: #9a8570;
+  --text: #33261c; --text-2: #4a3826; --text-3: #7a6450; --text-4: #98836e;
   --line: rgba(183, 55, 10, 0.5); --line-2: rgba(183, 55, 10, 0.28); --line-3: rgba(183, 55, 10, 0.14);
 }
 /* 纸张主题：侧栏略深一档，卡片用浅色阴影 */
@@ -1261,7 +1263,7 @@ html[data-skin="pixel"][data-pxtheme="snes"] {
   --red: #d92b5e; --red-600: #c01f50; --red-50: rgba(255, 93, 143, 0.14); --red-line: rgba(217, 43, 94, 0.4);
   --blue: #0f8f9e; --blue-50: rgba(54, 197, 192, 0.14); --blue-line: rgba(15, 143, 158, 0.4);
   --violet: #7c4dff; --violet-50: rgba(124, 77, 255, 0.12);
-  --text: #221c3a; --text-2: #4b4468; --text-3: #6b6490; --text-4: #8b84a8;
+  --text: #221c3a; --text-2: #4b4468; --text-3: #6b6490; --text-4: #8982a7;
   --line: rgba(124, 77, 255, 0.45); --line-2: rgba(124, 77, 255, 0.22); --line-3: rgba(124, 77, 255, 0.1);
 }
 /* 浅色两套：卡片底色与文字对比需要微调 */

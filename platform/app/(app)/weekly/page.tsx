@@ -1,9 +1,11 @@
 export const dynamic = "force-dynamic";
 
 import { currentProject } from "@/lib/data/work-packages";
+import { prisma } from "@/lib/db";
 import { buildWeekly } from "@/lib/domain/weekly";
 import { fmtMD } from "@/lib/format";
 import { GenerateWeekly } from "./generate";
+import { SendWeekly } from "./send";
 import { ExportPdf } from "@/components/export-pdf";
 
 const LEVEL: Record<string, string> = { severe: "严重", high: "高", mid: "中" };
@@ -12,11 +14,12 @@ const stripImages = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, "[�
 const wpPath = (x: { code: string; parent: { code: string; subject: string } | null }) =>
   x.parent ? `${x.parent.code} › ${x.code}` : x.code;
 
-export default async function WeeklyPage({ searchParams }: { searchParams: Promise<{ generated?: string }> }) {
+export default async function WeeklyPage({ searchParams }: { searchParams: Promise<{ generated?: string; sent?: string }> }) {
   const sp = await searchParams;
   const project = await currentProject();
   if (!project) return null;
   const w = await buildWeekly(project.id);
+  const memberCount = await prisma.projectMember.count({ where: { projectId: project.id } });
 
   const noteGroups = new Map<string, { code: string; parentCode: string | null; subject: string; owner: string | null; completedAt: Date | null; statusName: string; notes: typeof w.notes }>();
   for (const n of w.notes) {
@@ -162,10 +165,12 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
         <div className="page-actions">
           <ExportPdf target=".weekly-print" filename={`weekly-${w.project.code}-${new Date().toISOString().slice(0, 10)}.pdf`} />
           <GenerateWeekly projectId={w.project.id} />
+          <SendWeekly projectId={w.project.id} memberCount={memberCount} />
         </div>
       </div>
 
       {sp.generated ? <div className="state-error" style={{ background: "var(--brand-50)", borderColor: "var(--brand-line)", color: "var(--brand-700)" }}><span>已生成周报快照，可在文档库查看。</span></div> : null}
+      {sp.sent ? <div className="state-error" style={{ background: "var(--brand-50)", borderColor: "var(--brand-line)", color: "var(--brand-700)" }}><span>周报已发送：已生成快照并通知项目成员（站内消息；配置邮件/IM 后同步进发件箱）。</span></div> : null}
 
       <div className="split">
         <div className="stack">

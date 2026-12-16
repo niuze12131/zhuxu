@@ -1,9 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
-import { getSessionUser, SESSION_COOKIE } from "@/lib/auth";
+import { currentSessionId, getSessionUser } from "@/lib/auth";
 import { fmtDT } from "@/lib/format";
 import { PasswordForm, AppearancePicker, NotifyMatrix, SessionList } from "./client";
 import { ProfileCard } from "./profile-forms";
@@ -24,8 +23,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
   const user = await getSessionUser();
   if (!user) return null;
-  const jar = await cookies();
-  const currentSid = Number(jar.get(SESSION_COOKIE)?.value);
+  const currentSid = await currentSessionId();
 
   const [profileRow, pref, sessions, activeCount, memberships] = await Promise.all([
     prisma.user.findUnique({

@@ -1,9 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { archiveProject, purgeProject, restoreProject } from "./actions";
+import { archiveProject, purgeProject, restoreProject, setProjectVisibility } from "./actions";
 
-export function ProjectRowMenu({ projectId, name, archived }: { projectId: number; name: string; archived: boolean }) {
+export function ProjectRowMenu({
+  projectId,
+  name,
+  archived,
+  visibility,
+  canEdit = false,
+  canPurge,
+}: {
+  projectId: number;
+  name: string;
+  archived: boolean;
+  visibility?: string;
+  /** 能否改可见性（与「编辑项目信息」同权限） */
+  canEdit?: boolean;
+  /** 彻底删除不可恢复，仅项目经理可见可做 */
+  canPurge: boolean;
+}) {
   const [confirming, setConfirming] = useState<null | "purge">(null);
 
   if (archived) {
@@ -13,7 +29,7 @@ export function ProjectRowMenu({ projectId, name, archived }: { projectId: numbe
           <input type="hidden" name="projectId" value={projectId} />
           <button className="btn btn-ghost btn-sm" type="submit">恢复</button>
         </form>
-        {confirming === "purge" ? (
+        {!canPurge ? null : confirming === "purge" ? (
           <form action={purgeProject} style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
             <input type="hidden" name="projectId" value={projectId} />
             <span className="tiny" style={{ color: "var(--red)" }}>彻底删除？</span>
@@ -27,10 +43,31 @@ export function ProjectRowMenu({ projectId, name, archived }: { projectId: numbe
     );
   }
 
+  const nextVisibility = visibility === "org" ? "members" : "org";
   return (
-    <form action={archiveProject} style={{ display: "inline" }}>
-      <input type="hidden" name="projectId" value={projectId} />
-      <button className="btn btn-ghost btn-sm" type="submit" aria-label={`归档 ${name}`}>归档</button>
-    </form>
+    <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+      {canEdit ? (
+      <form
+        action={setProjectVisibility}
+        style={{ display: "inline" }}
+        onSubmit={(e) => {
+          // 公开项目前要确认：一次误点就等于把内部信息开放给全组织
+          if (nextVisibility === "org" && !confirm(`把「${name}」设为组织内公开？\n组织内所有登录用户都能只读查看该项目的工作包、风险与文档。`)) {
+            e.preventDefault();
+          }
+        }}
+      >
+        <input type="hidden" name="projectId" value={projectId} />
+        <input type="hidden" name="visibility" value={nextVisibility} />
+        <button className="btn btn-ghost btn-sm" type="submit">
+          {visibility === "org" ? "改为仅成员" : "设为公开"}
+        </button>
+      </form>
+      ) : null}
+      <form action={archiveProject} style={{ display: "inline" }}>
+        <input type="hidden" name="projectId" value={projectId} />
+        <button className="btn btn-ghost btn-sm" type="submit" aria-label={`归档 ${name}`}>归档</button>
+      </form>
+    </span>
   );
 }

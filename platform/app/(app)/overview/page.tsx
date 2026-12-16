@@ -5,6 +5,7 @@ import { currentProject } from "@/lib/data/work-packages";
 import { overview } from "@/lib/data/overview";
 import { fmtMD, fmtDT } from "@/lib/format";
 import { getSessionUser, projectRole } from "@/lib/auth";
+import { isOrgVisible } from "@/lib/data/scope";
 import { can } from "@/lib/domain/permissions";
 
 const HEALTH: Record<string, { label: string; badge: string }> = {
@@ -20,6 +21,8 @@ export default async function OverviewPage() {
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, project.id) : null;
   const canEdit = Boolean(membership && can(membership.role, "project.editInfo", { isAdmin: user?.isAdmin }));
+  // 组织内公开的项目：非成员也能看，但只读 —— 页头明确告知，避免点了按钮才发现没权限
+  const readOnlyPublic = !membership && (await isOrgVisible(project.id));
   const o = await overview(project.id);
   const health = HEALTH[o.project.health] ?? { label: o.project.health, badge: "badge-gray" };
   const percent = o.total ? Math.round((o.done / o.total) * 100) : 0;
@@ -30,6 +33,7 @@ export default async function OverviewPage() {
         <div className="titles">
           <h1 className="page-title">概览 <span className={`badge ${health.badge}`}>{health.label}</span></h1>
           <div className="page-sub">
+            {readOnlyPublic ? <span className="badge badge-outline" style={{ marginRight: 8 }}>组织内公开 · 只读</span> : null}
             {o.project.name}<span className="dim">·</span>
             {fmtMD(o.project.startDate)} → {fmtMD(o.project.dueDate)}
             {o.project.warrantyEnd ? <><span className="dim">·</span>质保至 {fmtMD(o.project.warrantyEnd)}</> : null}

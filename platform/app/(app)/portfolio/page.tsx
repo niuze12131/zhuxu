@@ -8,6 +8,7 @@ import { scopedProjectIds } from "@/lib/data/scope";
 import { ProjectRowMenu } from "./project-row-menu";
 import { OpenProject } from "./open-project";
 import { prisma } from "@/lib/db";
+import { can } from "@/lib/domain/permissions";
 import { fmtYMD } from "@/lib/format";
 
 const STATUS: Record<string, { label: string; badge: string }> = {
@@ -36,6 +37,35 @@ export default async function PortfolioPage() {
         select: { id: true, code: true, name: true, archivedAt: true },
       })
     : [];
+  // 逐个项目的角色 → 决定是否显示「彻底删除」（不可恢复，仅项目经理）
+  const myRoles = user
+    ? new Map(
+        (
+          await prisma.projectMember.findMany({
+            where: { userId: user.id },
+            select: { projectId: true, role: { select: { code: true } } },
+          })
+        ).map((m) => [m.projectId, m.role.code] as const)
+      )
+    : new Map<number, string>();
+  const visibilityOf = new Map(
+    (
+      await prisma.project.findMany({
+        where: { id: { in: user?.isAdmin ? undefined : ids } },
+        select: { id: true, visibility: true },
+      })
+    ).map((p) => [p.id, p.visibility])
+  );
+  const canEditOf = (projectId: number) => {
+    if (user?.isAdmin) return true;
+    const role = myRoles.get(projectId);
+    return Boolean(role) && can(role as "pm" | "member" | "viewer", "project.editInfo", { isAdmin: false });
+  };
+  const canPurgeOf = (projectId: number) => {
+    const role = myRoles.get(projectId);
+    return Boolean(role) && can(role as "pm" | "member" | "viewer", "project.purge", { isAdmin: user?.isAdmin });
+  };
+
   const active = rows.filter((r) => r.status === "active").length;
   const atRisk = rows.filter((r) => r.health !== "normal").length;
   const expiring = rows.filter((r) => r.warranty.key === "expiring" || r.warranty.key === "expired").length;
@@ -91,7 +121,7 @@ export default async function PortfolioPage() {
                     <td className="col-num sm">{p.vulns || "—"}</td>
                     <td className="col-num sm dim">{fmtYMD(p.dueDate)}</td>
                     <td><span className={`badge ${p.warranty.badge}`}>{p.warranty.label}</span></td>
-                    <td><ProjectRowMenu projectId={p.id} name={p.name} archived={false} /></td>
+                    <td><ProjectRowMenu projectId={p.id} name={p.name} archived={false} visibility={visibilityOf.get(p.id)} canEdit={canEditOf(p.id)} canPurge={canPurgeOf(p.id)} /></td>
                   </tr>
                 );
               })}
@@ -119,7 +149,7 @@ export default async function PortfolioPage() {
                       <td className="mono">{p.code}</td>
                       <td>{p.name}</td>
                       <td className="sm dim">{p.archivedAt ? fmtYMD(p.archivedAt) : "—"}</td>
-                      <td><ProjectRowMenu projectId={p.id} name={p.name} archived /></td>
+                      <td><ProjectRowMenu projectId={p.id} name={p.name} archived canPurge={canPurgeOf(p.id)} /></td>
                     </tr>
                   ))}
                 </tbody>

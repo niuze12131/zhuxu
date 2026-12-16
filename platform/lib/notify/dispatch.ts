@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
 import { getIntegrationSecrets } from "@/lib/integrations";
 import { formatOutbound } from "@/lib/notify/format";
+import { assertWebhookOk } from "@/lib/notify/webhook";
+import { alertDeliveryFailures } from "@/lib/notify/alerts";
 
 export type DispatchResult = {
   channel: string;
@@ -18,7 +20,7 @@ async function deliver(channel: string, cfg: Awaited<ReturnType<typeof getIntegr
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ msgtype: "text", text: { content: formatOutbound(item.subject, item.body) } }),
     });
-    if (!res.ok) throw new Error(`webhook HTTP ${res.status}`);
+    await assertWebhookOk(res);
     return;
   }
   if (channel === "resend") {
@@ -42,6 +44,7 @@ export async function dispatchPending(limit = 50): Promise<DispatchResult> {
   let sent = 0;
   let simulated = 0;
   let failed = 0;
+  let lastError: string | null = null;
 
   for (const item of pending) {
     if (!live) {
@@ -59,8 +62,11 @@ export async function dispatchPending(limit = 50): Promise<DispatchResult> {
     } catch (err) {
       await prisma.outbox.update({ where: { id: item.id }, data: { status: "failed", attempts: { increment: 1 }, error: (err as Error).message.slice(0, 200) } });
       failed++;
+      lastError = (err as Error).message.slice(0, 200);
     }
   }
+
+  if (failed) await alertDeliveryFailures({ failed, lastError });
 
   return { channel: live ? cfg.channel : "simulated", live, processed: pending.length, sent, simulated, failed };
 }

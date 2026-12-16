@@ -42,10 +42,16 @@ export function IntegrationForm({ cfg }: { cfg: IntegrationView }) {
             <>
               <label className="field">
                 <span className="field-label">Webhook 地址<span className="req">*</span></span>
-                <input className="input" name="webhookUrl" defaultValue={cfg.webhookUrl ?? ""} placeholder="https://oapi.dingtalk.com/robot/send?access_token=…" />
+                <input
+                  className="input"
+                  name="webhookUrl"
+                  defaultValue=""
+                  placeholder={cfg.webhookConfigured ? `已配置：${cfg.webhookUrl}（留空表示不修改）` : "https://oapi.dingtalk.com/robot/send?access_token=…"}
+                  autoComplete="off"
+                />
               </label>
               <div className="tiny" style={{ lineHeight: 1.8, background: "var(--brand-50)", border: "1px solid var(--brand-line)", borderRadius: "var(--radius-xs)", padding: "8px 10px", color: "var(--brand-700)" }}>
-                Webhook 通道<b>不需要 API Key</b>，填地址即可。<br />
+                Webhook 通道<b>不需要 API Key</b>，填地址即可；地址里的 access_token 等同密钥，<b>加密存储</b>，页面只显示掩码。<br />
                 钉钉机器人若启用「自定义关键词」，关键词填 <b>筑序</b>（所有消息都以「【筑序】」开头）；也可改用「加签 / IP 白名单」。
               </div>
             </>

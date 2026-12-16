@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { resolveCurrentProject } from "@/lib/data/projects";
 import { fmtDT } from "@/lib/format";
+import { ymdCN } from "@/lib/date";
 
 export type WpFilters = {
   projectId: number;
@@ -195,7 +196,7 @@ export async function getWpTimeEntries(wpId: number, currentUserId: number) {
     userId: r.userId,
     userName: r.user.name,
     hours: r.hours,
-    spentOn: r.spentOn.toISOString().slice(0, 10),
+    spentOn: ymdCN(r.spentOn),
     note: r.note,
     mine: r.userId === currentUserId,
   }));

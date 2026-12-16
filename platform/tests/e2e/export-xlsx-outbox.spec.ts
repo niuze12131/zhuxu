@@ -42,7 +42,10 @@ test.describe("通知发件箱", () => {
     expect(body.processed).toBeGreaterThanOrEqual(1);
 
     await page.reload();
-    await expect(page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "通知发件箱" }) }).locator("tbody")).toContainText("simulated");
+    // 面板把状态渲染为中文标签（simulated → 模拟投递）
+    await expect(
+      page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "通知发件箱" }) }).locator("tbody")
+    ).toContainText("模拟投递");
   });
 
   test("非管理员不能触发投递", async ({ page }) => {

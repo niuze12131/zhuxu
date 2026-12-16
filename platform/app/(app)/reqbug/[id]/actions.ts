@@ -31,7 +31,7 @@ export async function decideReqbug(_prev: DecideState, formData: FormData): Prom
 
   const membership = await projectRole(user.id, rec.projectId);
   if (!membership) return { error: "无权访问该项目" };
-  if (!can(membership.role, "reqbug.close", { isAdmin: user.isAdmin })) return { error: "关闭 / 拒绝仅项目经理可操作" };
+  if (!can(membership.role, "reqbug.close", { isAdmin: user.isAdmin })) return { error: "当前角色不能关闭或拒绝" };
 
   await prisma.$transaction([
     prisma.reqBugRecord.update({ where: { id }, data: { status: decision, version, closedReason: reason } }),

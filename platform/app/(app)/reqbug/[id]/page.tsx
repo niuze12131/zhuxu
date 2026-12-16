@@ -100,7 +100,7 @@ export default async function ReqbugDetail({ params }: { params: Promise<{ id: s
             <div className="card-head"><div className="card-title">处置规则</div></div>
             <div className="card-body sm dim" style={{ lineHeight: 1.9 }}>
               需求关闭（已上线）需填计划版本；缺陷关闭需填修复版本与验证结论。<br />
-              拒绝 / 不予修复必须填理由。关闭与拒绝仅项目经理可操作。
+              拒绝 / 不予修复必须填理由；只读观察者不可操作。
             </div>
           </div>
         </div>

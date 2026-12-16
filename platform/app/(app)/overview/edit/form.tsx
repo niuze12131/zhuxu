@@ -14,6 +14,7 @@ export function EditProjectForm({
     client: string;
     status: string;
     health: string;
+    visibility: string;
     startDate: string;
     dueDate: string;
     warrantyStart: string;
@@ -50,6 +51,13 @@ export function EditProjectForm({
             <option value="normal">正常</option>
             <option value="at_risk">有风险</option>
             <option value="critical">严重</option>
+          </select>
+        </label>
+        <label className="field">
+          <span className="field-label">项目可见性</span>
+          <select className="select" name="visibility" defaultValue={project.visibility}>
+            <option value="members">仅成员可见</option>
+            <option value="org">组织内公开（非成员只读）</option>
           </select>
         </label>
         <label className="field">

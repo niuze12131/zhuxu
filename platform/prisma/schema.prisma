@@ -83,6 +83,8 @@ model UserPreference {
 model UserSession {
   id           Int       @id @default(autoincrement())
   userId       Int
+  /// 会话令牌的 sha256（令牌本身只存在浏览器 Cookie 里，不落库）
+  tokenHash    String?   @unique
   device       String
   ip           String
   location     String?
@@ -470,6 +472,8 @@ model Document {
   /// 文档正文（周报快照等纯文本内容）
   body      String?
   version   String?
+  /// 周报等「已发送」时间；为空表示仅快照未发送
+  sentAt    DateTime?
   deletedAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -685,11 +689,6 @@ model IntegrationConfig {
   webhookUrl   String?
   resendKeyEnc String?
   resendFrom   String?
-  smtpHost     String?
-  smtpPort     Int?
-  smtpUser     String?
-  smtpPassEnc  String?
-  smtpFrom     String?
   enabled      Boolean   @default(false)
   lastTestAt   DateTime?
   lastTestOk   Boolean?
@@ -717,7 +716,10 @@ model ReminderAck {
   id      Int      @id @default(autoincrement())
   userId  Int
   key     String
-  ackedAt DateTime @default(now())
+  /// 永久忽略的时间；为空时该行只表示「稍后提醒」
+  ackedAt DateTime?
+  /// 「稍后提醒」到期时间：在此之前隐藏，到期后自动回到列表
+  snoozeUntil DateTime?
 
   @@unique([userId, key])
 }

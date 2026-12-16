@@ -23,7 +23,17 @@ async function deliver(channel, cfg, item) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ msgtype: "text", text: { content: fmt(item.subject, item.body) } }),
     });
-    if (!res.ok) throw new Error(`webhook HTTP ${res.status} ${(await res.text()).slice(0, 120)}`);
+    // 钉钉/企业微信失败时仍是 200，错误码在 body
+    const text = await res.text().catch(() => "");
+    if (!res.ok) throw new Error(`webhook HTTP ${res.status} ${text.slice(0, 120)}`);
+    try {
+      const body = JSON.parse(text);
+      if (typeof body.errcode === "number" && body.errcode !== 0) throw new Error(`webhook errcode ${body.errcode}：${body.errmsg ?? "未知错误"}`);
+      if (body.ok === false) throw new Error(`webhook 拒绝：${body.error ?? "未知错误"}`);
+    } catch (err) {
+      if (err instanceof SyntaxError) return; // 非 JSON（如 Slack 的空响应）视为成功
+      throw err;
+    }
     return;
   }
   if (channel === "resend") {
@@ -52,15 +62,47 @@ function decryptSecret(payload) {
   }
 }
 
+const ENC_PREFIX = "enc:v1:";
+/** 新版本把 webhook 地址加密存库；兼容历史明文 */
+function decodeWebhookUrl(stored) {
+  if (!stored) return null;
+  if (!stored.startsWith(ENC_PREFIX)) return stored;
+  return decryptSecret(stored.slice(ENC_PREFIX.length));
+}
+
 async function loadConfig() {
   const cfg = await prisma.integrationConfig.findUnique({ where: { id: 1 } });
   return {
     channel: cfg?.channel ?? "simulated",
     enabled: cfg?.enabled ?? false,
-    webhookUrl: cfg?.webhookUrl ?? null,
+    // 必须解密后再投递：库里存的是 enc:v1: 信封
+    webhookUrl: decodeWebhookUrl(cfg?.webhookUrl),
     resendKey: decryptSecret(cfg?.resendKeyEnc),
     resendFrom: cfg?.resendFrom ?? null,
   };
+}
+
+/** 投递失败时通知平台管理员；30 分钟内同一管理员只提醒一次 */
+async function alertFailures(failed, lastError) {
+  if (!failed) return;
+  const admins = await prisma.user.findMany({ where: { isAdmin: true, disabledAt: null }, select: { id: true } });
+  const since = new Date(Date.now() - 30 * 60_000);
+  for (const a of admins) {
+    const recent = await prisma.notification.findFirst({
+      where: { userId: a.id, kind: "delivery", createdAt: { gte: since } },
+      select: { id: true },
+    });
+    if (recent) continue;
+    await prisma.notification.create({
+      data: {
+        userId: a.id,
+        kind: "delivery",
+        title: `通知投递失败 ${failed} 条`,
+        body: String(lastError ?? "请检查通知通道配置").slice(0, 400),
+        link: "/admin?tab=notify",
+      },
+    });
+  }
 }
 
 async function runOnce() {
@@ -68,6 +110,7 @@ async function runOnce() {
   const live = cfg.enabled && (cfg.channel === "webhook" ? !!cfg.webhookUrl : cfg.channel === "resend" ? !!cfg.resendKey : false);
   const pending = await prisma.outbox.findMany({ where: { status: "pending" }, take: 50, orderBy: { createdAt: "asc" } });
   let sent = 0, simulated = 0, failed = 0;
+  let lastError = null;
 
   for (const item of pending) {
     if (!live) {
@@ -82,8 +125,10 @@ async function runOnce() {
     } catch (err) {
       await prisma.outbox.update({ where: { id: item.id }, data: { status: "failed", attempts: { increment: 1 }, error: String(err.message).slice(0, 200) } });
       failed++;
+      lastError = String(err.message).slice(0, 200);
     }
   }
+  if (failed) await alertFailures(failed, lastError);
   return { processed: pending.length, sent, simulated, failed, channel: live ? cfg.channel : "simulated" };
 }
 

@@ -5,6 +5,7 @@ import { currentProject } from "@/lib/data/work-packages";
 import { toCsv } from "@/lib/domain/csv";
 import { buildXlsx } from "@/lib/xlsx";
 import { fmtYMD } from "@/lib/format";
+import { cnStartOfDay } from "@/lib/date";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +72,46 @@ export async function GET(req: Request) {
     const list = await prisma.reqBugRecord.findMany({ where: { projectId: project.id, deletedAt: null }, orderBy: { code: "asc" } });
     headers = keys.map((k) => REQ_FIELDS[k].header);
     rows = list.map((r) => keys.map((k) => REQ_FIELDS[k].get(r)));
+  } else if (type === "baseline") {
+    // 基线跨版长表：编号 / 工作包 / 版本 / 理由 / 基线时间 / 完成日期 / 较上一版(天)
+    const versions = await prisma.projectBaseline.findMany({
+      where: { projectId: project.id },
+      orderBy: { version: "asc" },
+      select: { id: true, version: true, reason: true, createdAt: true },
+    });
+    const ordered = versions;
+    headers = ["编号", "工作包", "基线版本", "基线理由", "基线时间", "完成日期", "较上一版(天)"];
+    const dueByVersion = new Map<number, Map<number, Date>>();
+    for (const v of ordered) {
+      const items = await prisma.baselineItem.findMany({ where: { baselineId: v.id }, select: { wpId: true, dueDate: true } });
+      dueByVersion.set(v.version, new Map(items.map((i) => [i.wpId, i.dueDate])));
+    }
+    const wpIds = [...new Set([...dueByVersion.values()].flatMap((m) => [...m.keys()]))];
+    const wps = await prisma.workPackage.findMany({ where: { id: { in: wpIds } }, select: { id: true, code: true, subject: true } });
+    const wpMap = new Map(wps.map((w) => [w.id, w]));
+    const dayOf = (d: Date) => Math.floor((cnStartOfDay(d).getTime()) / 86400000);
+
+    rows = [];
+    for (let idx = 0; idx < ordered.length; idx++) {
+      const v = ordered[idx];
+      const cur = dueByVersion.get(v.version)!;
+      const prev = idx > 0 ? dueByVersion.get(ordered[idx - 1].version)! : null;
+      for (const [wpId, due] of cur) {
+        const w = wpMap.get(wpId);
+        if (!w) continue;
+        const prevDue = prev?.get(wpId);
+        const delta = prevDue ? dayOf(due) - dayOf(prevDue) : null;
+        rows.push([
+          w.code,
+          w.subject,
+          `v${v.version}`,
+          v.reason ?? "",
+          fmtYMD(v.createdAt),
+          fmtYMD(due),
+          delta === null ? "" : delta > 0 ? `+${delta}` : String(delta),
+        ]);
+      }
+    }
   } else {
     const keys = (fieldsParam || "code,subject,type,status,priority,owner,start,due,progress").split(",").filter((k) => WP_FIELDS[k]);
     const list = await prisma.workPackage.findMany({
@@ -91,9 +132,10 @@ export async function GET(req: Request) {
     data: { actorId: user.id, action: "export", targetType: type === "wp" ? "work_package" : type, detail: `${rows.length} 行 / ${headers.length} 列 / ${format}` },
   });
 
-  const base = `${type === "wp" ? "工作包" : type === "vuln" ? "漏洞" : "需求缺陷"}_${new Date().toISOString().slice(0, 10)}`;
+  const TYPE_LABEL: Record<string, string> = { wp: "工作包", vuln: "漏洞", reqbug: "需求缺陷", baseline: "基线偏差" };
+  const base = `${TYPE_LABEL[type] ?? type}_${new Date().toISOString().slice(0, 10)}`;
   if (format === "xlsx") {
-    const buf = buildXlsx(type === "wp" ? "工作包" : type === "vuln" ? "漏洞" : "需求缺陷", [headers, ...rows.map((r) => r.map((c) => c ?? ""))]);
+    const buf = buildXlsx(TYPE_LABEL[type] ?? type, [headers, ...rows.map((r) => r.map((c) => c ?? ""))]);
     return new Response(new Uint8Array(buf), {
       headers: {
         "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

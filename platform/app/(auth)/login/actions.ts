@@ -1,11 +1,21 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { safeNext } from "@/lib/nav";
+import { checkLoginBlocked, clearLoginFailures, recordLoginFailure } from "@/lib/domain/rate-limit";
+
+/** 取请求来源 IP（反代下取 X-Forwarded-For 第一段） */
+async function clientIp() {
+  const h = await headers();
+  return (h.get("x-forwarded-for") ?? h.get("x-real-ip") ?? "local").split(",")[0]!.trim();
+}
+
+const MINUTE = 60_000;
 
 const schema = z.object({
   // 兼容用户名与邮箱：都走同一个字段
@@ -24,17 +34,27 @@ export async function login(formData: FormData) {
 
   const { email, password, next } = parsed.data;
   const identifier = email.toLowerCase();
+  const attempt = { accountKey: identifier, ipKey: await clientIp() };
+
+  // 先看是否已被锁，避免持续跑 bcrypt 与账号探测
+  const blockedMs = checkLoginBlocked(attempt);
+  if (blockedMs !== null) {
+    redirect("/login?error=" + encodeURIComponent(`尝试次数过多，请 ${Math.ceil(blockedMs / MINUTE)} 分钟后再试`));
+  }
+
   const user = await prisma.user.findFirst({
     where: { OR: [{ email: identifier }, { username: identifier }] },
   });
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    recordLoginFailure(attempt);
     redirect("/login?error=" + encodeURIComponent("邮箱或密码不正确"));
   }
   if (user.disabledAt) {
     redirect("/login?error=" + encodeURIComponent("账号待开通或已停用，请联系管理员"));
   }
 
-  const session = await createSession(user!.id, { device: "Chrome · 本机", ip: "127.0.0.1" });
+  clearLoginFailures(attempt);
+  const session = await createSession(user!.id, { device: "Chrome · 本机", ip: attempt.ipKey });
   await prisma.$transaction([
     prisma.user.update({ where: { id: user!.id }, data: { updatedAt: new Date() } }),
     prisma.auditLog.create({ data: { actorId: user!.id, action: "login", targetType: "user", targetId: user!.id, detail: `会话 #${session.id}` } }),

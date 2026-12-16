@@ -97,7 +97,7 @@ export default async function VulnDetail({ params }: { params: Promise<{ id: str
           <div className="card">
             <div className="card-head"><div className="card-title">处置规则</div></div>
             <div className="card-body sm dim" style={{ lineHeight: 1.9 }}>
-              关闭必须填写复测结论（≥ 5 字），仅项目经理可操作。<br />
+              关闭必须填写复测结论（≥ 5 字）；只读观察者不可操作。<br />
               严重与高等级必须在期限内整改，逾期进入提醒中心并置顶。
             </div>
           </div>

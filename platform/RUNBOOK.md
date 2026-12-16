@@ -11,10 +11,10 @@
 | 项 | 值 |
 |---|---|
 | 路由 | 19 条页面 + 3 条 API（health / search / export / import-template） |
-| 数据模型 | 40 张表（Prisma schema，SQLite WAL） |
+| 数据模型 | 43 个模型（Prisma schema，SQLite WAL） |
 | 页面 | 工作台、项目总览、到期提醒、维保、负载、概览、工作包（列表/详情/导入）、时间线、看板、风险、漏洞、需求、交付物、周报、成员、文档、讨论区（列表/详情）、会议（列表/详情）、我的账户、平台设置 |
 | 能力 | 认证与会话、36 行权限矩阵、乐观锁、软删除与回收站、审计、保存视图、列设置、批量+撤销、导入导出、周报快照、⌘K 检索、9 套皮肤 |
-| 测试 | 单测 9 + E2E 63（合计 72） |
+| 测试 | 单测 57（6 文件）+ E2E 275（51 文件） |
 
 ## 2. 本地启动
 
@@ -46,13 +46,46 @@ npm run dev                     # http://localhost:3100
 ## 4. 测试
 
 ```bash
-npm test                 # 单测：权限矩阵 36 行 + 提醒分桶（9 条）
-npm run test:e2e         # E2E：63 条（自建 data/test.sqlite，不污染开发库）
-npm run test:all         # 两者一起（72 条，约 90 秒）
+npm test                 # 单测 57 条（权限矩阵 18 + CI 配置 31 + 其余 8）
+npm run test:e2e         # E2E 275 条（自建 data/test.sqlite，不污染开发库）
+npm run test:all         # 两者一起（332 条）
 SHOTS=1 npx playwright test screenshots.spec.ts   # 生成页面截图到 screenshots/
 ```
 
 E2E 复用系统 Chrome（`CHROME_PATH` 可覆盖）；CI 中装 Playwright 自带 Chromium 后删掉 `executablePath`。
+
+### 4.1 容器里的 pids 上限（重要）
+
+本开发容器 `pids.max = 512`（常驻已占约 200），Chromium 多进程会把进程/线程数顶到上限，
+表现为 `Target crashed`，并在 `platform/` 留下 `core.*`（`file` 确认来自
+`/usr/lib/chromium/chromium --type=renderer`）。历史上累计过 507 个、31GB。
+
+- **E2E 不要与 `npm run build` 并行跑**，否则两边抢 pid，崩溃率显著上升。
+- 冒烟/截图类任务可加 `E2E_SINGLE_PROCESS=1`（配置已支持），用单进程换稳定。
+- 已崩溃留下的 `core.*` 可直接删（已在 `.gitignore`）：`cd platform && rm -f core.*`。
+- 2026-12-11 复跑全量：244 通过 / 31 跳过（`screenshots.spec.ts` 需 `SHOTS=1`）/ 0 失败，8 分钟，**0 个新 core**。
+
+### 4.2 人工验收辅助脚本
+
+起服务后（`npm run start`，需 `DATABASE_URL` 指向开发库）可跑：
+
+```bash
+node scripts/shot-review.mjs     # 登录后抓 工作包/时间线/风险/漏洞/需求 的 1440×900 首屏+整页，落到 screenshots/review/（已 gitignore）
+node scripts/shot-skins.mjs      # 逐个主题（9 种外观）抓工作包列表，跑完自动恢复原偏好
+node scripts/check-overflow.mjs  # 5 页 × 1440/1280/1024/768/390 的横向溢出体检
+```
+
+以上脚本都复用系统 Chrome（`CHROME_PATH` 可覆盖），不写业务数据（`shot-skins` 只临时改 `UserPreference` 并还原）。
+
+### 4.3 对比度守卫
+
+```bash
+npm run check:contrast           # 解析 app.css + skins.css，逐主题校验灰阶对比度
+```
+
+口径：`--text-3`（表格日期/负责人等数据层）必须 **≥ 4.5:1**，`--text-4`（提示装饰层）**≥ 3.0:1**，
+且任何皮肤都不得把 `.dim` 改回 `text-4`。`--paper` 为半透明的（如 neon）会先合成到 `--canvas` 再算。
+该检查已纳入 `npm run ci`，改配色忘了校准会直接失败。
 
 ## 4.5 持续集成
 
@@ -216,13 +249,27 @@ Windows / macOS 的 Docker Desktop 对 bind mount 权限做了映射，一般不
 | 自动投递 | `npm run worker`（常驻，每 60 秒一轮）；或 compose 的 `worker` 服务；手动补发 `OUTBOX_ONCE=1 node scripts/outbox-worker.mjs` |
 | 查看 | 平台设置 → 通知发件箱（最近 10 条 + 待投递数） |
 
+## 6.6 会话与登录安全
+
+- **会话令牌**：登录下发 32 字节随机令牌（43 位 base64url），库中只存 `sha256`（`UserSession.tokenHash`）。
+  历史上的「自增数字 id 当 Cookie」已被移除——那种设计下改个数字即可冒用任意账号。
+- **格式校验**：非 43 位令牌（含旧版数字 id、畸形值）一律按未登录处理，不查询数据库。
+- **失效路径**：退出登录、改密、重置密码、管理员停用都会写 `revokedAt`，令牌立即失效。
+- **登录限流**（`lib/domain/rate-limit.ts`，进程内滑动窗口）：
+  - 同一「IP + 账号」连续失败 8 次 → 锁 10 分钟（`LOGIN_MAX_FAILURES`）
+  - 同一 IP 连续失败 30 次 → 锁 10 分钟（`LOGIN_MAX_FAILURES_IP`）
+  - 登录成功清空该账号与 IP 的计数
+- **回归探针**：`node scripts/probe-security.mjs`（需先起服务），验证数字 id 全部被拒、畸形令牌被拒、合法令牌可用、撤销后立即失效、库中无明文。
+
 ## 7. 已知限制
 
 1. **单实例**：SQLite 单写，不能多副本；需要多实例时按 `docs/09 §8` 迁 PostgreSQL。
-2. **通知只落站内**：`Notification` 已建，邮件/IM 通道待接（`notify` 15 键已就绪）。
-3. **附件上传未实现**：`Attachment` 表就绪，文档库当前只有元数据。
-4. **导入仅 CSV**：xlsx 排在后续。
-5. **审计日志无导出**：页面可查最近 12 条，导出待补。
+2. **通知通道需配置**：站内通知必达；配置 Webhook / Resend 后真实投递，未配置时 Outbox 记为「模拟投递」。投递失败会给管理员发 `delivery` 通知（30 分钟节流）。
+3. **登录限流是进程内计数**：见 §6.6；多副本部署需换成 Redis / 数据库共享计数。
+4. **会话不滑动续期**：令牌有效期 7 天，到期需重新登录（`lastActiveAt` 每 5 分钟节流更新，供设备列表与过期清理使用）。
+5. **旧会话已作废**：2026-12-11 起会话令牌改为随机串，升级后所有旧 Cookie（纯数字 id）一律失效，需重新登录一次。
+
+> 注：附件上传、CSV/XLSX 双向导入、审计日志筛选与导出、附件版本链、详情浮层（`?peek=`）均已实现，不再列为限制。
 
 ## 8. 目录结构
 

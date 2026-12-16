@@ -10,6 +10,8 @@ import { collectRemindersForProjects } from "@/lib/domain/reminders";
 import { portfolio } from "@/lib/data/portfolio";
 import { StatusDonut } from "@/components/status-donut";
 import { fmtMD } from "@/lib/format";
+import { cnStartOfDay } from "@/lib/date";
+import { startOfToday, bucketOf } from "@/lib/domain/reminders";
 import { WeeklyTrend } from "@/components/weekly-trend";
 import { MonthCalendar } from "@/components/month-calendar";
 
@@ -72,11 +74,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   ]);
 
   // 7 天内到期（与提醒页同源）
-  const todayStart = new Date().setHours(0, 0, 0, 0);
+  const todayStart = startOfToday().getTime();
   const dueSoon = allReminders
     .filter((r) => ["workpackage", "milestone"].includes(r.kind))
     .filter((r) => {
-      const days = Math.ceil((new Date(r.due).setHours(0, 0, 0, 0) - todayStart) / 86400000);
+      const days = Math.round((cnStartOfDay(new Date(r.due)).getTime() - todayStart) / 86400000);
       return days >= 0 && days <= 7;
     }).length;
 

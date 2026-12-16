@@ -19,6 +19,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   if (projectId) {
     const m = await projectRole(user.id, projectId);
     if (!m) return new Response("无权访问", { status: 403 });
+  } else if (!user.isAdmin) {
+    // 既不属于文档也不属于工作包的「孤儿附件」不放进任何项目成员手里
+    return new Response("无权访问", { status: 403 });
   }
 
   const buf = await readStored(att.storageKey);

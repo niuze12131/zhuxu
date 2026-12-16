@@ -55,7 +55,7 @@ export async function acceptDeliverable(_prev: ActionState, formData: FormData):
 
   const m = await projectRole(user.id, d.projectId);
   if (!m) return { error: "无权访问该项目" };
-  if (!can(m.role, "acceptance.record", { isAdmin: user.isAdmin })) return { error: "仅项目经理可录入验收结果" };
+  if (!can(m.role, "acceptance.record", { isAdmin: user.isAdmin })) return { error: "当前角色不能录入验收结果" };
 
   const acceptedAt = new Date();
   const nextStatus = result === "pass" ? "accepted" : result === "conditional" ? "accepted" : "rejected";

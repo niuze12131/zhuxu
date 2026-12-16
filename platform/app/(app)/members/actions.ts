@@ -13,7 +13,7 @@ async function guard(projectId: number) {
   if (!user) return { error: "登录已过期" as const };
   const m = await projectRole(user.id, projectId);
   if (!m) return { error: "无权访问该项目" as const };
-  if (!can(m.role, "member.manage", { isAdmin: user.isAdmin })) return { error: "只有项目经理可以管理成员" as const };
+  if (!can(m.role, "member.manage", { isAdmin: user.isAdmin })) return { error: "当前角色不能管理成员" as const };
   return { user, role: m.role };
 }
 

@@ -14,7 +14,7 @@ const GROUP: { title: string; actions: Action[] }[] = [
   { title: "工作包", actions: ["project.view", "wp.create", "wp.edit", "wp.delete", "wp.changeStatus", "wp.assign", "wp.changeDates", "comment.create"] },
   { title: "台账", actions: ["risk.manage", "vuln.manage", "vuln.close", "reqbug.manage", "reqbug.close"] },
   { title: "交付与质量", actions: ["deliverable.submit", "acceptance.record", "baseline.manage", "weekly.generate"] },
-  { title: "治理", actions: ["member.manage", "project.editInfo", "project.archive", "project.export", "admin.manage", "audit.view"] },
+  { title: "治理", actions: ["member.manage", "project.editInfo", "project.archive", "project.purge", "project.export", "admin.manage", "audit.view"] },
 ];
 
 const ACTION_LABEL: Partial<Record<Action, string>> = {
@@ -24,7 +24,7 @@ const ACTION_LABEL: Partial<Record<Action, string>> = {
   "vuln.manage": "登记与编辑漏洞", "vuln.close": "关闭漏洞", "reqbug.manage": "登记与编辑需求",
   "reqbug.close": "关闭/拒绝需求", "deliverable.submit": "提交交付物", "acceptance.record": "录入验收结果",
   "baseline.manage": "创建/重建基线", "weekly.generate": "生成周报", "member.manage": "管理成员与角色",
-  "project.editInfo": "改项目信息", "project.archive": "归档/删除项目", "project.export": "导出",
+  "project.editInfo": "改项目信息", "project.archive": "归档项目", "project.purge": "彻底删除项目", "project.export": "导出",
   "admin.manage": "管理平台设置", "audit.view": "查看审计日志",
 };
 

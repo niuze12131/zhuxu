@@ -29,7 +29,7 @@ export async function closeVuln(_prev: CloseState, formData: FormData): Promise<
 
   const membership = await projectRole(user.id, vuln.projectId);
   if (!membership) return { error: "无权访问该项目" };
-  if (!can(membership.role, "vuln.close", { isAdmin: user.isAdmin })) return { error: "仅项目经理可关闭漏洞" };
+  if (!can(membership.role, "vuln.close", { isAdmin: user.isAdmin })) return { error: "当前角色不能关闭漏洞" };
 
   await prisma.$transaction([
     prisma.vulnRecord.update({ where: { id }, data: { status: "closed", retestResult, closedAt: new Date() } }),

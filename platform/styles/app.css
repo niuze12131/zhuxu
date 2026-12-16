@@ -22,8 +22,10 @@
 
   --text: #14161b;
   --text-2: #555b66;
-  --text-3: #868c98;
-  --text-4: #a8adb8;
+  /* text-3 用于表格日期/元数据等「必须读得清」的次要信息：白底 5.21:1、画布 4.77:1，过 AA */
+  --text-3: #666d7a;
+  /* text-4 仅用于提示/装饰性文字，不作为数据载体：白底 4.14:1（AA 边界下，勿用于正文） */
+  --text-4: #767d8b;
 
   --brand: #1e5c4c;
   --brand-600: #1a5343;
@@ -637,6 +639,14 @@ a.sidebar-foot:focus-visible { outline: 2px solid var(--shell-active-bar); outli
 .progress.red > i { background: var(--c-late); }
 .pct { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
+/* 列表里的「进度条 + 精确值」：条只给形态，数字给可读值（Operate 模式下必须能读出 43%） */
+.progress-cell { display: flex; align-items: center; gap: 8px; }
+.progress-cell .progress { flex: 1; min-width: 40px; }
+.progress-cell .pct { flex: none; text-align: right; min-width: 34px; color: var(--text-2); }
+
+.baseline-form { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.baseline-form .input { flex: none; }
+
 /* ---------- 7. Toolbar / filters ---------- */
 .toolbar {
   display: flex;
@@ -1204,7 +1214,7 @@ tr.is-selected .row-check { background: var(--brand); border-color: var(--brand)
 /* ---------- 17. Misc ---------- */
 .divider { height: 1px; background: var(--line-2); }
 .muted { color: var(--text-3); }
-.dim { color: var(--text-4); }
+.dim { color: var(--text-3); }
 .mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: -0.01em; }
 .num { font-variant-numeric: tabular-nums; }
 .tiny { font-size: 11px; }
@@ -1875,6 +1885,7 @@ html { scrollbar-width: thin; scrollbar-color: #cdd2da transparent; }
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
 }
+.np-kinds { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); }
 .notify-panel .np-head {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; border-bottom: 1px solid var(--line-2);
@@ -2157,6 +2168,13 @@ table.data th[data-col].is-hidden, table.data td[data-col].is-hidden { display: 
 .rem-date b { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rem-date.is-red b { color: var(--red); }
 .rem-date.is-amber b { color: var(--amber); }
+.rem-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.rem-snooze { display: flex; align-items: center; gap: 4px; }
+.rem-snooze select {
+  height: 26px; padding: 0 4px; font-size: 11.5px; color: var(--text-2);
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-xs);
+}
+.rem-actions form { margin: 0; }
 .rem-main { flex: 1; min-width: 0; }
 .rem-main a { color: var(--text); text-decoration: none; }
 .rem-main a:hover { color: var(--brand); }

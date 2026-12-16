@@ -28,7 +28,7 @@ export default async function EditProjectPage() {
   const project = await prisma.project.findUnique({
     where: { id: current.id },
     select: {
-      id: true, code: true, name: true, client: true, status: true, health: true,
+      id: true, code: true, name: true, client: true, status: true, health: true, visibility: true,
       startDate: true, dueDate: true, warrantyStart: true, warrantyEnd: true, warrantySla: true, templateCode: true,
     },
   });
@@ -56,6 +56,7 @@ export default async function EditProjectPage() {
               client: project.client,
               status: project.status,
               health: project.health,
+      visibility: project.visibility,
               startDate: iso(project.startDate),
               dueDate: iso(project.dueDate),
               warrantyStart: iso(project.warrantyStart),

@@ -59,6 +59,24 @@ test.describe("周报", () => {
   });
 });
 
+test.describe("周报发送", () => {
+  test("发送给成员：生成快照并给出已发送反馈", async ({ page }) => {
+    await login(page);
+    await page.goto("/weekly");
+
+    // 发送前会弹确认框，默认会被 Playwright 取消
+    page.on("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "发送给成员" }).click();
+
+    await expect(page).toHaveURL(/sent=1/, { timeout: 15_000 });
+    await expect(page.locator(".state-error")).toContainText("周报已发送");
+
+    // 快照落到文档库
+    await page.goto("/docs");
+    await expect(page.locator("tbody").filter({ hasText: "项目周报" }).first()).toBeVisible();
+  });
+});
+
 test.describe("周报汇总", () => {
   test("进展备注完整展示，不截断", async ({ page }) => {
     await login(page);

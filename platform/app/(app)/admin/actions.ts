@@ -5,6 +5,7 @@ import { setFlash } from "@/lib/flash";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { cleanupExpired } from "@/lib/maintenance";
+import { dispatchPending } from "@/lib/notify/dispatch";
 
 async function requireAdmin() {
   const user = await getSessionUser();
@@ -46,5 +47,42 @@ export async function runCleanup(): Promise<void> {
       detail: `保留 ${r.days} 天：工作包 ${r.workPackages} / 文档 ${r.documents} / 附件 ${r.attachments} / 会话 ${r.sessions} / 通知 ${r.notifications} / 发件箱 ${r.outbox}`,
     },
   });
+  revalidatePath("/admin");
+}
+
+/** 立即投递发件箱（不等待 60 秒的 worker） */
+export async function dispatchOutboxNow(): Promise<void> {
+  const user = await requireAdmin();
+  if (!user) return;
+  const res = await dispatchPending(50);
+  await setFlash(
+    "ok",
+    res.live
+      ? `已通过 ${res.channel} 投递 ${res.processed} 条：成功 ${res.sent} · 失败 ${res.failed}`
+      : `未启用真实通道，已把 ${res.processed} 条标记为模拟投递`
+  );
+  revalidatePath("/admin");
+}
+
+/** 把失败的消息放回待投递队列，下一轮 worker 会重试 */
+export async function retryFailedOutbox(): Promise<void> {
+  const user = await requireAdmin();
+  if (!user) return;
+  const r = await prisma.outbox.updateMany({ where: { status: "failed" }, data: { status: "pending", error: null } });
+  await setFlash(r.count ? "ok" : "error", r.count ? `已重新入队 ${r.count} 条失败消息` : "没有失败的消息");
+  revalidatePath("/admin");
+}
+
+/** 单条重发：把任意状态的消息放回待投递队列（正文与收件人不变） */
+export async function requeueOutboxItem(formData: FormData): Promise<void> {
+  const user = await requireAdmin();
+  if (!user) return;
+  const id = Number(formData.get("id"));
+  if (!Number.isFinite(id)) return;
+  const r = await prisma.outbox.updateMany({
+    where: { id },
+    data: { status: "pending", error: null, sentAt: null },
+  });
+  await setFlash(r.count ? "ok" : "error", r.count ? "已重新入队，下一轮投递会再试一次" : "消息不存在");
   revalidatePath("/admin");
 }

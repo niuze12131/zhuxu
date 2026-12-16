@@ -17,7 +17,7 @@ export async function createDeliverable(_prev: DeliverableCreateState, formData:
 
   const m = await projectRole(user.id, project.id);
   if (!m || !can(m.role, "project.editInfo", { isAdmin: user.isAdmin })) {
-    return { error: "只有项目经理可以新增交付物" };
+    return { error: "当前角色不能新增交付物" };
   }
 
   const parsed = deliverableCreateSchema.safeParse(Object.fromEntries(formData));

@@ -11,7 +11,7 @@ import { cleanupPreview } from "@/lib/maintenance";
 import { AuditFiltersBar } from "./audit-filters";
 import { IntegrationForm } from "./integration-form";
 import { OrgForm, AppearanceForm } from "./settings-forms";
-import { restoreItem, runCleanup } from "./actions";
+import { restoreItem, runCleanup, dispatchOutboxNow, retryFailedOutbox, requeueOutboxItem } from "./actions";
 import { toggleAdmin, toggleDisabled, saveDictItem } from "./settings-actions";
 import { ResetLinkButton } from "./reset-link-button";
 import { GlobalRoleSelect } from "./global-role-select";
@@ -252,30 +252,100 @@ function DictCard({
   );
 }
 
+const OUTBOX_STATUS: Record<string, { label: string; badge: string }> = {
+  pending: { label: "待投递", badge: "badge-amber" },
+  sent: { label: "已发送", badge: "badge-green" },
+  simulated: { label: "模拟投递", badge: "badge-blue" },
+  failed: { label: "失败", badge: "badge-red" },
+};
+
 async function OutboxCard() {
-  const [outbox, pending] = await Promise.all([
-    prisma.outbox.findMany({ orderBy: { createdAt: "desc" }, take: 12, select: { id: true, channel: true, to: true, subject: true, status: true, createdAt: true } }),
-    prisma.outbox.count({ where: { status: "pending" } }),
+  const [outbox, counts, integration] = await Promise.all([
+    prisma.outbox.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: { id: true, channel: true, to: true, subject: true, body: true, status: true, attempts: true, error: true, sentAt: true, createdAt: true },
+    }),
+    prisma.outbox.groupBy({ by: ["status"], _count: { _all: true } }),
+    getIntegration(),
   ]);
+  const byStatus = new Map(counts.map((c) => [c.status, c._count._all]));
+  const pending = byStatus.get("pending") ?? 0;
+  const failed = byStatus.get("failed") ?? 0;
+  const channelLabel =
+    !integration.enabled || integration.channel === "simulated"
+      ? "未启用真实通道（模拟投递）"
+      : integration.channel === "webhook"
+        ? "Webhook（真实发送）"
+        : "Resend 邮件（真实发送）";
+
   return (
     <section className="card">
-      <div className="card-head"><div className="card-title">通知发件箱</div><div className="right"><span className="tiny dim">待投递 {pending} · 最近 {outbox.length}</span></div></div>
-      <div className="card-body" style={{ padding: outbox.length ? 0 : undefined }}>
+      <div className="card-head">
+        <div className="card-title">通知发件箱</div>
+        <div className="right" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span className="tiny dim">待投递 {pending} · 失败 {failed} · 最近 {outbox.length}</span>
+          <form action={dispatchOutboxNow}>
+            <button className="btn btn-ghost btn-sm" type="submit" disabled={pending === 0}>立即投递</button>
+          </form>
+          <form action={retryFailedOutbox}>
+            <button className="btn btn-ghost btn-sm" type="submit" disabled={failed === 0}>重试失败</button>
+          </form>
+        </div>
+      </div>
+      <div className="card-body" style={{ padding: 0 }}>
+        <div className="toolbar" style={{ border: 0, borderBottom: "1px solid var(--line-2)", borderRadius: 0 }}>
+          <span className="tiny dim">通道：{channelLabel}</span>
+          <span className="tiny dim" style={{ marginLeft: "auto" }}>
+            已发送 {byStatus.get("sent") ?? 0} · 模拟 {byStatus.get("simulated") ?? 0} · 待投递 {pending} · 失败 {failed}
+          </span>
+        </div>
         {outbox.length ? (
           <table className="data">
-            <thead><tr><th>收件</th><th>主题</th><th style={{ width: 80 }}>状态</th><th style={{ width: 110 }} className="col-num">创建</th></tr></thead>
+            <thead>
+              <tr>
+                <th>收件</th>
+                <th>主题</th>
+                <th style={{ width: 90 }}>状态</th>
+                <th style={{ width: 60 }} className="col-num">尝试</th>
+                <th style={{ width: 150 }}>投递时间 / 错误</th>
+                <th style={{ width: 76 }}>操作</th>
+              </tr>
+            </thead>
             <tbody>
-              {outbox.map((o) => (
-                <tr key={o.id}>
-                  <td className="sm">{o.to}<div className="tiny dim">{o.channel}</div></td>
-                  <td className="sm">{o.subject}</td>
-                  <td><span className={`badge ${o.status === "sent" ? "badge-green" : o.status === "simulated" ? "badge-blue" : o.status === "failed" ? "badge-red" : "badge-amber"}`}>{o.status}</span></td>
-                  <td className="col-num sm dim">{fmtDT(o.createdAt)}</td>
-                </tr>
-              ))}
+              {outbox.map((o) => {
+                const st = OUTBOX_STATUS[o.status] ?? { label: o.status, badge: "badge-gray" };
+                return (
+                  <tr key={o.id}>
+                    <td className="sm">{o.to}<div className="tiny dim">{o.channel}</div></td>
+                    <td className="sm">
+                      <details>
+                        <summary style={{ cursor: "pointer" }}>{o.subject}</summary>
+                        <pre className="tiny" style={{ whiteSpace: "pre-wrap", margin: "6px 0 0", color: "var(--text-2)", maxHeight: 180, overflow: "auto" }}>
+                          {o.body ?? "（无正文）"}
+                        </pre>
+                      </details>
+                    </td>
+                    <td><span className={`badge ${st.badge}`}>{st.label}</span></td>
+                    <td className="col-num sm dim">{o.attempts}</td>
+                    <td className="sm dim">
+                      {o.sentAt ? fmtDT(o.sentAt) : "—"}
+                      {o.error ? <div className="tiny" style={{ color: "var(--red)" }}>{o.error.slice(0, 60)}</div> : null}
+                    </td>
+                    <td>
+                      {o.status === "pending" ? <span className="tiny dim">投递中</span> : (
+                        <form action={requeueOutboxItem}>
+                          <input type="hidden" name="id" value={o.id} />
+                          <button className="btn btn-ghost btn-sm" type="submit">重发</button>
+                        </form>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
-        ) : <span className="sm dim">暂无待发消息。</span>}
+        ) : <div style={{ padding: 14 }} className="sm dim">暂无消息。周报、指派、评论等触发后，会按成员的通知偏好进入这里。</div>}
       </div>
     </section>
   );

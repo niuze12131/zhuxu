@@ -19,7 +19,7 @@ export async function saveProject(_prev: EditProjectState, formData: FormData): 
 
   const membership = await projectRole(user.id, projectId);
   if (!user.isAdmin && (!membership || !can(membership.role, "project.editInfo", { isAdmin: user.isAdmin }))) {
-    return { error: "只有项目经理可以修改项目信息" };
+    return { error: "当前角色不能修改项目信息" };
   }
 
   const parsed = projectEditSchema.safeParse(Object.fromEntries(formData));
@@ -36,6 +36,7 @@ export async function saveProject(_prev: EditProjectState, formData: FormData): 
         client: d.client,
         status: d.status,
         health: d.health,
+        visibility: d.visibility,
         startDate: date(d.startDate)!,
         dueDate: date(d.dueDate)!,
         warrantyStart: date(d.warrantyStart ?? ""),
@@ -63,7 +64,7 @@ export async function addMissingPhases(_prev: EditProjectState, formData: FormDa
 
   const membership = await projectRole(user.id, projectId);
   if (!user.isAdmin && (!membership || !can(membership.role, "project.editInfo", { isAdmin: user.isAdmin }))) {
-    return { error: "只有项目经理可以修改项目信息" };
+    return { error: "当前角色不能修改项目信息" };
   }
 
   const project = await prisma.project.findUnique({ where: { id: projectId }, select: { templateCode: true, startDate: true, dueDate: true } });

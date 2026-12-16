@@ -36,7 +36,7 @@ export default async function ReqbugPage({ searchParams }: { searchParams: Promi
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">需求登记 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{all.length} 条</span></h1>
-          <div className="page-sub">需求 {reqCount} · 缺陷 {bugCount} · 关闭需版本与结论（仅项目经理）</div>
+          <div className="page-sub">需求 {reqCount} · 缺陷 {bugCount} · 关闭需版本与结论</div>
         </div>
         <div className="page-actions">{canCreate ? <Link className="btn btn-primary btn-sm" href="/reqbug/new">登记需求/缺陷</Link> : null}<PrintButton />
           <ExportMenu type="reqbug" /></div>

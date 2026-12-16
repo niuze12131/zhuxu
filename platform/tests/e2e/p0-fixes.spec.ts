@@ -39,7 +39,7 @@ test.describe("P0 修复", () => {
     // 归档
     await page.goto("/portfolio");
     const row = page.locator("tbody tr").filter({ hasText: name }).first();
-    await row.locator("td:last-child form button").click();
+    await row.getByRole("button", { name: new RegExp(`归档 ${name}`) }).click();
     await expect(page.locator(".flash-toast")).toContainText("已归档", { timeout: 5_000 });
 
     await page.reload();
@@ -55,7 +55,7 @@ test.describe("P0 修复", () => {
 
     // 再归档后彻底删除
     const row2 = page.locator("tbody tr").filter({ hasText: name }).first();
-    await row2.locator("td:last-child form button").click();
+    await row2.getByRole("button", { name: new RegExp(`归档 ${name}`) }).click();
     await expect(page.locator(".flash-toast")).toContainText("已归档", { timeout: 5_000 });
     await page.reload();
     const archived2 = page.locator(".card").filter({ hasText: "已归档项目" }).first();
@@ -64,6 +64,12 @@ test.describe("P0 修复", () => {
     await expect(page.locator(".flash-toast")).toContainText("已彻底删除", { timeout: 5_000 });
     await page.reload();
     await expect(page.locator("body")).not.toContainText(name);
+
+    // 不可恢复的删除必须留审计（回归：purgeProject 曾漏写 auditLog）
+    await page.goto("/admin?tab=audit");
+    const audit = page.locator("table.data tbody");
+    await expect(audit).toContainText("purge_project", { timeout: 10_000 });
+    await expect(audit).toContainText(name);
   });
 
   test("点击项目名会切换当前项目并打开概览", async ({ page }) => {

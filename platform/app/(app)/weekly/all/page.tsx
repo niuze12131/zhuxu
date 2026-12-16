@@ -6,6 +6,7 @@ import { scopedProjectIds } from "@/lib/data/scope";
 import { weeklySummary } from "@/lib/data/weekly-summary";
 import { fmtMD, fmtDT } from "@/lib/format";
 import { prisma } from "@/lib/db";
+import { cnWeekStart } from "@/lib/date";
 import { ExportPdf } from "@/components/export-pdf";
 import { OpenWeekly } from "./open-weekly";
 
@@ -73,8 +74,7 @@ export default async function WeeklyAllPage() {
     <blockquote key={n.id} className="report-quote">“{stripImages(n.body)}”</blockquote>
   ));
 
-  const today = new Date();
-  const weekStart = new Date(today.getTime() - ((today.getDay() + 6) % 7) * 86400_000);
+  const weekStart = cnWeekStart(new Date());
   const withWps = rows.filter((r) => r.total > 0).length;
   const sumTotal = rows.reduce((n, r) => n + r.total, 0);
   const sumDone = rows.reduce((n, r) => n + r.done, 0);

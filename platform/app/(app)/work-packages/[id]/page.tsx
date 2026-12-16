@@ -81,7 +81,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
           ) : null}
           <span className="badge badge-outline">更新于 {fmtDT(wp.updatedAt)}</span>
           {collab ? <WatchButton wpId={wp.id} watching={collab.watching} /> : null}
-          {canDelete ? <DeleteWp wpId={wp.id} code={wp.code} /> : null}
+          {canDelete ? <DeleteWp wpId={wp.id} code={wp.code} childCount={children.length} /> : null}
         </div>
       </div>
 

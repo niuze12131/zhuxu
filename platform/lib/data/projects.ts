@@ -37,7 +37,7 @@ export async function resolveCurrentProject() {
   if (Number.isFinite(picked) && ids.includes(picked)) {
     const project = await prisma.project.findFirst({
       where: { id: picked, archivedAt: null },
-      select: { id: true, name: true, code: true, health: true },
+      select: { id: true, name: true, code: true, health: true, baselineVersion: true },
     });
     if (project) return project;
   }
@@ -45,6 +45,6 @@ export async function resolveCurrentProject() {
   return prisma.project.findFirst({
     where: { id: { in: ids }, archivedAt: null },
     orderBy: { id: "asc" },
-    select: { id: true, name: true, code: true, health: true },
+    select: { id: true, name: true, code: true, health: true, baselineVersion: true },
   });
 }

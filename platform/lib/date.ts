@@ -25,6 +25,15 @@ export function cnStartOfDay(d: Date): Date {
   return new Date(shifted.getTime() - CN_OFFSET);
 }
 
+/**
+ * 截止任务是否「已逾期」——按东八区自然日比较：当天到期不算逾期，次日 00:00 才算。
+ * 与提醒页的分桶口径保持一致（见 lib/domain/reminders.ts）。
+ */
+export function isOverdueCN(due: Date | null | undefined, now = new Date()): boolean {
+  if (!due) return false;
+  return cnStartOfDay(due).getTime() < cnStartOfDay(now).getTime();
+}
+
 /** 东八区、以周一为一周开始的本周 00:00（返回 UTC 瞬时） */
 export function cnWeekStart(d: Date): Date {
   const start = cnStartOfDay(d);

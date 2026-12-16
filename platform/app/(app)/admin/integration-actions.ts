@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { encryptSecret, getIntegrationSecrets } from "@/lib/integrations";
+import { encodeWebhookUrl, encryptSecret, getIntegrationSecrets } from "@/lib/integrations";
 import { formatOutbound } from "@/lib/notify/format";
 
 export type IntegrationState = { ok?: boolean; error?: string; message?: string };
@@ -25,15 +25,17 @@ export async function saveIntegration(_prev: IntegrationState, formData: FormDat
   if (!parsed.success) return { error: "参数不合法" };
   const { channel, enabled, webhookUrl, resendKey, resendFrom } = parsed.data;
 
-  if (channel === "webhook" && !webhookUrl) return { error: "选择 Webhook 时必须填写地址" };
-  if (channel === "resend" && !resendKey && !(await prisma.integrationConfig.findUnique({ where: { id: 1 } }))?.resendKeyEnc) {
+  const existing = await prisma.integrationConfig.findUnique({ where: { id: 1 } });
+  if (channel === "webhook" && !webhookUrl && !existing?.webhookUrl) return { error: "选择 Webhook 时必须填写地址" };
+  if (channel === "resend" && !resendKey && !existing?.resendKeyEnc) {
     return { error: "选择 Resend 时必须填写 API Key" };
   }
 
   const data = {
     channel,
     enabled: enabled === "on",
-    webhookUrl: webhookUrl || null,
+    // Webhook 地址含 access_token，等同密钥：加密落库；留空表示沿用已保存的地址
+    ...(webhookUrl ? { webhookUrl: encodeWebhookUrl(webhookUrl) } : {}),
     resendFrom: resendFrom || null,
     // 留空表示不修改已保存的密钥
     ...(resendKey ? { resendKeyEnc: encryptSecret(resendKey) } : {}),

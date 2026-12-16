@@ -2,7 +2,10 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { currentProject, listWorkPackages } from "@/lib/data/work-packages";
+import { getSessionUser, projectRole } from "@/lib/auth";
+import { isOrgVisible } from "@/lib/data/scope";
 import { fmtMD } from "@/lib/format";
+import { isOverdueCN } from "@/lib/date";
 import { WorkPackageFilters } from "./filters";
 import { ViewsMenu } from "./views-menu";
 import { BulkBar } from "./bulk-bar";
@@ -13,7 +16,6 @@ import { ExportMenu } from "@/components/export-menu";
 import Link2 from "next/link";
 import { readColumns } from "./columns-action";
 import { listSavedViews, BUILTIN_VIEWS } from "@/lib/data/views";
-import { getSessionUser } from "@/lib/auth";
 
 export default async function WorkPackagesPage({
   searchParams,
@@ -25,6 +27,9 @@ export default async function WorkPackagesPage({
   if (!project) return <div className="empty-state"><h3>还没有项目</h3></div>;
 
   const user = await getSessionUser();
+  // 组织内公开的项目：非成员可读，但一切写操作都会被服务端拒绝
+  const membership = user ? await projectRole(user.id, project.id) : null;
+  const readOnlyPublic = !membership && (await isOrgVisible(project.id));
   const saved = user ? await listSavedViews(user.id) : [];
   const hiddenCols = user ? await readColumns(user.id) : [];
   const data = await listWorkPackages({
@@ -48,7 +53,9 @@ export default async function WorkPackagesPage({
           <h1 className="page-title">
             工作包 <span className="badge badge-outline" style={{ fontWeight: 500 }}>共 {data.total} 条</span>
           </h1>
-          <div className="page-sub">{project.name} · 服务端分页 · 每页 {data.size} 个顶层条目（子项随父项展示）· 最多 500</div>
+          <div className="page-sub">
+            {readOnlyPublic ? <span className="badge badge-outline" style={{ marginRight: 8 }}>组织内公开 · 只读</span> : null}
+            {project.name} · 服务端分页 · 每页 {data.size} 个顶层条目（子项随父项展示）· 最多 500</div>
         </div>
         <div className="page-actions">
           <ViewsMenu
@@ -84,13 +91,13 @@ export default async function WorkPackagesPage({
               <th style={{ width: 84, display: hiddenCols.includes("start") ? "none" : undefined }}>开始</th>
               <th style={{ width: 84, display: hiddenCols.includes("due") ? "none" : undefined }}>截止</th>
               <th style={{ width: 96, display: hiddenCols.includes("completed") ? "none" : undefined }}>完成时间</th>
-              <th style={{ width: 120, display: hiddenCols.includes("progress") ? "none" : undefined }}>进度</th>
+              <th style={{ width: 132, display: hiddenCols.includes("progress") ? "none" : undefined }}>进度</th>
               <th style={{ width: 64, display: hiddenCols.includes("estimate") ? "none" : undefined }} className="col-num">预估</th>
             </tr>
           </thead>
           <tbody>
             {data.rows.map((w) => {
-              const overdue = Boolean(w.dueDate && w.dueDate < new Date() && w.status.code !== "done");
+              const overdue = isOverdueCN(w.dueDate) && w.status.code !== "done";
               return (
                 <tr key={w.id}>
                   <td><span className="row-check" data-row-check={w.id} role="checkbox" aria-checked={false} aria-label={`选择 ${w.code}`} tabIndex={0} /></td>
@@ -113,7 +120,19 @@ export default async function WorkPackagesPage({
                   </td>
                   <td className="sm dim">{w.completedAt ? fmtMD(w.completedAt) : "—"}</td>
                   <td>
-                    <div className="progress"><i style={{ width: `${w.progress}%` }} /></div>
+                    <div className="progress-cell">
+                      <div
+                        className="progress"
+                        role="progressbar"
+                        aria-valuenow={w.progress}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`${w.code} 完成度`}
+                      >
+                        <i style={{ width: `${w.progress}%` }} />
+                      </div>
+                      <span className="pct">{w.progress}%</span>
+                    </div>
                   </td>
                   <td className="col-num sm dim">{w.estimatedHours ?? "—"}</td>
                 </tr>

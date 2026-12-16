@@ -34,8 +34,9 @@ open http://127.0.0.1:3000    # 演示账号 zhou.wei@zhuxu.cn / zhuxu@2026
 
 | 交付物 | 位置 | 说明 |
 |---|---|---|
-| 产品设计文档（7 篇） | [`docs/`](docs/) | 定位取舍、模块清单、信息架构与数据模型、权限矩阵、页面说明、技术架构 |
+| 产品设计文档（11 篇） | [`docs/`](docs/) | 定位取舍、模块清单、信息架构与数据模型、权限矩阵、页面说明、技术架构、冻结基线、架构选型、数据库设计、实现进度 |
 | 可点击原型（19 个页面） | [`prototype/index.html`](prototype/index.html) | 单文件外壳 + 页面片段，纯 HTML/CSS/少量原生 JS，无外部依赖 |
+| **实现（platform/）** | [`platform/`](platform/) | Next.js 15 全量重写，46 个路由页、43 个 Prisma 模型 |
 | 页面截图 | [`prototype/screenshots/`](prototype/screenshots/) | 1440×900 首屏，可直接放进汇报材料 |
 | 构建脚本 | [`prototype/build.mjs`](prototype/build.mjs) | 把 `app/pages/*.html` 合成 `index.html` |
 
@@ -113,9 +114,13 @@ cd prototype && node build.mjs
 | [`01-产品定位与取舍.md`](docs/01-产品定位与取舍.md) | 定位、目标用户、OpenProject 逐模块对照与非目标 |
 | [`02-模块清单与优先级.md`](docs/02-模块清单与优先级.md) | P0/P1/P2 模块矩阵与验收标准 |
 | [`03-信息架构与数据模型.md`](docs/03-信息架构与数据模型.md) | 导航树、ER 图、字段表、枚举字典、索引约定 |
-| [`04-权限矩阵.md`](docs/04-权限矩阵.md) | 4 角色 × 操作矩阵、行级与字段级规则 |
+| [`04-权限矩阵.md`](docs/04-权限矩阵.md) | 3 角色 × 操作矩阵、行级与字段级规则（实现为两档模型，见文首「实现口径」） |
 | [`05-页面清单与交互说明.md`](docs/05-页面清单与交互说明.md) | 每个页面的区域拆解、交互、空状态与边界 |
 | [`06-技术架构与实施计划.md`](docs/06-技术架构与实施计划.md) | Next.js 15 + TS + SQLite 架构、API 约定、M0–M5 排期 |
+| [`07-设计冻结说明.md`](docs/07-设计冻结说明.md) | v1.0 冻结基线、进实现待补 10 项、验收主链路、变更流程 |
+| [`08-架构分析与技术选型.md`](docs/08-架构分析与技术选型.md) | 约束规模、技术栈与否决理由、分层架构、六条数据流、部署与备份 |
+| [`09-数据库设计.md`](docs/09-数据库设计.md) | ER 图、表清单、关键决策（基线两表 / 提醒不落表）、索引与迁移 |
+| [`10-实现进度与路线图.md`](docs/10-实现进度与路线图.md) | **实现现状**：21 个模块状态、横切能力、与原型差异、已知限制、M8–M10 路线图 |
 
 ## 5. 原型页面
 
@@ -182,21 +187,20 @@ cd prototype && node build.mjs
 - **团队负载仅项目经理可见**：PM 17 项 / 成员与观察者 16 项；原型可在「我的账户 → 预览身份」切换三种角色看侧栏过滤效果
 - 900px 高度下默认一屏放得下，不需要滚动
 
-## 5.6 外观：主题 × 强调色 × 像素模式
+## 5.6 外观：9 套皮肤（5 常规 + 像素风 4 配色）
 
-原型已按实现口径落地，不再是 9 套并列皮肤，而是**三组开关**（入口：头像 → 我的账户 → 外观）：
+外观是**一维选择**：9 套皮肤并列，不收敛、不叠加开关（入口：头像 → 我的账户 → 外观，或平台设置设为组织默认）：
 
-| 维度 | 取值 | 说明 |
+| 皮肤 | 取值 | 说明 |
 |---|---|---|
-| 主题 | `light`（暖纸）/ `dark`（近黑） | 只换 token，组件规则不变 |
-| 强调色 | `pine` 墨绿 / `brick` 砖红 / `violet` 紫 / `teal` 青 | 与主题正交 |
-| 像素模式 | 开 / 关 | 像素字体 + 直角 + 点阵底 + 分段进度 |
+| 常规 / 霓虹 / 糖果 / 新粗野 / 指挥舱 | `data-skin="default\|neon\|candy\|pop\|hud"` | 5 套独立配色 |
+| 像素风 × 4 配色 | `data-skin="pixel"` + `data-pxtheme="matrix\|famicom\|paper\|snes"` | 像素字体 + 直角 + 点阵底 + 分段进度 |
 
 ```
-http://127.0.0.1:4321/index.html?theme=dark&accent=teal&pixel=0
+http://127.0.0.1:4321/index.html?skin=pixel&pxtheme=paper
 ```
 
-实现：`app/themes.css` 只覆盖三层 token（基础 / `--shell-*` 外壳 / `--c-*` 图表），旧的 9 套皮肤保留在 `app/skins.css` 作为方向探索，`?skin=` 仍可用但会映射到新模型。组合示例截图在 `prototype/screenshots/looks/`。
+实现（`platform/`）：`styles/skins.css` 只覆盖 token 三层（基础 / `--shell-*` 外壳 / `--c-*` 图表），组件规则里不出现硬编码颜色；个人偏好存 `UserPreference.skin/pxtheme`，未自定义时继承 `Organization.defaultSkin`，首屏由 `app/layout.tsx` 直出 `data-skin`，无闪切。已下线的皮肤（如圣诞限定）会回退到组织默认，不留无样式的 `data-skin`。组合示例截图在 `prototype/screenshots/looks/`。
 
 ## 6. 设计基调
 
@@ -260,30 +264,29 @@ http://127.0.0.1:4321/index.html?theme=dark&accent=teal&pixel=0
 
 ![时间线](prototype/screenshots/04-gantt.png)
 
-## 9. 下一步（进入开发）
+## 9. 开发状态（已进入实现）
 
-1. 用 `docs/03` 的 ER 图建 Prisma schema，先跑通 `Project / WorkPackage / Member` 三张表。
-2. 按 `docs/06` 的 M1–M2 里程碑，先把「工作包列表 + 详情 + 权限」做成真数据版本。
-3. 甘特与看板在 M3 复用本文档的时间轴与状态口径，避免二次定义。
-4. 每个页面先用本原型的截图做视觉验收，再替换为真实组件。
-## 8. 设计冻结（v1.0）
+原型阶段的四步「下一步」已全部完成：Prisma schema 已建并可执行、工作包列表/详情/权限已接真数据、甘特与看板复用同一套时间轴与状态口径、每页以原型截图为视觉验收基线。当前进度见第 12 节与 [docs/10](docs/10-实现进度与路线图.md)。
+
+## 10. 设计冻结（v1.0）
 
 - 基线文件：[docs/07-设计冻结说明.md](docs/07-设计冻结说明.md)
 - 内容：交付物清单、已定口径（19 页 / 36 行矩阵 / 数据与状态机 / 提醒 / 组件 / 视觉 / 断点）、已知简化、进实现待补 10 项、验收基线 8 条主链路、变更流程
 - 冻结后允许：修 bug、补文案、修截图、补文档错漏；不允许：加页面、改架构/数据/权限/视觉
 
-## 9. 架构与数据库（实现前基线）
+## 11. 架构与数据库（实现前基线）
 
 - [docs/08-架构分析与技术选型.md](docs/08-架构分析与技术选型.md)：约束与规模、技术栈与否决理由、分层架构、六条数据流（读/写/导入/导出/提醒/通知）、横切关注点、部署与备份、性能预算、风险、里程碑映射
 - [docs/09-数据库设计.md](docs/09-数据库设计.md)：设计原则、ER 图、38 张表清单、关键决策（为什么基线两张表、为什么提醒不落表）、索引与约束、迁移与种子、典型查询、容量与演进
-- [db/prisma/schema.prisma](db/prisma/schema.prisma)：可执行的 Prisma schema（38 个模型）
+- [platform/prisma/schema.prisma](platform/prisma/schema.prisma)：**唯一**的 Prisma schema（43 个模型）。原 `db/prisma/schema.prisma` 副本因缺 `DeliverableDocument` 等后加模型已于 2026-12-11 移除，避免误读
 
 选型结论：**Next.js 15 + Prisma 6 + SQLite(WAL) + 本地文件存储，单容器部署**，不引入 Redis / 消息队列 / 对象存储。
 
-## 10. 实现进度（platform/）
+## 12. 实现进度（platform/）
 
 - [docs/10-实现进度与路线图.md](docs/10-实现进度与路线图.md)：页面实现状态、横切能力、与原型差异、已知限制、M8–M10 路线图
 - [platform/RUNBOOK.md](platform/RUNBOOK.md)：运行手册（启动 / 数据库 / 测试 / Docker 部署 / 运维 / 已知限制）
-- [platform/README.md](platform/README.md)：M1 骨架 + M2 + M3（工作包、台账三页、提醒聚合、保存视图、批量与撤销、交付物验收写质保期、看板与时间线双视图；132 条测试全绿）
+- [platform/README.md](platform/README.md)：M1–M3 阶段记录（工作包、台账三页、提醒聚合、保存视图、批量与撤销、交付物验收写质保期、看板与时间线双视图）；后续 M4–M29 见 docs/10
+- 测试现状：单测 **57**（6 文件）+ E2E **275**（51 文件），实测全绿
 - 生产首次部署后用 `node scripts/init-production.mjs --username liuzeman --name 刘泽曼 --yes` 建管理员；开发演示数据用 `SEED_DEMO=1 npm run db:seed`
 - 原型仍冻结在 `prototype/`，作为视觉与交互参照

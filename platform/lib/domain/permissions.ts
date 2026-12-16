@@ -1,10 +1,15 @@
 /**
- * 04 · 权限矩阵（36 行 × 3 角色）
+ * 04 · 权限矩阵（37 行 × 3 角色）
  * y = 允许；own = 仅本人负责/上传/主持；draft = 仅生成草稿；n = 禁止
  * 服务端唯一判定出口：can(); 页面显隐只是提示。
  *
- * 实现约定（2026-12 调整）：项目经理与成员在一个项目内拥有相同权限，
- * 因此 member 列与 pm 列保持一致；只读观察者仍只读。
+ * 实现口径（2026-12 定案，取代 docs/04 原设计的分层矩阵）：
+ *   1. 项目管理是「两档」模型 —— 项目经理与成员在一个项目内同权（member 列 == pm 列），
+ *      只读观察者只读。原因：本项目是单组织小团队协作，分层带来的是日常摩擦而非治理收益；
+ *      该口径已由 E2E 固化（成员可编辑他人工作包、可关闭漏洞/需求、可提交他人交付物）。
+ *   2. 唯一例外：`project.purge`（彻底删除项目，不可恢复且级联清除全部数据）
+ *      仅项目经理可执行 —— 这是不可逆的治理动作，不应与日常执行同权。
+ * 若将来要回到 docs/04 的完整分层，改这里即可，但必须同步改 E2E 与文案，不要只改一半。
  */
 export type RoleCode = "pm" | "member" | "viewer";
 export type Level = "y" | "own" | "draft" | "n";
@@ -15,7 +20,8 @@ export type Action =
   | "project.export" | "portfolio.view" | "reminder.view" | "reminder.handle" | "warranty.view"
   | "warranty.edit" | "warranty.ticket" | "warranty.export" | "baseline.manage" | "weekly.generate"
   | "deliverable.submit" | "acceptance.record" | "forum.post" | "forum.manage" | "vuln.manage"
-  | "vuln.close" | "admin.manage" | "audit.view" | "reqbug.manage" | "reqbug.close";
+  | "vuln.close" | "admin.manage" | "audit.view" | "reqbug.manage" | "reqbug.close"
+  | "project.purge";
 
 export const MATRIX: Record<Action, [Level, Level, Level]> = {
   "project.view": ["y", "y", "y"],
@@ -54,6 +60,8 @@ export const MATRIX: Record<Action, [Level, Level, Level]> = {
   "audit.view": ["n", "n", "n"], // 同上
   "reqbug.manage": ["y", "y", "n"],
   "reqbug.close": ["y", "y", "n"],
+  // 唯一不对成员开放的项目级动作：彻底删除不可恢复，且级联清空全部数据
+  "project.purge": ["y", "n", "n"],
 };
 
 export type Ctx = { isOwner?: boolean; isAdmin?: boolean };

@@ -8,7 +8,9 @@ export function middleware(req: NextRequest) {
   if (pathname.startsWith("/_next") || pathname.startsWith("/favicon") || pathname.startsWith("/assets") || pathname.startsWith("/christmas") || pathname.startsWith("/fonts")) {
     return NextResponse.next();
   }
-  const ok = req.cookies.get("zx_session")?.value;
+  // 只放行约定格式的随机令牌；旧版纯数字会话 id 直接当未登录（真正校验在 getSessionUser）
+  const token = req.cookies.get("zx_session")?.value ?? "";
+  const ok = /^[A-Za-z0-9_-]{43}$/.test(token);
   if (!ok) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";

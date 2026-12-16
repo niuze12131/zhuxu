@@ -1,7 +1,11 @@
 import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/db";
+import { hashSessionToken, isSessionToken, newSessionToken } from "@/lib/domain/session-token";
 
 export const SESSION_COOKIE = "zx_session";
+export { hashSessionToken, isSessionToken, newSessionToken };
+
+const LAST_ACTIVE_THROTTLE_MS = 5 * 60 * 1000;
 
 export type SessionUser = {
   id: number;
@@ -29,15 +33,16 @@ export function shouldSecureCookie(proto: string | null | undefined, env = proce
 }
 
 export async function createSession(userId: number, meta: { device: string; ip: string }) {
+  const token = newSessionToken();
   const session = await prisma.userSession.create({
-    data: { userId, device: meta.device, ip: meta.ip, lastActiveAt: new Date() },
+    data: { userId, device: meta.device, ip: meta.ip, lastActiveAt: new Date(), tokenHash: hashSessionToken(token) },
   });
   const jar = await cookies();
   const h = await headers();
   const proto =
     h.get("x-forwarded-proto") ??
     (h.get("x-forwarded-ssl") === "on" ? "https" : null);
-  jar.set(SESSION_COOKIE, String(session.id), {
+  jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: shouldSecureCookie(proto),
@@ -50,12 +55,21 @@ export async function createSession(userId: number, meta: { device: string; ip: 
 export async function getSessionUser(): Promise<SessionUser | null> {
   const jar = await cookies();
   const raw = jar.get(SESSION_COOKIE)?.value;
-  if (!raw) return null;
+  // 只接受约定格式的随机令牌；旧版纯数字会话 id 直接作废，强制重新登录
+  if (!isSessionToken(raw)) return null;
   const session = await prisma.userSession.findUnique({
-    where: { id: Number(raw) },
+    where: { tokenHash: hashSessionToken(raw) },
     include: { user: { include: { preference: true } } },
   });
   if (!session || session.revokedAt) return null;
+
+  // 最近活跃时间节流更新（5 分钟内不重复写库），供「登录设备」与过期清理使用
+  if (Date.now() - session.lastActiveAt.getTime() > LAST_ACTIVE_THROTTLE_MS) {
+    await prisma.userSession
+      .updateMany({ where: { id: session.id, revokedAt: null }, data: { lastActiveAt: new Date() } })
+      .catch(() => {});
+  }
+
   return {
     id: session.user.id,
     name: session.user.name,
@@ -69,10 +83,27 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   };
 }
 
+/** 当前请求所属会话的数据库 id（用于「踢出其他设备」时排除自己） */
+export async function currentSessionId(): Promise<number | null> {
+  const jar = await cookies();
+  const raw = jar.get(SESSION_COOKIE)?.value;
+  if (!isSessionToken(raw)) return null;
+  const s = await prisma.userSession.findUnique({
+    where: { tokenHash: hashSessionToken(raw) },
+    select: { id: true, revokedAt: true },
+  });
+  return s && !s.revokedAt ? s.id : null;
+}
+
 export async function destroySession() {
   const jar = await cookies();
   const raw = jar.get(SESSION_COOKIE)?.value;
-  if (raw) await prisma.userSession.update({ where: { id: Number(raw) }, data: { revokedAt: new Date() } });
+  if (isSessionToken(raw)) {
+    await prisma.userSession.updateMany({
+      where: { tokenHash: hashSessionToken(raw) },
+      data: { revokedAt: new Date() },
+    });
+  }
   jar.delete(SESSION_COOKIE);
 }
 

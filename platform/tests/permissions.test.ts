@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { MATRIX, MATRIX_SIZE, can, type Action } from "@/lib/domain/permissions";
 
 describe("04 · 权限矩阵", () => {
-  it("覆盖 36 行", () => {
-    expect(MATRIX_SIZE).toBe(36);
+  it("覆盖 37 行（36 行设计 + project.purge 治理例外）", () => {
+    expect(MATRIX_SIZE).toBe(37);
   });
 
   it("每个角色的取值都合法", () => {
@@ -31,10 +31,21 @@ describe("04 · 权限矩阵", () => {
     }
   });
 
-  it("矩阵成员列与项目经理列一致", () => {
+  it("矩阵成员列与项目经理列一致（project.purge 除外）", () => {
     for (const [action, row] of Object.entries(MATRIX)) {
+      if (action === "project.purge") continue;
       expect(row[1], action).toBe(row[0]);
     }
+  });
+
+  it("彻底删除项目是唯一只给项目经理的动作", () => {
+    expect(can("pm", "project.purge")).toBe(true);
+    expect(can("member", "project.purge", { isOwner: true })).toBe(false);
+    expect(can("viewer", "project.purge")).toBe(false);
+    // 归档仍然同权，不要顺手把成员以前能做的事一起收紧
+    expect(can("member", "project.archive")).toBe(true);
+    expect(can("member", "wp.delete")).toBe(true);
+    expect(can("member", "acceptance.record")).toBe(true);
   });
 
   it("只读观察者仍然只读", () => {

@@ -5,8 +5,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { asFile, isAllowedType, MAX_SIZE, removeStored, saveFile } from "@/lib/storage";
-import { getSessionUser, SESSION_COOKIE } from "@/lib/auth";
-import { cookies } from "next/headers";
+import { currentSessionId, getSessionUser } from "@/lib/auth";
 import { setFlash } from "@/lib/flash";
 
 export type FormState = { ok?: boolean; error?: string; message?: string };
@@ -28,12 +27,14 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
   if (!dbUser || !(await bcrypt.compare(parsed.data.current, dbUser.passwordHash))) return { error: "当前密码不正确" };
 
   const hash = await bcrypt.hash(parsed.data.next, 10);
-  const jar = await cookies();
-  const sid = Number(jar.get(SESSION_COOKIE)?.value);
+  const sid = await currentSessionId();
 
   await prisma.$transaction([
     prisma.user.update({ where: { id: user.id }, data: { passwordHash: hash } }),
-    prisma.userSession.updateMany({ where: { userId: user.id, id: { not: sid } }, data: { revokedAt: new Date() } }),
+    prisma.userSession.updateMany({
+      where: { userId: user.id, revokedAt: null, ...(sid === null ? {} : { id: { not: sid } }) },
+      data: { revokedAt: new Date() },
+    }),
     prisma.auditLog.create({ data: { actorId: user.id, action: "change_password", targetType: "user", targetId: user.id, detail: "改密并踢出其他设备" } }),
   ]);
   revalidatePath("/account");
@@ -44,8 +45,7 @@ export async function revokeSession(formData: FormData): Promise<void> {
   const user = await getSessionUser();
   if (!user) return;
   const id = Number(formData.get("sessionId"));
-  const jar = await cookies();
-  const sid = Number(jar.get(SESSION_COOKIE)?.value);
+  const sid = await currentSessionId();
   if (id === sid) { await setFlash("error", "当前设备不能在这里退出，请用右上角「退出」"); return; }
   const r = await prisma.userSession.updateMany({ where: { id, userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
   await setFlash(r.count ? "ok" : "error", r.count ? "该设备已退出登录" : "会话不存在或已失效");
@@ -90,10 +90,9 @@ export async function saveNotify(formData: FormData): Promise<void> {
 export async function revokeOtherSessions(): Promise<void> {
   const user = await getSessionUser();
   if (!user) return;
-  const jar = await cookies();
-  const sid = Number(jar.get(SESSION_COOKIE)?.value);
+  const sid = await currentSessionId();
   const r = await prisma.userSession.updateMany({
-    where: { userId: user.id, revokedAt: null, id: { not: sid } },
+    where: { userId: user.id, revokedAt: null, ...(sid === null ? {} : { id: { not: sid } }) },
     data: { revokedAt: new Date() },
   });
   await prisma.auditLog.create({ data: { actorId: user.id, action: "revoke_sessions", targetType: "user", targetId: user.id, detail: "退出其他所有设备" } });

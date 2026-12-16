@@ -1,5 +1,6 @@
-# 筑序平台 · 实现（M1 骨架）
+# 筑序平台 · 实现（M1–M3 阶段记录）
 
+> 当前完整实现进度请看 [../docs/10-实现进度与路线图.md](../docs/10-实现进度与路线图.md)；本文件保留 M1–M3 的阶段性交付记录。
 > 运行与部署：[RUNBOOK.md](RUNBOOK.md)
 > 设计基线：[../docs/07-设计冻结说明.md](../docs/07-设计冻结说明.md)
 > 架构：[../docs/08-架构分析与技术选型.md](../docs/08-架构分析与技术选型.md)
@@ -43,7 +44,7 @@ pnpm dev                      # http://localhost:3100
 | 乐观锁写入：改状态/完成度，冲突提示 + 覆盖保存（写审计 `overwrite_save`） | ✅ 冲突与覆盖均验证 |
 | 状态一致性规则：已完成=100、未开始=0 | ✅ 服务端拦截 |
 | 审计与活动：改状态写 `Activity` + `AuditLog` | ✅ |
-| 权限矩阵单测 | ✅ 7 条用例，36 行覆盖 |
+| 权限矩阵单测 | ✅ 36 行覆盖（当前 18 条用例） |
 | 侧栏 SVG 图标（从原型 sprite 抽取） | ✅ 18 项 |
 | 页面守卫：`/admin` 仅 isAdmin、`/workload` 仅 PM | ✅ 非授权跳回工作台 |
 | 日期按 `Asia/Shanghai` 格式化 | ✅ 修正 UTC 偏移 |
@@ -60,14 +61,16 @@ pnpm dev                      # http://localhost:3100
 
 ## 测试
 
+> 以下为**当前实测**口径（2026-12-11 重跑）；各阶段小节里的条数是当时的增量快照，不再是总量。
+
 ```bash
-npm test          # 单测：权限矩阵 36 行 + 提醒分桶（9 条）
-npm run test:e2e  # E2E：107 条（CI 用 Playwright 自带 Chromium），覆盖认证/守卫/工作包/三本台账/提醒/视图/批量/交付物
-npm run test:all  # 两者一起（99 条）
+npm test          # 单测 57 条 / 6 文件（权限矩阵 18 + CI 配置 31 + 提醒分桶 / 甘特 / 完成度 / 周报 cron）
+npm run test:e2e  # E2E 275 条 / 51 文件（CI 用 Playwright 自带 Chromium）
+npm run test:all  # 两者一起
 SHOTS=1 npx playwright test screenshots.spec.ts   # 生成页面截图到 screenshots/
 ```
 
-E2E 详见 [tests/e2e/README.md](tests/e2e/README.md)；自建 `data/test.sqlite`，不污染开发库。
+E2E 详见 [tests/e2e/README.md](tests/e2e/README.md)；自建 `data/test.sqlite`，不污染开发库。跑之前先 `npm run build`（`scripts/ensure-build.mjs` 会拦旧构建）。
 
 ## 已完成（M3 第一批）
 
@@ -174,4 +177,4 @@ E2E 详见 [tests/e2e/README.md](tests/e2e/README.md)；自建 `data/test.sqlite
 | 统计口径 | 本周完成按完成时间（completedAt）；本周到期 / 下周计划按截止日期（dueDate）；逾期按截止日期 < 今天（与到期提醒一致）；进展备注按备注创建时间；完成率按当前全部工作包。创建时间与开始时间不参与周报统计（页面与 PDF 页脚已注明） |
 | 时间线月份 | 月份刻度按东八区日历计算（不再受服务器时区影响），首月与项目开始日取交集；修复「11月/12月」两个标签叠在 0% 的问题 |
 | 导出 PDF | 去掉打印按钮，改为「导出 PDF」：客户端 html2canvas-pro + jsPDF 生成 A4 文件，按章节分块排版，避免标题落单/内容从中间切断；文件名 `weekly-summary-日期.pdf` |
-| 测试 | 汇总页用例：报头/摘要、8 行项目表、空项目「暂无工作包」、导出 PDF 文件名、行尾切换项目进入周报；全量 E2E + 53 单测 |
+| 测试 | 汇总页用例：报头/摘要、8 行项目表、空项目「暂无工作包」、导出 PDF 文件名、行尾切换项目进入周报；全量 E2E 275 + 单测 57 |

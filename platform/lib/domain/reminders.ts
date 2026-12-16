@@ -3,6 +3,7 @@
  * 九类来源：里程碑 / 工作包截止 / 质保到期 / 风险与问题 / 漏洞整改 / 需求期望上线 / 缺陷期望修复 / 合同服务期 / 会议
  */
 import { prisma } from "@/lib/db";
+import { cnStartOfDay } from "@/lib/date";
 
 export type ReminderKind =
   | "milestone" | "workpackage" | "warranty" | "risk" | "vuln" | "requirement" | "bug" | "contract" | "meeting";
@@ -32,15 +33,22 @@ export const BUCKET_LABEL: Record<BucketKey, string> = {
 
 const DAY = 86400000;
 
+/**
+ * 东八区「今天 00:00」（返回对应 UTC 瞬时）。
+ * 注意：不要用 setHours(0,0,0,0) —— 它按进程时区算，容器通常是 UTC，
+ * 会与 dueDate 的 +08:00 零点错位一天（曾导致「今天到期」被判为已逾期）。
+ */
 export function startOfToday(now = new Date()) {
-  const d = new Date(now);
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return cnStartOfDay(now);
+}
+
+/** 东八区第几天（整数），用于跨日比较 */
+export function cnDayIndex(d: Date) {
+  return Math.floor(cnStartOfDay(d).getTime() / DAY);
 }
 
 export function bucketOf(due: Date, now = new Date()): BucketKey {
-  const today = startOfToday(now).getTime();
-  const diff = Math.floor((new Date(due).setHours(0, 0, 0, 0) - today) / DAY);
+  const diff = cnDayIndex(due) - cnDayIndex(now);
   if (diff < 0) return "overdue";
   if (diff === 0) return "today";
   if (diff <= 7) return "week";
@@ -50,6 +58,22 @@ export function bucketOf(due: Date, now = new Date()): BucketKey {
 }
 
 export const BUCKET_ORDER: BucketKey[] = ["overdue", "today", "week", "month", "quarter", "later"];
+
+/** 提醒的处理状态：忽略 = 永久隐藏；稍后 = 到期前隐藏 */
+export type ReminderAckState = { ackedAt?: Date | null; snoozeUntil?: Date | null };
+
+/** 该提醒此刻是否应被隐藏（未勾选「显示已忽略」时用） */
+export function isReminderHidden(ack: ReminderAckState | null | undefined, now = new Date()): boolean {
+  if (!ack) return false;
+  if (ack.ackedAt) return true;
+  if (ack.snoozeUntil && ack.snoozeUntil.getTime() > now.getTime()) return true;
+  return false;
+}
+
+/** 稍后提醒的到期时间（东八区自然日，按天顺延） */
+export function snoozeUntilFrom(days: number, now = new Date()): Date {
+  return new Date(cnStartOfDay(now).getTime() + Math.max(1, Math.trunc(days)) * DAY);
+}
 
 export async function collectReminders(projectId: number, now = new Date()): Promise<Reminder[]> {
   const horizon = new Date(startOfToday(now).getTime() + 400 * DAY);
