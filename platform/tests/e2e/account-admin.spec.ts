@@ -31,8 +31,14 @@ test.describe("账号设置", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-skin", "neon");
 
+    // 退出后登录页也要沿用个人外观（此前登录页只认组织默认）
+    await page.getByRole("button", { name: "退出" }).click();
+    await page.waitForURL(/\/login/, { timeout: 10_000 });
+    await expect(page.locator("html")).toHaveAttribute("data-skin", "neon");
 
-    // 恢复默认
+    // 重新登录并恢复默认
+    await login(page);
+    await page.goto("/account?tab=appearance");
     await page.getByRole("button", { name: "像素·复古纸张" }).click();
     await page.waitForTimeout(700);
     await expect(page.locator("html")).toHaveAttribute("data-skin", "pixel");

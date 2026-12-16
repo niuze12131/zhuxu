@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { asFile, isAllowedType, MAX_SIZE, removeStored, saveFile } from "@/lib/storage";
 import { currentSessionId, getSessionUser } from "@/lib/auth";
 import { setFlash } from "@/lib/flash";
+import { rememberLook } from "@/lib/theme";
 
 export type FormState = { ok?: boolean; error?: string; message?: string };
 
@@ -65,6 +66,8 @@ export async function saveSkin(formData: FormData): Promise<void> {
     update: { skin, pxtheme: theme, skinCustomized: true },
     create: { userId: user.id, skin, pxtheme: theme, skinCustomized: true, notify: {} },
   });
+  // 记到长期 Cookie：登出后在登录页也保持这套外观
+  await rememberLook({ skin, pxtheme: theme });
   revalidatePath("/", "layout");
 }
 
