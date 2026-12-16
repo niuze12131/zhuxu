@@ -99,7 +99,7 @@ export async function getWorkPackage(id: number) {
     select: {
       id: true, code: true, subject: true, description: true, note: true,
       startDate: true, dueDate: true, progress: true, estimatedHours: true,
-      createdAt: true, updatedAt: true, deletedAt: true, projectId: true,
+      createdAt: true, updatedAt: true, deletedAt: true, projectId: true, parentId: true,
       type: { select: { code: true, name: true } },
       status: { select: { code: true, name: true } },
       priority: { select: { code: true, name: true } },

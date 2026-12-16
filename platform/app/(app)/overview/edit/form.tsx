@@ -15,6 +15,8 @@ export function EditProjectForm({
     status: string;
     health: string;
     visibility: string;
+    managerId: number;
+    managers: { id: number; name: string }[];
     startDate: string;
     dueDate: string;
     warrantyStart: string;
@@ -51,6 +53,12 @@ export function EditProjectForm({
             <option value="normal">正常</option>
             <option value="at_risk">有风险</option>
             <option value="critical">严重</option>
+          </select>
+        </label>
+        <label className="field">
+          <span className="field-label">项目负责人</span>
+          <select className="select" name="managerId" defaultValue={project.managerId}>
+            {project.managers.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
           </select>
         </label>
         <label className="field">

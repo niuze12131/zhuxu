@@ -25,10 +25,12 @@ export default async function EditProjectPage() {
     redirect("/overview?denied=edit");
   }
 
+  const users = await prisma.user.findMany({ where: { disabledAt: null }, orderBy: { id: "asc" }, select: { id: true, name: true } });
+
   const project = await prisma.project.findUnique({
     where: { id: current.id },
     select: {
-      id: true, code: true, name: true, client: true, status: true, health: true, visibility: true,
+      id: true, code: true, name: true, client: true, status: true, health: true, visibility: true, managerId: true,
       startDate: true, dueDate: true, warrantyStart: true, warrantyEnd: true, warrantySla: true, templateCode: true,
     },
   });
@@ -56,7 +58,9 @@ export default async function EditProjectPage() {
               client: project.client,
               status: project.status,
               health: project.health,
-      visibility: project.visibility,
+              visibility: project.visibility,
+              managerId: project.managerId,
+              managers: users,
               startDate: iso(project.startDate),
               dueDate: iso(project.dueDate),
               warrantyStart: iso(project.warrantyStart),

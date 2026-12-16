@@ -26,6 +26,9 @@ export async function saveProject(_prev: EditProjectState, formData: FormData): 
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
   const d = parsed.data;
 
+  const manager = await prisma.user.findUnique({ where: { id: d.managerId, disabledAt: null }, select: { id: true } });
+  if (!manager) return { error: "负责人不存在或已停用" };
+
   const date = (s: string) => (s ? new Date(`${s}T00:00:00+08:00`) : null);
 
   await prisma.$transaction([
@@ -37,6 +40,7 @@ export async function saveProject(_prev: EditProjectState, formData: FormData): 
         status: d.status,
         health: d.health,
         visibility: d.visibility,
+        managerId: d.managerId,
         startDate: date(d.startDate)!,
         dueDate: date(d.dueDate)!,
         warrantyStart: date(d.warrantyStart ?? ""),

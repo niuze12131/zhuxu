@@ -38,12 +38,13 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;
-  const [collab, members, priorities, activities, statuses, attachments, times, parents, notes, children] = await Promise.all([
+  const [collab, members, priorities, activities, statuses, types, attachments, times, parents, notes, children] = await Promise.all([
     user ? getWorkPackageCollab(wp.id, user.id) : Promise.resolve(null),
     getWpAssignees(wp.projectId),
     getWpPriorities(),
     getWpActivities(wp.id),
     prisma.wpStatus.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } }),
+    prisma.wpType.findMany({ orderBy: { sort: "asc" }, select: { code: true, name: true } }),
     getWpAttachments(wp.id),
     getWpTimeEntries(wp.id, user?.id ?? 0),
     getParentCandidates(wp.projectId, wp.id),
@@ -123,9 +124,12 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                   dueDate: ymdCN(wp.dueDate),
                   estimatedHours: wp.estimatedHours === null || wp.estimatedHours === undefined ? "" : String(wp.estimatedHours),
                   progress: wp.progress,
+                  typeCode: wp.type.code,
+                  parentId: wp.parentId ?? 0,
                   updatedAt: wp.updatedAt.toISOString(),
                 }}
                 statuses={statuses}
+                types={types}
                 priorities={priorities.map((p) => ({ code: p.code, name: p.name }))}
                 members={members.map((m) => ({ id: m.id, name: m.user.name }))}
                 parents={parents}

@@ -6,7 +6,8 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { setFlash } from "@/lib/flash";
-import { syncAncestors } from "@/lib/domain/wp-hierarchy";
+import { syncAncestors, syncParentChain } from "@/lib/domain/wp-hierarchy";
+import { getParentCandidates } from "@/lib/data/work-packages";
 import { MAX_SIZE, asFile, isAllowedType, removeStored, saveFile } from "@/lib/storage";
 
 export type UpdateState = { ok?: boolean; error?: string; conflict?: boolean };
@@ -16,6 +17,10 @@ const schema = z.object({
   subject: z.string().trim().min(2, "标题至少 2 个字").max(80),
   status: z.enum(["not_started", "in_progress", "blocked", "done"]),
   priorityCode: z.enum(["high", "mid", "low"]).optional().or(z.literal("")),
+  // 父级：0 或空 = 顶层；可选（不传表示保持原父级）
+  parentId: z.coerce.number().int().min(0).optional(),
+  // 类型：阶段 / 任务 / 里程碑（创建后也可以改）
+  typeCode: z.string().trim().min(1).optional(),
   assigneeId: z.coerce.number().int().min(0).default(0),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "开始日期格式不正确").optional().or(z.literal("")),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "截止日期格式不正确").optional().or(z.literal("")),
@@ -33,7 +38,10 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
   const d = parsed.data;
 
-  const wp = await prisma.workPackage.findUnique({ where: { id: d.id }, select: { projectId: true, assigneeId: true, code: true } });
+  const wp = await prisma.workPackage.findUnique({
+    where: { id: d.id },
+    select: { projectId: true, assigneeId: true, code: true, parentId: true, typeId: true, type: { select: { code: true } } },
+  });
   if (!wp || !wp.code.startsWith("WP-")) return { error: "工作包不存在" };
 
   const membership = await projectRole(user.id, wp.projectId);
@@ -62,6 +70,15 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     ? await prisma.priority.findUnique({ where: { code: d.priorityCode }, select: { id: true } })
     : null;
 
+  // 类型变更：里程碑不带优先级（与新建保持一致）
+  let nextTypeId: number | undefined;
+  if (d.typeCode) {
+    const t = await prisma.wpType.findUnique({ where: { code: d.typeCode }, select: { id: true } });
+    if (!t) return { error: "类型不存在，请先在平台设置里维护字典" };
+    if (t.id !== wp.typeId) nextTypeId = t.id;
+  }
+  const effectiveTypeCode = d.typeCode ?? wp.type.code;
+
   let assigneeId: number | null = null;
   if (d.assigneeId > 0) {
     const m = await prisma.projectMember.findFirst({ where: { id: d.assigneeId, projectId: wp.projectId }, select: { id: true } });
@@ -69,10 +86,28 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     assigneeId = m.id;
   }
 
+  // 父级变更：允许把已有工作包挂到别的父级下，或移出成为顶层。
+  // 候选复用 getParentCandidates（已排除自己与自己的后代），防止成环。
+  let nextParentId: number | null | undefined;
+  if (d.parentId !== undefined) {
+    const wanted = d.parentId > 0 ? d.parentId : null;
+    if (wanted !== (wp.parentId ?? null)) {
+      if (wanted !== null) {
+        const candidates = await getParentCandidates(wp.projectId, d.id);
+        if (!candidates.some((c) => c.id === wanted)) {
+          return { error: "父工作包不可用：不存在、不属于本项目，或会形成循环" };
+        }
+      }
+      nextParentId = wanted;
+    }
+  }
+
   const data = {
     subject: d.subject,
+    ...(nextParentId !== undefined ? { parentId: nextParentId } : {}),
+    ...(nextTypeId !== undefined ? { typeId: nextTypeId } : {}),
     statusId: statusRow.id,
-    priorityId: priority?.id ?? null,
+    priorityId: effectiveTypeCode === "milestone" ? null : (priority?.id ?? null),
     assigneeId,
     startDate: d.startDate ? new Date(`${d.startDate}T00:00:00+08:00`) : null,
     dueDate: d.dueDate ? new Date(`${d.dueDate}T00:00:00+08:00`) : null,
@@ -88,12 +123,14 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
 
   if (updated.count === 0) {
     if (d.force === "1") {
-      await prisma.$transaction([
-        prisma.workPackage.update({ where: { id: d.id }, data }),
-        prisma.auditLog.create({
+      await prisma.$transaction(async (tx) => {
+        await tx.workPackage.update({ where: { id: d.id }, data });
+        await tx.auditLog.create({
           data: { actorId: user.id, action: "overwrite_save", targetType: "work_package", targetId: d.id, detail: "覆盖保存（乐观锁冲突）" },
-        }),
-      ]);
+        });
+        await syncAncestors(tx, d.id, user.id);
+        if (nextParentId !== undefined) await syncParentChain(tx, wp.parentId ?? null, user.id);
+      });
       revalidatePath(`/work-packages/${d.id}`);
       await setFlash("ok", "已覆盖保存");
       return { ok: true };
@@ -103,13 +140,15 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
 
   await prisma.$transaction(async (tx) => {
     await tx.activity.create({
-      data: { projectId: wp.projectId, actorId: user.id, action: "wp.update", targetType: "work_package", targetId: d.id, summary: `更新工作包：${statusRow.name} · ${d.progress}%` },
+      data: { projectId: wp.projectId, actorId: user.id, action: "wp.update", targetType: "work_package", targetId: d.id, summary: `更新工作包：${statusRow.name} · ${d.progress}%${nextParentId !== undefined ? " · 调整父级" : ""}${nextTypeId !== undefined ? " · 调整类型" : ""}` },
     });
     await tx.auditLog.create({
       data: { actorId: user.id, action: "update_work_package", targetType: "work_package", targetId: d.id, detail: `${d.subject} · ${statusRow.name} / ${d.progress}%` },
     });
     // 父子双向同步：子级全完成 → 完成父级；子级重新出现未完成 → 重开父级
     await syncAncestors(tx, d.id, user.id);
+    // 改了父级的话，旧父级失去一个子项，也要重算（新父级已被上面的 syncAncestors 覆盖）
+    if (nextParentId !== undefined) await syncParentChain(tx, wp.parentId ?? null, user.id);
   });
 
   revalidatePath(`/work-packages/${d.id}`);

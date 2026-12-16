@@ -13,6 +13,7 @@ const draftKey = (id: number) => `zx.draft.wp.${id}`;
 export function WpEditor({
   wp,
   statuses,
+  types,
   priorities,
   members,
   parents,
@@ -29,9 +30,12 @@ export function WpEditor({
     dueDate: string;
     estimatedHours: string;
     progress: number;
+    typeCode: string;
+    parentId: number;
     updatedAt: string;
   };
   statuses: { code: string; name: string }[];
+  types: { code: string; name: string }[];
   priorities: { code: string; name: string }[];
   members: { id: number; name: string }[];
   parents: { id: number; code: string; subject: string }[];
@@ -121,6 +125,24 @@ export function WpEditor({
         <label className="field" style={{ gridColumn: "1 / -1" }}>
           <span className="field-label">标题</span>
           <input className="input" name="subject" value={form.subject} onChange={(e) => set("subject", e.target.value)} required />
+        </label>
+
+        <label className="field">
+          <span className="field-label">类型</span>
+          <select className="select" name="typeCode" defaultValue={wp.typeCode}>
+            {types.map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="field-label">父级工作包</span>
+          <select className="select" name="parentId" defaultValue={String(wp.parentId ?? 0)}>
+            <option value="0">无（顶层）</option>
+            {parents.map((p) => (
+              <option key={p.id} value={p.id}>{p.code} {p.subject}</option>
+            ))}
+          </select>
+          <span className="tiny dim">{parentLabel ? `当前父级：${parentLabel}（可调整）` : "当前为顶层；可选任意其它工作包作为父级"}</span>
         </label>
 
         <label className="field">

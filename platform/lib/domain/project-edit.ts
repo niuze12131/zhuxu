@@ -7,6 +7,7 @@ export const projectEditSchema = z
     status: z.enum(["planning", "active", "delivered", "paused"]),
     health: z.enum(["normal", "at_risk", "critical"]),
     visibility: z.enum(["members", "org"]).default("members"),
+    managerId: z.coerce.number().int().positive("请选择项目负责人"),
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "开始日期格式为 YYYY-MM-DD"),
     dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "计划完成日期格式为 YYYY-MM-DD"),
     warrantyStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),

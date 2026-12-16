@@ -47,26 +47,53 @@ test.describe("工作包附件 / 工时 / 父级", () => {
     await expect(page.locator(".card").filter({ hasText: "工时记录" }).first()).toContainText("还没有工时记录");
   });
 
-  test("通过 ?parent 创建子包，详情页显示父级链接且不可再改", async ({ page }) => {
+  test("已有工作包可通过详情页改父级（并防止挂到自己或后代下）", async ({ page }) => {
     await login(page);
-    // 用一个新建的父包，避免受其它用例影响
-    await page.goto("/work-packages/new");
-    await page.fill('input[name="subject"]', "E2E 父包（extras）");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
-    await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
-    const parentId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
-    const parentCode = (await page.locator(".page-sub").innerText()).match(/WP-\d+/)?.[0] ?? "";
 
-    await page.goto(`/work-packages/new?parent=${parentId}`);
-    await page.fill('input[name="subject"]', "E2E 子包（extras）");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
-    await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
+    const createWp = async (subject: string, parentId?: number) => {
+      await page.goto(parentId ? `/work-packages/new?parent=${parentId}` : "/work-packages/new");
+      await page.fill('input[name="subject"]', subject);
+      await page.getByRole("button", { name: "创建", exact: true }).click();
+      await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
+      return Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
+    };
 
-    // 子包详情显示父级链接，且没有父级下拉
-    await expect(page.locator(".kv-row")).toContainText("父级");
-    await expect(page.locator(`a[href="/work-packages/${parentId}"]`).first()).toBeVisible();
-    await expect(page.locator('select[name="parentId"]')).toHaveCount(0);
-    void parentCode;
+    const parentA = await createWp("E2E 改父级-A");
+    const parentB = await createWp("E2E 改父级-B");
+    const child = await createWp("E2E 改父级-子", parentA);
+
+    // 详情页显示父级链接
+    await expect(page.locator(`a[href="/work-packages/${parentA}"]`).first()).toBeVisible();
+
+    // 下拉存在；候选不含自己（也不含后代），并包含「无（顶层）」
+    const select = page.locator('select[name="parentId"]');
+    await expect(select).toHaveCount(1);
+    const values = await select.locator("option").evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
+    expect(values).toContain("0");
+    expect(values).not.toContain(String(child));
+
+    // 改到 B 并保存
+    await select.selectOption(String(parentB));
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(page.locator(".flash-toast")).toContainText("已保存", { timeout: 8_000 });
+    await page.reload();
+    await expect(page.locator(`a[href="/work-packages/${parentB}"]`).first()).toBeVisible();
+    await expect(page.locator('select[name="parentId"]')).toHaveValue(String(parentB));
+
+    // 类型也可以改：任务 → 里程碑
+    await page.locator('select[name="typeCode"]').selectOption("milestone");
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(page.locator(".flash-toast")).toContainText("已保存", { timeout: 8_000 });
+    await page.reload();
+    await expect(page.locator(".page-sub").first()).toContainText("里程碑");
+    await expect(page.locator('select[name="typeCode"]')).toHaveValue("milestone");
+
+    // 移回顶层
+    await page.locator('select[name="parentId"]').selectOption("0");
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(page.locator(".flash-toast")).toContainText("已保存", { timeout: 8_000 });
+    await page.reload();
+    await expect(page.locator('select[name="parentId"]')).toHaveValue("0");
   });
 });
 

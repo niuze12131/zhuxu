@@ -202,7 +202,7 @@ describe("项目编辑与工作包编号", () => {
   it("项目编辑校验质保顺序", async () => {
     const { projectEditSchema } = await import("../lib/domain/project-edit");
     const base = {
-      name: "测试项目", client: "甲方", status: "active", health: "normal",
+      name: "测试项目", client: "甲方", status: "active", health: "normal", managerId: 1,
       startDate: "2026-08-02", dueDate: "2026-12-30", warrantyStart: "", warrantyEnd: "", warrantySla: "",
     };
     expect(projectEditSchema.safeParse(base).success).toBe(true);

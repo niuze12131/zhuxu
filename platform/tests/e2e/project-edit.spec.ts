@@ -31,6 +31,28 @@ test.describe("编辑项目信息", () => {
     await expect(page).toHaveURL(/\/overview\?saved=1/);
   });
 
+  test("可修改项目负责人", async ({ page }) => {
+    await login(page);
+    await page.goto("/overview/edit");
+    const select = page.locator('select[name="managerId"]');
+    const original = await select.inputValue();
+    const options = await select.locator("option").evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
+    const target = options.find((v) => v !== original);
+    expect(target).toBeTruthy();
+
+    await select.selectOption(target!);
+    await page.getByRole("button", { name: "保存" }).click();
+    await expect(page).toHaveURL(/\/overview\?saved=1/, { timeout: 10_000 });
+
+    await page.goto("/overview/edit");
+    await expect(page.locator('select[name="managerId"]')).toHaveValue(target!);
+
+    // 复原
+    await page.locator('select[name="managerId"]').selectOption(original);
+    await page.getByRole("button", { name: "保存" }).click();
+    await expect(page).toHaveURL(/\/overview\?saved=1/);
+  });
+
   test("日期不合法时拦截（质保到期早于开始）", async ({ page }) => {
     await login(page);
     await page.goto("/overview/edit");
