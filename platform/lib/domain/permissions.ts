@@ -11,8 +11,8 @@
  *      仅项目经理可执行 —— 这是不可逆的治理动作，不应与日常执行同权。
  * 若将来要回到 docs/04 的完整分层，改这里即可，但必须同步改 E2E 与文案，不要只改一半。
  */
-export type RoleCode = "pm" | "member" | "viewer";
-export type Level = "y" | "own" | "draft" | "n";
+type RoleCode = "pm" | "member" | "viewer";
+type Level = "y" | "own" | "draft" | "n";
 export type Action =
   | "project.view" | "wp.create" | "wp.edit" | "wp.delete" | "wp.changeStatus" | "wp.assign"
   | "wp.changeDates" | "wp.viewEstimate" | "comment.view" | "comment.create" | "member.manage"
@@ -64,7 +64,7 @@ export const MATRIX: Record<Action, [Level, Level, Level]> = {
   "project.purge": ["y", "n", "n"],
 };
 
-export type Ctx = { isOwner?: boolean; isAdmin?: boolean };
+type Ctx = { isOwner?: boolean; isAdmin?: boolean };
 
 export function can(role: RoleCode, action: Action, ctx: Ctx = {}): boolean {
   if (ctx.isAdmin && (action === "admin.manage" || action === "audit.view")) return true;

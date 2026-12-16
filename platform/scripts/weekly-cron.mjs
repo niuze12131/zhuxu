@@ -30,7 +30,7 @@ function fmt(d) {
   return `${String(cn.getUTCMonth() + 1).padStart(2, "0")}-${String(cn.getUTCDate()).padStart(2, "0")}`;
 }
 
-export async function buildWeeklyReport(prisma, projectId, now = new Date()) {
+async function buildWeeklyReport(prisma, projectId, now = new Date()) {
   const project = await prisma.project.findUnique({
     where: { id: projectId },
     select: { id: true, name: true, code: true },
@@ -127,7 +127,7 @@ async function tick(prisma, now = new Date()) {
   return created;
 }
 
-export async function runOnce(now = new Date(), prismaClient = new PrismaClient()) {
+async function runOnce(now = new Date(), prismaClient = new PrismaClient()) {
   try {
     return await tick(prismaClient, now);
   } finally {

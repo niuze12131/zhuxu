@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 
-export const GLOBAL_ROLES = ["pm", "member", "viewer"] as const;
-export type GlobalRole = (typeof GLOBAL_ROLES)[number];
+const GLOBAL_ROLES = ["pm", "member", "viewer"] as const;
+type GlobalRole = (typeof GLOBAL_ROLES)[number];
 
 /**
  * 修改账号的全局角色，并同步其已加入项目的项目角色。

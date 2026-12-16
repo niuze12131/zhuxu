@@ -2,12 +2,11 @@ import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/db";
 import { hashSessionToken, isSessionToken, newSessionToken } from "@/lib/domain/session-token";
 
-export const SESSION_COOKIE = "zx_session";
-export { hashSessionToken, isSessionToken, newSessionToken };
+const SESSION_COOKIE = "zx_session";
 
 const LAST_ACTIVE_THROTTLE_MS = 5 * 60 * 1000;
 
-export type SessionUser = {
+type SessionUser = {
   id: number;
   name: string;
   email: string;

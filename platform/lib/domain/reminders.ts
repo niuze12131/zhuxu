@@ -5,10 +5,10 @@
 import { prisma } from "@/lib/db";
 import { cnStartOfDay } from "@/lib/date";
 
-export type ReminderKind =
+type ReminderKind =
   | "milestone" | "workpackage" | "warranty" | "risk" | "vuln" | "requirement" | "bug" | "contract" | "meeting";
 
-export type Reminder = {
+type Reminder = {
   kind: ReminderKind;
   id: string;
   projectId: number;
@@ -43,7 +43,7 @@ export function startOfToday(now = new Date()) {
 }
 
 /** 东八区第几天（整数），用于跨日比较 */
-export function cnDayIndex(d: Date) {
+function cnDayIndex(d: Date) {
   return Math.floor(cnStartOfDay(d).getTime() / DAY);
 }
 
@@ -60,7 +60,7 @@ export function bucketOf(due: Date, now = new Date()): BucketKey {
 export const BUCKET_ORDER: BucketKey[] = ["overdue", "today", "week", "month", "quarter", "later"];
 
 /** 提醒的处理状态：忽略 = 永久隐藏；稍后 = 到期前隐藏 */
-export type ReminderAckState = { ackedAt?: Date | null; snoozeUntil?: Date | null };
+type ReminderAckState = { ackedAt?: Date | null; snoozeUntil?: Date | null };
 
 /** 该提醒此刻是否应被隐藏（未勾选「显示已忽略」时用） */
 export function isReminderHidden(ack: ReminderAckState | null | undefined, now = new Date()): boolean {
@@ -75,7 +75,7 @@ export function snoozeUntilFrom(days: number, now = new Date()): Date {
   return new Date(cnStartOfDay(now).getTime() + Math.max(1, Math.trunc(days)) * DAY);
 }
 
-export async function collectReminders(projectId: number, now = new Date()): Promise<Reminder[]> {
+async function collectReminders(projectId: number, now = new Date()): Promise<Reminder[]> {
   const horizon = new Date(startOfToday(now).getTime() + 400 * DAY);
   const project = await prisma.project.findUniqueOrThrow({ where: { id: projectId }, select: { name: true, warrantyEnd: true, serviceEndDate: true } });
 

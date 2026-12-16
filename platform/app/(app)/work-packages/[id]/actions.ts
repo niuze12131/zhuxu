@@ -333,7 +333,7 @@ export async function deleteWpNote(formData: FormData): Promise<void> {
 
 /* ---------------- 备注内嵌图片 ---------------- */
 
-export type NoteImageState = { url?: string; error?: string };
+type NoteImageState = { url?: string; error?: string };
 
 const NOTE_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 const NOTE_IMAGE_MAX_SIZE = 10 * 1024 * 1024;

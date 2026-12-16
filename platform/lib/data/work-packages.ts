@@ -116,27 +116,10 @@ export async function currentProject() {
 }
 
 
-export async function getWorkPackageCollab(wpId: number, userId: number) {
-  const [comments, watcher, predecessors, successors, candidates, actors] = await Promise.all([
-    prisma.comment.findMany({ where: { wpId }, orderBy: { createdAt: "asc" }, select: { id: true, body: true, createdAt: true, authorId: true } }),
-    prisma.watcher.findUnique({ where: { wpId_userId: { wpId, userId } } }),
-    prisma.wpRelation.findMany({ where: { toId: wpId }, select: { id: true, from: { select: { id: true, code: true, subject: true, status: { select: { name: true } } } } } }),
-    prisma.wpRelation.findMany({ where: { fromId: wpId }, select: { id: true, to: { select: { id: true, code: true, subject: true, status: { select: { name: true } } } } } }),
-    prisma.workPackage.findMany({
-      where: {
-        deletedAt: null,
-        code: { startsWith: "WP-" },
-        id: { not: wpId },
-        projectId: (await prisma.workPackage.findUnique({ where: { id: wpId }, select: { projectId: true } }))?.projectId ?? -1,
-      },
-      orderBy: { code: "asc" },
-      take: 200,
-      select: { id: true, code: true, subject: true },
-    }),
-    prisma.user.findMany({ select: { id: true, name: true } }),
-  ]);
-  const nameOf = new Map(actors.map((a) => [a.id, a.name]));
-  return { comments, watching: Boolean(watcher), predecessors, successors, candidates, nameOf };
+/** 当前用户是否关注了该工作包（详情页「关注」按钮） */
+export async function getWpWatchState(wpId: number, userId: number) {
+  const watcher = await prisma.watcher.findUnique({ where: { wpId_userId: { wpId, userId } }, select: { userId: true } });
+  return { watching: Boolean(watcher) };
 }
 
 /** 详情页可选的负责人（该项目成员） */

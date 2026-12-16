@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { saveColumns } from "./columns-action";
 
-export const COLUMNS = [
+const COLUMNS = [
   { key: "start", label: "开始" },
   { key: "due", label: "截止" },
   { key: "completed", label: "完成时间" },

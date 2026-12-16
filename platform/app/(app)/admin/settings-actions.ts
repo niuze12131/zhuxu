@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { setFlash } from "@/lib/flash";
 import { redirect } from "next/navigation";
-import { applyGlobalRole } from "@/lib/domain/global-role";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
@@ -165,18 +164,4 @@ export async function createResetLink(_prev: ResetLinkState, formData: FormData)
   revalidatePath("/admin");
   // 直接把链接返回给页面展示，避免经过 URL 参数（编码/缓存问题会让链接失效）
   return { link: `/reset/${raw}`, email: target.email };
-}
-
-/** 设置账号的全局角色（含自己）；同步项目内角色 */
-export async function saveGlobalRole(formData: FormData): Promise<void> {
-  const user = await requireAdmin();
-  if (!user) return;
-  const targetId = Number(formData.get("userId"));
-  const role = String(formData.get("globalRole") ?? "");
-  if (!targetId || !role) return;
-
-  const res = await applyGlobalRole(user.id, targetId, role);
-  if ("error" in res) await setFlash("error", res.error);
-  else await setFlash("ok", `${res.name} 的全局角色已更新`);
-  revalidatePath("/admin");
 }

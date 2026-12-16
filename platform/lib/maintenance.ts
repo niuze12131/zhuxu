@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { removeStored } from "@/lib/storage";
 
-export type CleanupResult = {
+type CleanupResult = {
   days: number;
   workPackages: number;
   documents: number;

@@ -36,7 +36,7 @@ function remaining(map: Map<string, Bucket>, key: string, limit: number, now: nu
   return b.count >= limit ? b.resetAt - now : null;
 }
 
-export type LoginAttempt = { accountKey: string; ipKey: string };
+type LoginAttempt = { accountKey: string; ipKey: string };
 
 /** 登录前调用：是否已经被锁 */
 export function checkLoginBlocked({ accountKey, ipKey }: LoginAttempt, now = Date.now()): number | null {

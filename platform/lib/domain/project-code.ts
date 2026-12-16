@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
  * 序号按「同年度已有最大值 + 1」生成，不跨年复用。
  * 例：2026 年已有 PRJ-2026-031 → 下一个是 PRJ-2026-032。
  */
-export const PROJECT_CODE_PREFIX = "PRJ";
+const PROJECT_CODE_PREFIX = "PRJ";
 
 export function formatProjectCode(year: number, seq: number) {
   return `${PROJECT_CODE_PREFIX}-${year}-${String(seq).padStart(3, "0")}`;

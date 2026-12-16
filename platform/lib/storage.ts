@@ -6,11 +6,11 @@ import path from "node:path";
 const UPLOAD_DIR = path.join(process.cwd(), "data", "uploads");
 
 export const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
-export const ALLOWED = ["application/pdf", "image/png", "image/jpeg",
+const ALLOWED = ["application/pdf", "image/png", "image/jpeg",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "text/plain", "text/markdown", "application/octet-stream", ""];
-export const ALLOWED_EXT = [".pdf", ".docx", ".xlsx", ".png", ".jpg", ".jpeg", ".txt", ".md"];
+const ALLOWED_EXT = [".pdf", ".docx", ".xlsx", ".png", ".jpg", ".jpeg", ".txt", ".md"];
 export function isAllowedType(file: File) {
   const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
   return ALLOWED.includes(file.type) || ALLOWED_EXT.includes(ext);

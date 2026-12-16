@@ -4,7 +4,7 @@ import { formatOutbound } from "@/lib/notify/format";
 import { assertWebhookOk } from "@/lib/notify/webhook";
 import { alertDeliveryFailures } from "@/lib/notify/alerts";
 
-export type DispatchResult = {
+type DispatchResult = {
   channel: string;
   live: boolean;
   processed: number;

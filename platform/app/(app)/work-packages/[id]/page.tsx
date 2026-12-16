@@ -12,7 +12,7 @@ import {
   getWpPriorities,
   getWpTimeEntries,
   getWorkPackage,
-  getWorkPackageCollab,
+  getWpWatchState,
 } from "@/lib/data/work-packages";
 import { fmtDT, fmtMD, fmtYMD } from "@/lib/format";
 import { ymdCN } from "@/lib/date";
@@ -39,7 +39,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
   const user = await getSessionUser();
   const membership = user ? await projectRole(user.id, wp.projectId) : null;
   const [collab, members, priorities, activities, statuses, types, attachments, times, parents, notes, children] = await Promise.all([
-    user ? getWorkPackageCollab(wp.id, user.id) : Promise.resolve(null),
+    user ? getWpWatchState(wp.id, user.id) : Promise.resolve(null),
     getWpAssignees(wp.projectId),
     getWpPriorities(),
     getWpActivities(wp.id),

@@ -20,4 +20,4 @@ export const projectCreateSchema = z
   .refine((v) => v.dueDate >= v.startDate, { message: "计划完成日期不能早于开始日期", path: ["dueDate"] })
   .refine((v) => !v.warrantyEnd || v.warrantyEnd >= v.dueDate, { message: "质保到期不能早于计划完成日期", path: ["warrantyEnd"] });
 
-export type ProjectCreateInput = z.infer<typeof projectCreateSchema>;
+type ProjectCreateInput = z.infer<typeof projectCreateSchema>;

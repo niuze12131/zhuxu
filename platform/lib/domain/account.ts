@@ -24,12 +24,6 @@ export const inviteAcceptSchema = z
   })
   .refine((v) => v.password === v.confirm, { message: "两次输入的密码不一致", path: ["confirm"] });
 
-export const inviteCreateSchema = z.object({
-  email: z.string().trim().toLowerCase().email("邮箱格式不正确"),
-  roleCode: z.enum(["pm", "member", "viewer"]),
-  days: z.coerce.number().int().min(1).max(30),
-});
-
 /** 数据库只存令牌哈希，链接里给明文 */
 export function hashToken(raw: string) {
   return createHash("sha256").update(raw).digest("hex");
