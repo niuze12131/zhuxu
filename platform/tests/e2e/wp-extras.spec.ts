@@ -76,6 +76,8 @@ test.describe("工作包附件 / 工时 / 父级", () => {
     await select.selectOption(String(parentB));
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.locator(".flash-toast")).toContainText("已保存", { timeout: 8_000 });
+    // 关键：不刷新页面，控件仍要保持所选父级（曾经保存后被表单 reset 回「无」）
+    await expect(page.locator('select[name="parentId"]')).toHaveValue(String(parentB));
     await page.reload();
     await expect(page.locator(`a[href="/work-packages/${parentB}"]`).first()).toBeVisible();
     await expect(page.locator('select[name="parentId"]')).toHaveValue(String(parentB));
@@ -84,6 +86,8 @@ test.describe("工作包附件 / 工时 / 父级", () => {
     await page.locator('select[name="typeCode"]').selectOption("milestone");
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.locator(".flash-toast")).toContainText("已保存", { timeout: 8_000 });
+    // 类型同理：不刷新也应保持里程碑
+    await expect(page.locator('select[name="typeCode"]')).toHaveValue("milestone");
     await page.reload();
     await expect(page.locator(".page-sub").first()).toContainText("里程碑");
     await expect(page.locator('select[name="typeCode"]')).toHaveValue("milestone");

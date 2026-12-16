@@ -5,6 +5,7 @@ import { updateWorkPackage, type UpdateState } from "./actions";
 
 type Draft = {
   subject: string; status: string; priority: string;
+  typeCode: string; parentId: string;
   assigneeId: string; startDate: string; dueDate: string; estimatedHours: string; progress: string; at: number;
 };
 
@@ -48,6 +49,8 @@ export function WpEditor({
     subject: wp.subject,
     status: wp.statusCode,
     priority: wp.priorityCode,
+    typeCode: wp.typeCode,
+    parentId: String(wp.parentId ?? 0),
     assigneeId: String(wp.assigneeId),
     startDate: wp.startDate,
     dueDate: wp.dueDate,
@@ -67,10 +70,16 @@ export function WpEditor({
     try {
       const raw = localStorage.getItem(draftKey(wp.id));
       if (!raw) return;
-      const d = JSON.parse(raw) as Draft;
-      const { at, ...rest } = d;
-      if (JSON.stringify(rest) !== JSON.stringify(initial)) {
-        setForm(rest);
+      const d = JSON.parse(raw) as Partial<Draft> & { at?: number };
+      const at = typeof d.at === "number" ? d.at : null;
+      // 旧版本草稿可能缺少后来新增的字段（如 typeCode/parentId）：以服务端初值兜底，避免受控下拉出现 undefined
+      const merged: Omit<Draft, "at"> = { ...initial };
+      for (const k of Object.keys(merged) as (keyof typeof merged)[]) {
+        const v = (d as Record<string, unknown>)[k];
+        if (typeof v === "string") merged[k] = v;
+      }
+      if (JSON.stringify(merged) !== JSON.stringify(initial)) {
+        setForm(merged);
         setDraftAt(at);
       }
     } catch { /* 忽略 */ }
@@ -129,14 +138,14 @@ export function WpEditor({
 
         <label className="field">
           <span className="field-label">类型</span>
-          <select className="select" name="typeCode" defaultValue={wp.typeCode}>
+          <select className="select" name="typeCode" value={form.typeCode} onChange={(e) => set("typeCode", e.target.value)}>
             {types.map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}
           </select>
         </label>
 
         <label className="field">
           <span className="field-label">父级工作包</span>
-          <select className="select" name="parentId" defaultValue={String(wp.parentId ?? 0)}>
+          <select className="select" name="parentId" value={form.parentId} onChange={(e) => set("parentId", e.target.value)}>
             <option value="0">无（顶层）</option>
             {parents.map((p) => (
               <option key={p.id} value={p.id}>{p.code} {p.subject}</option>
