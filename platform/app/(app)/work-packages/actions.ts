@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
+import { syncAncestors, syncParentChain } from "@/lib/domain/wp-hierarchy";
 
 export type ViewState = { ok?: boolean; error?: string };
 
@@ -72,24 +73,29 @@ export async function bulkSetStatus(_prev: BulkState, formData: FormData): Promi
   if (!can(membership.role, "wp.changeStatus", { isAdmin: user.isAdmin })) return { error: "当前角色不能批量改状态" };
 
   const prev = rows.map((r) => ({ id: r.id, statusId: r.statusId, progress: r.progress }));
-  await prisma.$transaction([
-    ...rows.map((r) =>
-      prisma.workPackage.update({
+  await prisma.$transaction(async (tx) => {
+    for (const r of rows) {
+      await tx.workPackage.update({
         where: { id: r.id },
         data: {
           statusId: status.id,
           progress: statusCode === "done" ? 100 : statusCode === "not_started" ? 0 : r.progress,
           completedAt: statusCode === "done" ? new Date() : null,
         },
-      }),
-    ),
-    prisma.activity.create({
+      });
+    }
+    await tx.activity.create({
       data: { projectId, actorId: user.id, action: "wp.bulk_status", targetType: "work_package", summary: `批量把 ${rows.length} 个工作包改为「${status.name}」` },
-    }),
-    prisma.auditLog.create({
+    });
+    await tx.auditLog.create({
       data: { actorId: user.id, action: "bulk_update_status", targetType: "work_package", detail: `${rows.map((r) => r.code).join(",")} → ${status.name}` },
-    }),
-  ]);
+    });
+    // 批量改子项后，父级进度/状态要跟着回算；若改的是父级自身也按子项校正
+    for (const r of rows) {
+      await syncAncestors(tx, r.id, user.id);
+      await syncParentChain(tx, r.id, user.id);
+    }
+  });
 
   revalidatePath("/work-packages");
   return { ok: true, undo: { ids: rows.map((r) => r.id), prev } };
@@ -104,11 +110,15 @@ export async function undoSbulk(prevJson: string): Promise<BulkState> {
   } catch {
     return { error: "撤销数据无效" };
   }
-  await prisma.$transaction(
-    prev.map((p) =>
-      prisma.workPackage.update({ where: { id: p.id }, data: { statusId: p.statusId, progress: p.progress } }),
-    ),
-  );
+  await prisma.$transaction(async (tx) => {
+    for (const p of prev) {
+      await tx.workPackage.update({ where: { id: p.id }, data: { statusId: p.statusId, progress: p.progress } });
+    }
+    for (const p of prev) {
+      await syncAncestors(tx, p.id, user.id);
+      await syncParentChain(tx, p.id, user.id);
+    }
+  });
   revalidatePath("/work-packages");
   return { ok: true };
 }

@@ -20,6 +20,7 @@ export function WpEditor({
   parents,
   parentLabel,
   editable,
+  hasChildren,
 }: {
   wp: {
     id: number;
@@ -42,6 +43,7 @@ export function WpEditor({
   parents: { id: number; code: string; subject: string }[];
   parentLabel: string;
   editable: boolean;
+  hasChildren: boolean;
 }) {
   const [state, action, pending] = useActionState<UpdateState, FormData>(updateWorkPackage, {});
 
@@ -196,31 +198,47 @@ export function WpEditor({
           <div className="progress-head">
             <div className="progress-title">
               <span className="progress-eyebrow">完成进度</span>
-              <span className="progress-hint">拖动滑块，或直接输入精确值</span>
+              <span className="progress-hint">
+                {hasChildren
+                  ? "父级进度由子项自动计算（取子项进度的平均值，全部完成即 100%）"
+                  : "拖动滑块，或直接输入精确值"}
+              </span>
             </div>
             <div className="progress-readout">
               <span className={`progress-state${form.status === "done" ? " is-done" : form.status === "blocked" ? " is-blocked" : Number(form.progress) > 0 ? " is-doing" : ""}`}>
                 <i />{statuses.find((x) => x.code === form.status)?.name ?? "—"}
               </span>
-              <label className="progress-number">
-                <input name="progress" type="number" min={0} max={100} value={form.progress} onChange={(e) => set("progress", e.target.value)} aria-label="完成度百分比" />
-                <span>%</span>
-              </label>
+              {hasChildren ? (
+                <>
+                  <span className="progress-number" aria-label="完成度百分比">
+                    <span>{form.progress}</span>
+                    <span>%</span>
+                  </span>
+                  <input type="hidden" name="progress" value={form.progress} />
+                </>
+              ) : (
+                <label className="progress-number">
+                  <input name="progress" type="number" min={0} max={100} value={form.progress} onChange={(e) => set("progress", e.target.value)} aria-label="完成度百分比" />
+                  <span>%</span>
+                </label>
+              )}
             </div>
           </div>
           <div className={`progress-track${Number(form.progress) >= 100 ? " is-done" : ""}`}>
             <div className="progress-segments" aria-hidden />
             <div className="progress-segments progress-segments-fill" aria-hidden style={{ clipPath: `inset(0 ${100 - Math.max(0, Math.min(100, Number(form.progress) || 0))}% 0 0)` }} />
-            <input
-              type="range"
-              className="progress-range"
-              min={0}
-              max={100}
-              step={5}
-              value={Number(form.progress) || 0}
-              onChange={(e) => set("progress", e.target.value)}
-              aria-label="拖动设置完成度"
-            />
+            {hasChildren ? null : (
+              <input
+                type="range"
+                className="progress-range"
+                min={0}
+                max={100}
+                step={5}
+                value={Number(form.progress) || 0}
+                onChange={(e) => set("progress", e.target.value)}
+                aria-label="拖动设置完成度"
+              />
+            )}
           </div>
           <div className="progress-scale" aria-hidden>
             {[0, 25, 50, 75, 100].map((v) => (

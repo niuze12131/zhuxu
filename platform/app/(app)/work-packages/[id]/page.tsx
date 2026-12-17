@@ -135,6 +135,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
                 parents={parents}
                 parentLabel={wp.parent ? `${wp.parent.code} ${wp.parent.subject}` : ""}
                 editable={editable}
+                hasChildren={children.length > 0}
               />
 
               {wp.type.code === "phase" || children.length > 0 ? (

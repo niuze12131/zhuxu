@@ -146,4 +146,38 @@ test.describe("子工作包与自动完成", () => {
     await expect(page.locator(".page-sub")).toContainText("已完成");
     await expect(page.locator(".card").filter({ hasText: "变更记录" })).toContainText("自动置为已完成");
   });
+  test("父级进度按子项平均自动回算（部分完成也回算）", async ({ page }) => {
+    await login(page);
+    const parentId = await createWp(page, "进度回算-父");
+    const a = await createWp(page, "进度回算-子A", parentId);
+    const b = await createWp(page, "进度回算-子B", parentId);
+
+    await page.goto(`/work-packages/${parentId}`);
+    await expect(page.locator(".progress-number").first()).toContainText(/0\s*%/);
+
+    // 子项 A 完成 → 父级 (100+0)/2 = 50%，状态自动进入进行中
+    await markDone(page, a);
+    await page.goto(`/work-packages/${parentId}`);
+    await expect(page.locator(".progress-number").first()).toContainText(/50\s*%/);
+    await expect(page.locator(".page-sub")).toContainText("进行中");
+    // 父级进度不可手改（只有隐藏域）
+    await expect(page.locator('input[name="progress"]')).toHaveCount(1);
+    await expect(page.locator('input[name="progress"]')).toBeHidden();
+
+    // 子项 B 做到 50% → 父级 (100+50)/2 = 75%
+    await page.goto(`/work-packages/${b}`);
+    await page.locator('select[name="status"]').selectOption("in_progress");
+    await page.fill('input[name="progress"]', "50");
+    await page.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 5_000 });
+
+    await page.goto(`/work-packages/${parentId}`);
+    await expect(page.locator(".progress-number").first()).toContainText(/75\s*%/);
+
+    // 子项全部完成 → 父级 100% 且已完成
+    await markDone(page, b);
+    await page.goto(`/work-packages/${parentId}`);
+    await expect(page.locator(".progress-number").first()).toContainText(/100\s*%/);
+    await expect(page.locator(".page-sub")).toContainText("已完成");
+  });
 });

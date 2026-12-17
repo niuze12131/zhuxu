@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
-import { syncAncestors } from "@/lib/domain/wp-hierarchy";
+import { syncAncestors, syncParentChain } from "@/lib/domain/wp-hierarchy";
 
 /** 拖拽改状态：目标列即目标状态 */
 export async function moveCard(id: number, statusCode: string): Promise<{ ok?: boolean; error?: string }> {
@@ -39,6 +39,7 @@ export async function moveCard(id: number, statusCode: string): Promise<{ ok?: b
       },
     });
     await syncAncestors(tx, id, user.id);
+    await syncParentChain(tx, id, user.id);
   });
 
   revalidatePath("/board");

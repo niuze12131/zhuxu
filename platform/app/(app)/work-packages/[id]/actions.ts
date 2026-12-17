@@ -129,6 +129,7 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
           data: { actorId: user.id, action: "overwrite_save", targetType: "work_package", targetId: d.id, detail: "覆盖保存（乐观锁冲突）" },
         });
         await syncAncestors(tx, d.id, user.id);
+        await syncParentChain(tx, d.id, user.id);
         if (nextParentId !== undefined) await syncParentChain(tx, wp.parentId ?? null, user.id);
       });
       revalidatePath(`/work-packages/${d.id}`);
@@ -139,16 +140,23 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
   }
 
   await prisma.$transaction(async (tx) => {
-    await tx.activity.create({
-      data: { projectId: wp.projectId, actorId: user.id, action: "wp.update", targetType: "work_package", targetId: d.id, summary: `更新工作包：${statusRow.name} · ${d.progress}%${nextParentId !== undefined ? " · 调整父级" : ""}${nextTypeId !== undefined ? " · 调整类型" : ""}` },
-    });
-    await tx.auditLog.create({
-      data: { actorId: user.id, action: "update_work_package", targetType: "work_package", targetId: d.id, detail: `${d.subject} · ${statusRow.name} / ${d.progress}%` },
-    });
     // 父子双向同步：子级全完成 → 完成父级；子级重新出现未完成 → 重开父级
     await syncAncestors(tx, d.id, user.id);
+    // 自己如果是父级：进度/状态跟子项回算（手改进度会被子项平均值覆盖）
+    await syncParentChain(tx, d.id, user.id);
     // 改了父级的话，旧父级失去一个子项，也要重算（新父级已被上面的 syncAncestors 覆盖）
     if (nextParentId !== undefined) await syncParentChain(tx, wp.parentId ?? null, user.id);
+
+    // 活动/审计里记录「最终落库」的进度与状态（父级可能刚被回算覆盖）
+    const fresh = await tx.workPackage.findUnique({ where: { id: d.id }, select: { progress: true, status: { select: { name: true } } } });
+    const finalStatus = fresh?.status.name ?? statusRow.name;
+    const finalProgress = fresh?.progress ?? d.progress;
+    await tx.activity.create({
+      data: { projectId: wp.projectId, actorId: user.id, action: "wp.update", targetType: "work_package", targetId: d.id, summary: `更新工作包：${finalStatus} · ${finalProgress}%${nextParentId !== undefined ? " · 调整父级" : ""}${nextTypeId !== undefined ? " · 调整类型" : ""}` },
+    });
+    await tx.auditLog.create({
+      data: { actorId: user.id, action: "update_work_package", targetType: "work_package", targetId: d.id, detail: `${d.subject} · ${finalStatus} / ${finalProgress}%` },
+    });
   });
 
   revalidatePath(`/work-packages/${d.id}`);

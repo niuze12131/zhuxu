@@ -31,7 +31,7 @@ services:
     environment:
       <<: *app-env
       SEED_DEMO: "${SEED_DEMO:-0}"
-    command: ["sh", "-c", "npx prisma db push --skip-generate --accept-data-loss && node scripts/ensure-seed.mjs"]
+    command: ["sh", "-c", "npx prisma db push --skip-generate --accept-data-loss && node scripts/ensure-seed.mjs && node scripts/recalc-parent-progress.mjs"]
     volumes:
       - ./platform/data:/app/data
 

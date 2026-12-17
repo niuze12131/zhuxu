@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { cleanupExpired } from "@/lib/maintenance";
 import { dispatchPending } from "@/lib/notify/dispatch";
+import { syncParentChain } from "@/lib/domain/wp-hierarchy";
 
 async function requireAdmin() {
   const user = await getSessionUser();
@@ -18,7 +19,14 @@ export async function restoreItem(formData: FormData): Promise<void> {
   if (!user) return;
   const kind = String(formData.get("kind"));
   const id = Number(formData.get("id"));
-  if (kind === "wp") await prisma.workPackage.update({ where: { id }, data: { deletedAt: null } });
+  if (kind === "wp") {
+    await prisma.$transaction(async (tx) => {
+      const wp = await tx.workPackage.findUnique({ where: { id }, select: { parentId: true } });
+      await tx.workPackage.update({ where: { id }, data: { deletedAt: null } });
+      // 恢复子项后，父级进度要回算
+      await syncParentChain(tx, wp?.parentId ?? null, user.id);
+    });
+  }
   if (kind === "doc") await prisma.document.update({ where: { id }, data: { deletedAt: null } });
   await prisma.auditLog.create({ data: { actorId: user.id, action: "restore", targetType: kind, targetId: id } });
   revalidatePath("/admin");
@@ -29,7 +37,14 @@ export async function purgeItem(formData: FormData): Promise<void> {
   if (!user) return;
   const kind = String(formData.get("kind"));
   const id = Number(formData.get("id"));
-  if (kind === "wp") await prisma.workPackage.update({ where: { id }, data: { deletedAt: new Date(0) } });
+  if (kind === "wp") {
+    await prisma.$transaction(async (tx) => {
+      const wp = await tx.workPackage.findUnique({ where: { id }, select: { parentId: true } });
+      await tx.workPackage.update({ where: { id }, data: { deletedAt: new Date(0) } });
+      // 彻底删除子项后，父级进度也要回算
+      await syncParentChain(tx, wp?.parentId ?? null, user.id);
+    });
+  }
   if (kind === "doc") await prisma.document.update({ where: { id }, data: { deletedAt: new Date(0) } });
   await prisma.auditLog.create({ data: { actorId: user.id, action: "purge", targetType: kind, targetId: id, detail: "彻底删除（原型标记 deletedAt=0）" } });
   revalidatePath("/admin");
