@@ -10,8 +10,8 @@ export async function PeekDrawer({ id, closeHref }: { id: number; closeHref: str
   const wp = await getWorkPackage(id);
   if (!wp) notFound();
 
-  const notes = await prisma.comment.findMany({ where: { wpId: id }, orderBy: { createdAt: "desc" }, take: 2, select: { id: true, body: true, createdAt: true, authorId: true } });
-  const recent = [...notes].reverse();
+  // 进展备注展示全部（按时间正序）
+  const notes = await prisma.comment.findMany({ where: { wpId: id }, orderBy: { createdAt: "asc" }, select: { id: true, body: true, createdAt: true, authorId: true } });
   const authorIds = notes.map((n) => n.authorId);
   const authorRows = authorIds.length
     ? await prisma.user.findMany({ where: { id: { in: authorIds } }, select: { id: true, name: true } })
@@ -52,13 +52,13 @@ export async function PeekDrawer({ id, closeHref }: { id: number; closeHref: str
           <section className="peek-section">
             <div className="peek-section-head">
               <span>进展备注</span>
-              <span className="tiny dim">{notes.length > 0 ? `最近 ${notes.length} 条` : ""}</span>
+              <span className="tiny dim">{notes.length > 0 ? `共 ${notes.length} 条` : ""}</span>
             </div>
             {notes.length === 0 ? (
               <p className="tiny dim" style={{ margin: 0 }}>暂无进展备注，可在完整页面里补充。</p>
             ) : (
               <div className="peek-notes">
-                {recent.map((n) => (
+                {notes.map((n) => (
                   <div className="peek-note" key={n.id}>
                     <NoteBody text={n.body} className="sm" />
                     <div className="tiny dim">{nameOf.get(n.authorId) ?? "—"} · {fmtDT(n.createdAt)}</div>

@@ -55,6 +55,29 @@ test.describe("详情浮层", () => {
     await drawer.getByRole("link", { name: "打开完整页面" }).click();
     await expect(page).toHaveURL(/\/work-packages\/\d+$/);
   });
+
+  test("浮层进展备注展示全部（不再只显示最近 2 条）", async ({ page }) => {
+    await login(page);
+    await page.goto("/work-packages/new");
+    await page.fill('input[name="subject"]', "E2E 浮层备注全部");
+    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
+    const id = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
+
+    const notes = ["浮层备注一", "浮层备注二", "浮层备注三"];
+    for (const t of notes) {
+      await page.locator('textarea[name="body"]').first().fill(t);
+      await page.getByRole("button", { name: "添加备注" }).click();
+      await expect(page.locator(".note-item").filter({ hasText: t })).toBeVisible({ timeout: 8_000 });
+    }
+
+    await page.goto(`/work-packages?peek=${id}`);
+    const drawer = page.locator(".peek-drawer");
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toContainText("共 3 条");
+    await expect(drawer.locator(".peek-note")).toHaveCount(3);
+    for (const t of notes) await expect(drawer).toContainText(t);
+  });
 });
 
 test.describe("长列表", () => {
