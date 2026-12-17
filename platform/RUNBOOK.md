@@ -74,6 +74,7 @@ node scripts/shot-review.mjs     # 登录后抓 工作包/时间线/风险/漏�
 node scripts/shot-skins.mjs      # 逐个主题（9 种外观）抓工作包列表，跑完自动恢复原偏好
 node scripts/check-overflow.mjs  # 5 页 × 1440/1280/1024/768/390 的横向溢出体检
 node scripts/recalc-parent-progress.mjs  # 幂等：按未删除子项进度的平均值重算父级进度/完成状态（migrate 服务每次启动自动跑）
+node scripts/migrate-meeting-conclusion.mjs  # 迁移前把旧会议议程/决议合并到结论（migrate 服务在 db push 之前自动跑）
 ```
 
 以上脚本都复用系统 Chrome（`CHROME_PATH` 可覆盖），不写业务数据（`shot-skins` 只临时改 `UserPreference` 并还原）。
@@ -113,7 +114,7 @@ curl http://127.0.0.1:3000/api/health     # {"ok":true,"db":"up"}
 
 | 服务 | 作用 | 启动方式 |
 |---|---|---|
-| `migrate` | 建表 + 首次灌种子 + 重算父级进度（幂等） | 一次性，`restart: "no"`，成功后退出 |
+| `migrate` | 合并旧会议议程/决议 → 结论 + 建表 + 首次灌种子 + 重算父级进度（幂等） | 一次性，`restart: "no"`，成功后退出 |
 | `app` | Next.js 应用 | 等 `migrate` 完成后启动 |
 | `worker` | 发件箱投递 | 等 app 健康 |
 | `cleanup` | 保留期清理 | 等 app 健康 |

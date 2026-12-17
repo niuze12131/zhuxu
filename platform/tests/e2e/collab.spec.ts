@@ -55,22 +55,25 @@ test.describe("讨论区", () => {
 });
 
 test.describe("会议", () => {
-  test("列表展示全部项目会议并含议程/决议数", async ({ page }) => {
+  test("列表展示全部项目会议并含参会人与会议结论列", async ({ page }) => {
     await login(page);
     await page.goto("/meetings");
     expect(await page.locator("tbody tr").count()).toBeGreaterThanOrEqual(3);
     await expect(page.locator("tbody")).toContainText("方案冻结评审");
     await expect(page.locator("body")).toContainText("全部项目");
+    await expect(page.locator("thead")).toContainText("参会人");
+    await expect(page.locator("thead")).toContainText("会议结论");
+    await expect(page.locator("thead")).not.toContainText("议程");
   });
 
-  test("会议详情展示议程与决议，可新增决议", async ({ page }) => {
+  test("会议详情展示参会人与会议结论，可保存会议结论", async ({ page }) => {
     await login(page);
     await page.goto("/meetings/1");
-    await expect(page.locator(".card-title").filter({ hasText: "议程" })).toBeVisible();
-    await page.fill('textarea[name="text"]', "决定 11-15 前完成数据迁移方案评审");
-    await page.getByRole("button", { name: "添加决议" }).click();
+    await expect(page.locator(".page-sub")).toContainText("参会人");
+    await page.fill('textarea[name="conclusion"]', "会议结论：11-15 前完成数据迁移方案评审");
+    await page.getByRole("button", { name: "保存会议" }).click();
     await page.waitForTimeout(1000);
     await page.reload();
-    await expect(page.locator("tbody")).toContainText("11-15 前完成数据迁移方案评审");
+    await expect(page.locator('textarea[name="conclusion"]')).toHaveValue(/11-15 前完成数据迁移方案评审/);
   });
 });

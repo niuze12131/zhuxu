@@ -7,11 +7,35 @@ export function MeetingEditForm({
   meeting,
   editable,
 }: {
-  meeting: { id: number; title: string; startAt: string; durationHours: number; location: string };
+  meeting: {
+    id: number;
+    title: string;
+    startAt: string;
+    location: string;
+    participants: string;
+    conclusion: string;
+  };
   editable: boolean;
 }) {
   const [state, action, pending] = useActionState<MeetingEditState, FormData>(updateMeeting, {});
-  if (!editable) return null;
+
+  if (!editable) {
+    return (
+      <div className="card">
+        <div className="card-head"><div className="card-title">会议结论</div></div>
+        <div className="card-body">
+          <div className="sm" style={{ marginBottom: 8 }}>
+            <span className="dim">参会人：</span>{meeting.participants || "—"}
+          </div>
+          {meeting.conclusion ? (
+            <div className="sm" style={{ whiteSpace: "pre-wrap", lineHeight: 1.8, color: "var(--text-2)" }}>{meeting.conclusion}</div>
+          ) : (
+            <span className="sm dim">暂无会议结论。</span>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="card">
@@ -29,14 +53,18 @@ export function MeetingEditForm({
               <input className="input" type="datetime-local" name="startAt" defaultValue={meeting.startAt} required />
             </label>
             <label className="field">
-              <span className="field-label">时长（小时）</span>
-              <input className="input" type="number" step="0.5" min="0.5" max="12" name="durationHours" defaultValue={meeting.durationHours} />
-            </label>
-            <label className="field">
               <span className="field-label">地点</span>
               <input className="input" name="location" defaultValue={meeting.location} />
             </label>
+            <label className="field">
+              <span className="field-label">参会人</span>
+              <input className="input" name="participants" defaultValue={meeting.participants} placeholder="如：周维、林岚" />
+            </label>
           </div>
+          <label className="field">
+            <span className="field-label">会议结论</span>
+            <textarea className="input" name="conclusion" rows={5} defaultValue={meeting.conclusion} placeholder="会议达成了什么结论、下一步做什么…" />
+          </label>
           {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}
           <div className="set-actions">
             <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "保存中…" : "保存会议"}</button>

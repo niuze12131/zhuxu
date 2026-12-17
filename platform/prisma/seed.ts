@@ -290,21 +290,17 @@ async function main() {
     }
   }
 
-  // 会议：3 场
+  // 会议：3 场（参会人 + 会议结论）
   const meetings = [
-    ["方案冻结评审", "2026-10-30T09:30:00+08:00", "2026-10-30T11:00:00+08:00", "会议室 A", ["评审总体架构", "确认接口清单", "冻结后变更流程"]],
-    ["项目周例会", "2026-11-06T10:00:00+08:00", "2026-11-06T11:00:00+08:00", "线上", ["进度同步", "风险升级", "下周计划"]],
-    ["验收准备会", "2026-11-20T14:00:00+08:00", "2026-11-20T15:30:00+08:00", "会议室 B", ["交付物清单核对", "签字材料", "试运行安排"]],
+    ["方案冻结评审", "2026-10-30T09:30:00+08:00", "会议室 A", "周维、林岚、陈默", "议程：评审总体架构、确认接口清单、冻结后变更流程。\n结论：架构方案通过，接口清单 11-06 前定稿。"],
+    ["项目周例会", "2026-11-06T10:00:00+08:00", "线上", "周维、林岚、苏昊", "议程：进度同步、风险升级、下周计划。\n结论：进度正常，风险已升级跟踪。"],
+    ["验收准备会", "2026-11-20T14:00:00+08:00", "会议室 B", "周维、陈默、林岚", "议程：交付物清单核对、签字材料、试运行安排。\n结论：交付物清单核对完毕，试运行安排下周确认。"],
   ] as const;
-  for (const [title, startAt, endAt, location, items] of meetings) {
+  for (const [title, startAt, location, participants, conclusion] of meetings) {
     const exists = await prisma.meeting.findFirst({ where: { projectId: project.id, title } });
     if (!exists) {
       await prisma.meeting.create({
-        data: {
-          projectId: project.id, title, startAt: new Date(startAt), endAt: new Date(endAt), location,
-          items: { create: items.map((t, i) => ({ title: t, sortOrder: i })) },
-          decisions: title === "方案冻结评审" ? { create: [{ text: "架构方案通过，接口清单 11-06 前定稿", ownerId: ids["林岚"], dueDate: d("2026-11-06") }] } : undefined,
-        },
+        data: { projectId: project.id, title, startAt: new Date(startAt), location, participants, conclusion },
       });
     }
   }

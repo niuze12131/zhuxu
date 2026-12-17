@@ -33,17 +33,17 @@ export function MeetingForm({ projects, defaultProjectId }: { projects: { id: nu
           <input className="input" type="datetime-local" name="startAt" defaultValue={nextHourLocal()} required />
         </label>
         <label className="field">
-          <span className="field-label">时长（小时）</span>
-          <input className="input" name="durationHours" type="number" min={0.5} max={12} step={0.5} defaultValue={1} />
-        </label>
-        <label className="field">
           <span className="field-label">地点（可选）</span>
           <input className="input" name="location" placeholder="会议室 / 线上链接" />
         </label>
+        <label className="field">
+          <span className="field-label">参会人（可选）</span>
+          <input className="input" name="participants" placeholder="如：周维、林岚" />
+        </label>
       </div>
       <label className="field">
-        <span className="field-label">议程（可选，每行一项）</span>
-        <textarea className="input" name="agenda" rows={4} placeholder={"1. 上周进展\n2. 风险与阻塞\n3. 本周计划"} />
+        <span className="field-label">会议结论（可选，会后可补充）</span>
+        <textarea className="input" name="conclusion" rows={4} placeholder="会议达成了什么结论、下一步做什么…" />
       </label>
       {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}
       <div className="set-actions">

@@ -31,18 +31,14 @@ export async function listMeetings(projectId: number) {
   return prisma.meeting.findMany({
     where: { projectId },
     orderBy: { startAt: "asc" },
-    select: { id: true, title: true, startAt: true, endAt: true, location: true, _count: { select: { items: true, decisions: true } } },
+    select: { id: true, title: true, startAt: true, location: true, participants: true, conclusion: true },
   });
 }
 
 export async function getMeeting(id: number) {
   return prisma.meeting.findUnique({
     where: { id },
-    select: {
-      id: true, projectId: true, title: true, startAt: true, endAt: true, location: true,
-      items: { orderBy: { sortOrder: "asc" }, select: { id: true, title: true } },
-      decisions: { orderBy: { createdAt: "asc" }, select: { id: true, text: true, dueDate: true } },
-    },
+    select: { id: true, projectId: true, title: true, startAt: true, location: true, participants: true, conclusion: true },
   });
 }
 
@@ -70,6 +66,6 @@ export async function listMeetingsForProjects(projectIds: number[]) {
   return prisma.meeting.findMany({
     where: { projectId: { in: projectIds } },
     orderBy: { startAt: "asc" },
-    select: { id: true, title: true, startAt: true, endAt: true, location: true, project: { select: { id: true, name: true } }, _count: { select: { items: true, decisions: true } } },
+    select: { id: true, title: true, startAt: true, location: true, participants: true, conclusion: true, project: { select: { id: true, name: true } } },
   });
 }

@@ -71,22 +71,20 @@ test.describe("P1 编辑能力", () => {
     await expect(page.locator("body")).not.toContainText("E2E 文档改名");
   });
 
-  test("会议可编辑、可删议程与决议", async ({ page }) => {
+  test("会议可编辑（参会人/会议结论）与删除", async ({ page }) => {
     await login(page);
     await page.goto("/meetings/new");
     await page.fill('input[name="title"]', "E2E 会议");
     await page.getByRole("button", { name: "创建会议" }).click();
     await page.waitForURL(/\/meetings\/\d+/, { timeout: 10_000 });
     await page.fill('input[name="title"]', "E2E 会议（改名）");
+    await page.fill('input[name="participants"]', "周维、林岚");
+    await page.fill('textarea[name="conclusion"]', "E2E 会议结论");
     await page.getByRole("button", { name: "保存会议" }).click();
     await expect(page.locator(".flash-toast")).toContainText("会议已更新", { timeout: 5_000 });
-
-    // 加一条议程再删除
-    await page.locator('form:has(input[name="meetingId"]) input[name="title"]').fill("E2E 议程项");
-    await page.getByRole("button", { name: "添加", exact: true }).click();
-    await expect(page.locator(".flash-toast")).toContainText("已添加议程", { timeout: 5_000 });
-    await page.locator("li").filter({ hasText: "E2E 议程项" }).getByRole("button", { name: "删除" }).click();
-    await expect(page.locator(".flash-toast")).toContainText("议程已删除", { timeout: 5_000 });
+    await page.reload();
+    await expect(page.locator('input[name="participants"]')).toHaveValue("周维、林岚");
+    await expect(page.locator('textarea[name="conclusion"]')).toHaveValue("E2E 会议结论");
 
     // 删会议
     await page.getByRole("button", { name: "删除会议" }).click();

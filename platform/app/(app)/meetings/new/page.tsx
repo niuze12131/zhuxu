@@ -25,7 +25,7 @@ export default async function NewMeetingPage() {
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title"><Link href="/meetings" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 会议</Link>新建会议</h1>
-          <div className="page-sub">选择归属项目 · 可先录入议程，会后在详情页补决议</div>
+          <div className="page-sub">选择归属项目 · 会后可在详情页补充会议结论</div>
         </div>
       </div>
       <div className="card form-page">

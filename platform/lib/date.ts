@@ -5,6 +5,12 @@ export function ymdCN(d: Date | null | undefined): string {
   return shifted.toISOString().slice(0, 10);
 }
 
+/** 东八区的 YYYY-MM-DDTHH:mm（用于 <input type="datetime-local"> 回显） */
+export function datetimeLocalCN(d: Date | null | undefined): string {
+  if (!d) return "";
+  return new Date(d.getTime() + 8 * 3600_000).toISOString().slice(0, 16);
+}
+
 /** 今天（上海时区）的 YYYY-MM-DD */
 export function todayCN(): string {
   return ymdCN(new Date());

@@ -508,40 +508,20 @@ model Attachment {
 }
 
 model Meeting {
-  id        Int      @id @default(autoincrement())
-  projectId Int
-  title     String
-  startAt   DateTime
-  endAt     DateTime
-  location  String?
-  createdAt DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  projectId    Int
+  title        String
+  startAt      DateTime
+  location     String?
+  /// 参会人（自由文本，如「周维、林岚」）
+  participants String?
+  /// 会议结论（取代原来的议程/决议）
+  conclusion   String?
+  createdAt    DateTime @default(now())
 
-  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  items     MeetingItem[]
-  decisions Decision[]
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId, startAt])
-}
-
-model MeetingItem {
-  id        Int    @id @default(autoincrement())
-  meetingId Int
-  title     String
-  sortOrder Int    @default(0)
-
-  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
-}
-
-model Decision {
-  id        Int       @id @default(autoincrement())
-  meetingId Int
-  text      String
-  ownerId   Int?
-  dueDate   DateTime?
-  wpId      Int?
-  createdAt DateTime  @default(now())
-
-  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
 }
 
 model Comment {
