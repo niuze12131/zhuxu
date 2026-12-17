@@ -39,6 +39,8 @@ test.describe("时间线", () => {
     await page.goto("/gantt");
     await expect(page.locator(".page-title")).toContainText(/\d+ 条工作包/);
     await expect(page.getByText("8月")).toBeVisible();
+    // 图例必须解释红线：今日线
+    await expect(page.locator(".toolbar").getByText("今日线")).toBeVisible();
   });
 
   test("月份刻度按东八区显示且不重叠", async ({ page }) => {

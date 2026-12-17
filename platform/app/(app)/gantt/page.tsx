@@ -171,6 +171,9 @@ export default async function GanttPage({ searchParams }: { searchParams: Promis
         <span className="tiny dim"><i style={{ display: "inline-block", width: 10, height: 8, borderRadius: 2, background: "var(--c-done)", marginRight: 4 }} />任务</span>
         <span className="tiny dim"><i style={{ display: "inline-block", width: 8, height: 8, background: "var(--c-milestone)", transform: "rotate(45deg)", marginRight: 4 }} />里程碑</span>
         <span className="tiny dim"><i style={{ display: "inline-block", width: 10, height: 4, borderRadius: 2, background: "var(--c-baseline)", marginRight: 4 }} />基线</span>
+        <span className="tiny dim" title={`今天：${fmtMD(new Date())}`}>
+          <i style={{ display: "inline-block", width: 2, height: 10, background: "var(--red)", opacity: 0.7, marginRight: 4, verticalAlign: "-1px" }} />今日线
+        </span>
         {scope === "wp" && unscheduled > 0 ? (
           <span className="tiny" style={{ color: "var(--amber)" }}>{unscheduled} 条未排期（未设置开始/截止）</span>
         ) : null}
@@ -320,7 +323,7 @@ export default async function GanttPage({ searchParams }: { searchParams: Promis
                 {r.owner ? <span className="tiny dim" style={{ marginLeft: "auto", flex: "none" }}>{r.owner}</span> : null}
               </div>
               <div style={{ position: "relative", height: 30, background: "repeating-linear-gradient(to right, transparent 0 calc(100%/12), var(--line-3) calc(100%/12) calc(100%/12 + 1px))" }}>
-                {todayLeft !== null ? <span style={{ position: "absolute", top: 0, bottom: 0, left: `${todayLeft}%`, width: 1, background: "var(--red)", opacity: 0.7 }} /> : null}
+                {todayLeft !== null ? <span title={`今天：${fmtMD(new Date())}`} style={{ position: "absolute", top: 0, bottom: 0, left: `${todayLeft}%`, width: 1, background: "var(--red)", opacity: 0.7 }} /> : null}
                 {r.baseline && r.start && r.due ? (
                   <span style={{ position: "absolute", top: 19, height: 4, borderRadius: 2, background: "var(--c-baseline)", left: `${((Math.max(1, dayIndex(start, r.baseline.start)) - 1) / totalDays) * 100}%`, width: `${((Math.max(1, dayIndex(start, r.baseline.due)) - Math.max(1, dayIndex(start, r.baseline.start)) + 1) / totalDays) * 100}%` }} />
                 ) : null}
