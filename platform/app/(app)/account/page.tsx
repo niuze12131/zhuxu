@@ -77,7 +77,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 username: profileRow?.username ?? null,
                 phone: profileRow?.phone ?? null,
                 jobTitle: profileRow?.jobTitle ?? null,
-                avatarUrl: profileRow?.avatarKey ? `/api/avatars/${user.id}` : null,
+                avatarUrl: profileRow?.avatarKey ? `/api/avatars/${user.id}?v=${encodeURIComponent(profileRow.avatarKey)}` : null,
               }}
             />
           ) : null}

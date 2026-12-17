@@ -14,10 +14,19 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
   const buf = await readStored(user.avatarKey);
   if (!buf) return new Response("文件丢失", { status: 410 });
+
+  // 上传允许 png/jpg/webp，按存储 key 的扩展名返回正确的类型
+  const ext = user.avatarKey.slice(user.avatarKey.lastIndexOf(".")).toLowerCase();
+  const mime =
+    ext === ".png" ? "image/png" :
+    ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" :
+    ext === ".webp" ? "image/webp" :
+    "application/octet-stream";
   return new Response(new Uint8Array(buf), {
     headers: {
-      "content-type": "image/webp",
-      "cache-control": "private, max-age=300",
+      "content-type": mime,
+      // 头像地址带 ?v=<avatarKey>，每次更换头像 URL 都会变，可以放心长缓存
+      "cache-control": "private, max-age=31536000, immutable",
     },
   });
 }

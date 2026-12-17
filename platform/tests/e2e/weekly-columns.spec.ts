@@ -64,9 +64,11 @@ test.describe("周报发送", () => {
     await login(page);
     await page.goto("/weekly");
 
-    // 发送前会弹确认框，默认会被 Playwright 取消
-    page.on("dialog", (d) => d.accept());
+    // 站内确认弹窗（不再用浏览器 confirm）
     await page.getByRole("button", { name: "发送给成员" }).click();
+    const dialog = page.locator(".modal");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "确认发送" }).click();
 
     await expect(page).toHaveURL(/sent=1/, { timeout: 15_000 });
     await expect(page.locator(".state-error")).toContainText("周报已发送");

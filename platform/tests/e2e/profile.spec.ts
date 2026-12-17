@@ -71,6 +71,18 @@ test.describe("账户资料", () => {
     await expect(page.locator(".avatar-big img")).toBeVisible();
     await expect(page.locator(".sidebar-foot img")).toBeVisible();
 
+    // 更换头像：地址版本参数必须变化，避免浏览器继续显示旧图（issue #2）
+    const firstSrc = await page.locator(".avatar-big img").getAttribute("src");
+    expect(firstSrc).toContain("?v=");
+    await page.setInputFiles('input[name="avatar"]', { name: "me2.png", mimeType: "image/png", buffer: png });
+    await page.getByRole("button", { name: "保存头像" }).click();
+    await expect(page.getByText("头像已更新")).toBeVisible();
+    await page.reload();
+    const secondSrc = await page.locator(".avatar-big img").getAttribute("src");
+    expect(secondSrc).toContain("?v=");
+    expect(secondSrc).not.toBe(firstSrc);
+    await expect(page.locator(".sidebar-foot img")).toHaveAttribute("src", secondSrc!);
+
     await page.getByRole("button", { name: "移除" }).click();
     await page.waitForTimeout(1200);
     await page.reload();

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { archiveProject, purgeProject, restoreProject, setProjectVisibility } from "./actions";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 export function ProjectRowMenu({
   projectId,
@@ -21,6 +22,7 @@ export function ProjectRowMenu({
   canPurge: boolean;
 }) {
   const [confirming, setConfirming] = useState<null | "purge">(null);
+  const [visibilityConfirm, setVisibilityConfirm] = useState(false);
 
   if (archived) {
     return (
@@ -43,31 +45,36 @@ export function ProjectRowMenu({
     );
   }
 
-  const nextVisibility = visibility === "org" ? "members" : "org";
   return (
     <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
       {canEdit ? (
-      <form
-        action={setProjectVisibility}
-        style={{ display: "inline" }}
-        onSubmit={(e) => {
-          // 公开项目前要确认：一次误点就等于把内部信息开放给全组织
-          if (nextVisibility === "org" && !confirm(`把「${name}」设为组织内公开？\n组织内所有登录用户都能只读查看该项目的工作包、风险与文档。`)) {
-            e.preventDefault();
-          }
-        }}
-      >
-        <input type="hidden" name="projectId" value={projectId} />
-        <input type="hidden" name="visibility" value={nextVisibility} />
-        <button className="btn btn-ghost btn-sm" type="submit">
-          {visibility === "org" ? "改为仅成员" : "设为公开"}
-        </button>
-      </form>
+        visibility === "org" ? (
+          // 收回权限不需要确认：打开到「仅成员」是收紧
+          <form action={setProjectVisibility} style={{ display: "inline" }}>
+            <input type="hidden" name="projectId" value={projectId} />
+            <input type="hidden" name="visibility" value="members" />
+            <button className="btn btn-ghost btn-sm" type="submit">改为仅成员</button>
+          </form>
+        ) : (
+          // 公开项目前用站内弹窗确认：一次误点就等于把内部信息开放给全组织
+          <button className="btn btn-ghost btn-sm" type="button" onClick={() => setVisibilityConfirm(true)}>设为公开</button>
+        )
       ) : null}
       <form action={archiveProject} style={{ display: "inline" }}>
         <input type="hidden" name="projectId" value={projectId} />
         <button className="btn btn-ghost btn-sm" type="submit" aria-label={`归档 ${name}`}>归档</button>
       </form>
+      {visibilityConfirm ? (
+        <ConfirmDialog title={`把「${name}」设为组织内公开？`} onClose={() => setVisibilityConfirm(false)}>
+          <p>组织内所有登录用户都能只读查看该项目的工作包、风险与文档。</p>
+          <form action={setProjectVisibility} className="modal-actions" onSubmit={() => setVisibilityConfirm(false)}>
+            <input type="hidden" name="projectId" value={projectId} />
+            <input type="hidden" name="visibility" value="org" />
+            <button className="btn btn-ghost btn-sm" type="button" onClick={() => setVisibilityConfirm(false)}>取消</button>
+            <button className="btn btn-primary btn-sm" type="submit">确认公开</button>
+          </form>
+        </ConfirmDialog>
+      ) : null}
     </span>
   );
 }

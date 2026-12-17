@@ -55,9 +55,12 @@ test.describe("甘特基线偏差", () => {
 test.describe("通知面板类型筛选", () => {
   test("发送周报后，成员在通知面板按「周报」可筛出该条", async ({ page, browser }) => {
     await login(page);
-    page.on("dialog", (d) => d.accept());
     await page.goto("/weekly");
     await page.getByRole("button", { name: "发送给成员" }).click();
+    // 站内确认弹窗（不再用浏览器 confirm）
+    const dialog = page.locator(".modal");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "确认发送" }).click();
     await expect(page).toHaveURL(/sent=1/, { timeout: 15_000 });
 
     const ctx = await browser.newContext();
@@ -155,14 +158,18 @@ test.describe("组织内公开可见性", () => {
     const row = page.locator("tbody tr").filter({ hasText: target }).first();
     await expect(row).toBeVisible();
 
-    // 1) 误点被确认框拦住（Playwright 默认取消对话框）
+    // 1) 点「设为公开」→ 站内确认弹窗（不再用浏览器 confirm）；取消不改动
     await row.getByRole("button", { name: "设为公开" }).click();
-    await page.waitForTimeout(700);
+    const dialog = page.locator(".modal");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("设为组织内公开");
+    await dialog.getByRole("button", { name: "取消" }).click();
+    await expect(page.locator(".modal")).toHaveCount(0);
     await expect(row.getByRole("button", { name: "设为公开" })).toBeVisible();
 
     // 2) 确认后设为组织内公开
-    page.once("dialog", (d) => d.accept());
     await row.getByRole("button", { name: "设为公开" }).click();
+    await page.locator(".modal").getByRole("button", { name: "确认公开" }).click();
     await expect(page.locator(".flash-toast")).toContainText("已设为组织内公开", { timeout: 8_000 });
 
     // 3) 非成员（只读观察者，只属于另一个项目）可见可读，但写操作被拒
@@ -183,8 +190,7 @@ test.describe("组织内公开可见性", () => {
     await expect(viewer).toHaveURL(/denied=create/, { timeout: 8_000 });
     await ctx.close();
 
-    // 4) 用行菜单改回仅成员，避免影响后续用例
-    page.once("dialog", (d) => d.accept());
+    // 4) 用行菜单改回仅成员（收紧权限不需要确认），避免影响后续用例
     await row.getByRole("button", { name: "改为仅成员" }).click();
     await expect(page.locator(".flash-toast")).toContainText("已改为仅成员可见", { timeout: 8_000 });
   });

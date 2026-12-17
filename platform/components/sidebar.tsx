@@ -80,7 +80,7 @@ export function Sidebar({ user, projects, currentProject }: Props) {
       <Link className="sidebar-foot" href="/account" title="我的账户：改密码、外观、通知偏好">
         {user.avatarKey ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="avatar avatar-sm a-1" src={`/api/avatars/${user.id}`} alt={user.name} style={{ objectFit: "cover" }} />
+          <img className="avatar avatar-sm a-1" src={`/api/avatars/${user.id}?v=${encodeURIComponent(user.avatarKey)}`} alt={user.name} style={{ objectFit: "cover" }} />
         ) : (
           <span className="avatar avatar-sm a-1">{user.name.slice(0, 1)}</span>
         )}
