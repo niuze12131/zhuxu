@@ -15,8 +15,8 @@ test.describe("编辑项目信息", () => {
     await page.getByRole("button", { name: "保存" }).click();
     await expect(page).toHaveURL(/\/overview\?saved=1/, { timeout: 10_000 });
 
-    // 概览展示质保到期
-    await expect(page.locator(".page-sub").first()).toContainText("质保至");
+    // 概览的项目档案条展示质保到期（已从页底移到页头下方）
+    await expect(page.locator(".ov3-meta")).toContainText("质保至");
 
     // 回编辑页确认落库
     await page.goto("/overview/edit");

@@ -3322,3 +3322,138 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
 .progress-scale span:last-child { text-align: right; }
 .progress-scale span.is-past { color: var(--text-3); }
 
+
+/* ---------- 项目概览 v3「项目简报」（token 化，随皮肤变化） ---------- */
+.ov3-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px;
+  background: var(--canvas-2); border-radius: var(--radius); padding: 11px 16px;
+  margin-bottom: 18px; font-size: 12px; color: var(--text-3);
+}
+.ov3-meta b { color: var(--text); font-weight: 600; }
+.ov3-meta .ov3-push { margin-left: auto; }
+
+.ov3 { display: grid; gap: 22px; }
+.ov3-sheet {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: 26px 28px 22px; display: grid; gap: 24px;
+}
+.ov3-sheet > .ov3-section, .ov3-sheet > .ov3-columns { border-top: 1px solid var(--line-2); padding-top: 22px; }
+
+.ov3-empty { font-size: 12px; color: var(--text-3); }
+
+.ov3-hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 32px; align-items: start; }
+.ov3-hero-main { display: grid; gap: 6px; min-width: 0; }
+.ov3-label { font-size: 12px; color: var(--text-3); }
+.ov3-big { display: flex; align-items: baseline; gap: 5px; line-height: 1; margin: 2px 0 4px; }
+.ov3-big b { font-size: 68px; font-weight: 650; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.ov3-big span { font-size: 22px; font-weight: 600; color: var(--text-3); }
+.ov3-big small { font-size: 12px; color: var(--text-3); margin-left: 8px; font-weight: 500; }
+.ov3-bar { position: relative; height: 10px; margin: 22px 0 12px; }
+.ov3-track { position: absolute; inset: 0; background: var(--canvas-2); border-radius: 6px; overflow: hidden; }
+.ov3-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--brand); }
+.ov3-lag {
+  position: absolute; top: 0; bottom: 0;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--red) 42%, transparent) 0 2px, transparent 2px 5px);
+}
+.ov3-today { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--text-2); }
+.ov3-today em {
+  position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%);
+  font-style: normal; font-size: 11px; color: var(--text-2); white-space: nowrap;
+}
+.ov3-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 12px; color: var(--text-3); }
+.ov3-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ov3-legend .is-red { color: var(--red); }
+.ov3-statement { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.ov3-statement b { font-weight: 600; }
+
+.ov3-facts { display: grid; gap: 0; border-left: 1px solid var(--line-2); padding-left: 28px; min-width: 0; }
+.ov3-fact {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--line-2); text-decoration: none; color: inherit;
+}
+.ov3-fact:first-child { padding-top: 1px; }
+.ov3-fact:last-child { border-bottom: 0; padding-bottom: 1px; }
+.ov3-fact:hover .ov3-fact-v { color: var(--brand); }
+.ov3-fact-k { font-size: 12px; color: var(--text-3); align-self: center; }
+.ov3-fact-v { font-size: 22px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ov3-fact-v span { font-size: 11px; font-weight: 500; color: var(--text-3); margin-left: 2px; }
+.ov3-fact-sub { grid-column: 1 / -1; font-size: 11.5px; color: var(--text-3); }
+.ov3-fact-sub .is-red { color: var(--red); font-weight: 600; }
+
+.ov3-section { display: grid; gap: 12px; min-width: 0; }
+.ov3-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ov3-head h2 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: 0.01em; }
+.ov3-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline; }
+
+.ov3-stages { display: flex; gap: 6px; align-items: stretch; }
+.ov3-stage {
+  display: grid; gap: 5px; align-content: start; padding: 9px 10px 11px; border-radius: var(--radius-sm);
+  min-width: 0; text-decoration: none; color: inherit; flex: var(--grow, 1) 1 0;
+}
+.ov3-stage.is-active { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+.ov3-stage:hover:not(.is-active) { background: var(--canvas-2); }
+.ov3-stage-top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ov3-stage.is-active .ov3-stage-top :last-child { color: var(--text); font-weight: 600; }
+.ov3-stage-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov3-stage-dates { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ov3-stage-bar { height: 3px; margin-top: 3px; border-radius: 3px; background: var(--canvas-2); overflow: hidden; }
+.ov3-stage-bar i { display: block; height: 100%; background: var(--brand); }
+
+.ov3-columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr); gap: 30px; align-items: start; }
+.ov3-col { display: grid; gap: 22px; align-content: start; min-width: 0; }
+.ov3-col.is-side { border-left: 1px solid var(--line-2); padding-left: 28px; }
+
+.ov3-todo { display: grid; gap: 0; }
+.ov3-todo-row {
+  display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; align-items: start;
+  padding: 9px 0; border-bottom: 1px solid var(--line-2); text-decoration: none; color: inherit;
+}
+.ov3-todo-row:last-child { border-bottom: 0; }
+.ov3-todo-row:hover .ov3-todo-title { color: var(--brand); }
+.ov3-tag { font-size: 11px; font-weight: 600; white-space: nowrap; padding-top: 2px; }
+.ov3-tag.is-red { color: var(--red); }
+.ov3-tag.is-blue { color: var(--brand); }
+.ov3-tag.is-amber { color: var(--c-milestone); }
+.ov3-todo-main { display: block; min-width: 0; }
+.ov3-todo-title { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov3-todo-meta { display: block; font-size: 11px; color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ov3-todo-right { font-size: 11px; color: var(--text-3); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.ov3-todo-right.is-red { color: var(--red); font-weight: 600; }
+
+.ov3-ms { display: grid; gap: 0; }
+.ov3-ms-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px; padding: 8px 0; text-decoration: none; color: inherit; align-items: start; }
+.ov3-ms-row:hover .ov3-ms-name { color: var(--brand); }
+.ov3-dot { width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; border: 1.5px solid var(--line); }
+.ov3-dot.is-done { background: var(--c-done); border-color: var(--c-done); }
+.ov3-dot.is-now { background: transparent; border-color: var(--c-milestone); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-milestone) 22%, transparent); }
+.ov3-ms-name { display: block; font-size: 12.5px; font-weight: 600; }
+.ov3-ms-meta { display: block; font-size: 11px; color: var(--text-3); margin-top: 1px; font-variant-numeric: tabular-nums; }
+.ov3-ms-right { font-size: 11px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ov3-ms-right.is-red { color: var(--red); font-weight: 600; }
+
+.ov3-act { display: grid; gap: 10px; }
+.ov3-act-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; }
+.ov3-act-text { font-size: 12px; color: var(--text-2); line-height: 1.55; }
+.ov3-act-text b { color: var(--text); font-weight: 600; }
+.ov3-act-time { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+
+@media (max-width: 1100px) {
+  .ov3-hero { grid-template-columns: 1fr; gap: 18px; }
+  .ov3-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 18px;
+    border-left: 0; padding-left: 0; border-top: 1px solid var(--line-2); padding-top: 10px;
+  }
+  .ov3-fact { border-bottom: 0; padding: 6px 0; }
+  .ov3-columns { grid-template-columns: 1fr; gap: 24px; }
+  .ov3-col.is-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line-2); padding-top: 22px; }
+}
+@media (max-width: 720px) {
+  .ov3-sheet { padding: 18px 16px; }
+  .ov3-facts { grid-template-columns: 1fr; }
+  .ov3-stages { flex-wrap: wrap; }
+  .ov3-stage { flex: 1 1 44%; }
+  .ov3-big b { font-size: 54px; }
+  .ov3-todo-row { grid-template-columns: 48px minmax(0, 1fr); }
+  .ov3-todo-right { grid-column: 2; text-align: left; padding-top: 0; }
+  .ov3-meta .ov3-push { margin-left: 0; }
+}

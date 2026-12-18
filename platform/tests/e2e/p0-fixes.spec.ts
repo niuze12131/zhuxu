@@ -78,6 +78,6 @@ test.describe("P0 修复", () => {
     const target = "智慧停车一期";
     await page.locator("tbody tr").filter({ hasText: target }).first().getByRole("button", { name: target, exact: true }).click();
     await expect(page).toHaveURL(/\/overview/, { timeout: 10_000 });
-    await expect(page.locator(".page-sub").first()).toContainText(target);
+    await expect(page.locator(".page-title")).toContainText(target);
   });
 });

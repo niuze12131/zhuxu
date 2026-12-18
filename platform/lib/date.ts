@@ -5,6 +5,11 @@ export function ymdCN(d: Date | null | undefined): string {
   return shifted.toISOString().slice(0, 10);
 }
 
+/** 两个时刻相差的自然日数（东八区），b - a */
+export function diffDaysCN(a: Date, b: Date): number {
+  return Math.round((cnStartOfDay(b).getTime() - cnStartOfDay(a).getTime()) / DAY_MS);
+}
+
 /** 东八区的 YYYY-MM-DDTHH:mm（用于 <input type="datetime-local"> 回显） */
 export function datetimeLocalCN(d: Date | null | undefined): string {
   if (!d) return "";

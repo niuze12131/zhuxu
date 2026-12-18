@@ -24,13 +24,23 @@ test.describe("项目总览", () => {
 });
 
 test.describe("概览", () => {
-  test("展示健康度、KPI、里程碑与动态", async ({ page }) => {
+  test("展示项目简报：进度、阶段、需要处理、里程碑与动态", async ({ page }) => {
     await login(page);
     await page.goto("/overview");
-    await expect(page.locator(".page-title")).toContainText("概览");
-    await expect(page.locator(".kpi")).toHaveCount(4);
-    await expect(page.locator(".card-title").filter({ hasText: "近期里程碑" })).toBeVisible();
-    await expect(page.locator(".card-title").filter({ hasText: "最近动态" })).toBeVisible();
+    // 页头现在是项目名（不再是「概览」）
+    await expect(page.locator(".page-title")).toContainText("滨江智慧园区");
+    await expect(page.locator(".page-title .badge").first()).toBeVisible();
+    await expect(page.locator(".ov3-hero")).toContainText("整体进度");
+    await expect(page.locator(".ov3-facts")).toContainText("交付物");
+    await expect(page.locator(".ov3-stages")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "需要处理" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "里程碑" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "最近活动" })).toBeVisible();
+    // 页头不再有「时间线 / 查看周报」按钮；项目档案（含编辑项目）在页头下方
+    await expect(page.locator(".page-head").getByRole("link", { name: "查看周报" })).toHaveCount(0);
+    await expect(page.locator(".page-head").getByRole("link", { name: "时间线", exact: true })).toHaveCount(0);
+    await expect(page.locator(".ov3-meta")).toContainText("项目经理");
+    await expect(page.locator(".ov3-meta")).toContainText("编辑项目");
   });
 });
 
