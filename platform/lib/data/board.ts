@@ -24,6 +24,9 @@ export type Card = {
   kind: "wp" | "risk" | "vuln" | "req" | "bug";
   href: string;
   assigneeId?: number | null;
+  assigneeName?: string | null;
+  progress?: number;
+  typeCode?: string;
 };
 
 export async function wpBoard(projectId: number) {
@@ -36,8 +39,9 @@ export async function wpBoard(projectId: number) {
   for (const r of rows) {
     cols.get(r.status.code)?.push({
       id: String(r.id), code: r.code, title: r.subject, due: r.dueDate ?? undefined,
-      meta: `${r.status.name} · ${r.assignee?.user.name ?? "未指派"} · ${r.progress}%`, kind: "wp", href: `/work-packages/${r.id}`,
-      assigneeId: r.assigneeId,
+      kind: "wp", href: `/work-packages/${r.id}`,
+      assigneeId: r.assigneeId, assigneeName: r.assignee?.user.name ?? null,
+      progress: r.progress, typeCode: r.type.code,
     });
   }
   return cols;

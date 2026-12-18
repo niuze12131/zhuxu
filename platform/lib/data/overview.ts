@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/db";
+import { cnStartOfDay } from "@/lib/date";
 
 export async function overview(projectId: number) {
   const now = new Date();
+  const todayStart = cnStartOfDay(now);
 
   const [
     project,
@@ -28,7 +30,7 @@ export async function overview(projectId: number) {
     }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" } } }),
-    prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: now }, status: { code: { not: "done" } } } }),
+    prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, dueDate: { lt: todayStart }, status: { code: { not: "done" } } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, code: { startsWith: "WP-" }, status: { code: "in_progress" } } }),
     prisma.workPackage.count({ where: { projectId, deletedAt: null, status: { code: "blocked" } } }),
     prisma.workPackage.findMany({
@@ -62,7 +64,7 @@ export async function overview(projectId: number) {
     prisma.workPackage.findMany({
       where: {
         projectId, deletedAt: null, code: { startsWith: "WP-" }, type: { code: "task" },
-        dueDate: { lt: now }, status: { code: { not: "done" } },
+        dueDate: { lt: todayStart }, status: { code: { not: "done" } },
       },
       orderBy: { dueDate: "asc" },
       take: 3,

@@ -2,34 +2,79 @@ import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
 test.describe("看板", () => {
-  test("工作包视图四列齐全，卡片数与标题一致", async ({ page }) => {
+  test("工作包视图四列齐全，卡片数与视图切换一致", async ({ page }) => {
     await login(page);
     await page.goto("/board");
-    await expect(page.locator(".board-col")).toHaveCount(4);
-    const cards = page.locator(".bcard");
+    await expect(page.locator(".bv-lane")).toHaveCount(4);
+    const cards = page.locator(".bv-card");
     await expect(cards.first()).toBeVisible();
     expect(await cards.count()).toBeGreaterThanOrEqual(19);
-    await expect(page.locator(".page-title")).toContainText(/\d+ 张卡片/);
+    await expect(page.locator(".page-actions")).toContainText("工作包");
+    await expect(page.locator(".page-actions")).toContainText("登记事项");
+    await expect(page.locator('.bv-lane[data-k="done"]')).toContainText("已完成");
+    await expect(page.locator(".bv-toolbar")).toContainText("共");
   });
 
   test("登记事项视图合并三本台账", async ({ page }) => {
     await login(page);
     await page.goto("/board?view=reg");
-    await expect(page.locator(".board-col")).toHaveCount(4);
-    await expect(page.locator(".bcard")).toContainText(["漏洞", "需求"]);
+    await expect(page.locator(".bv-lane")).toHaveCount(4);
+    await expect(page.locator(".bv-card")).toContainText(["漏洞", "需求"]);
     await expect(page.locator("tbody")).toHaveCount(0);
   });
 
   test("卡片可拖拽改状态", async ({ page }) => {
     await login(page);
     await page.goto("/board");
-    const card = page.locator(".bcard").filter({ hasText: "WP-0132" });
-    await expect(card).toContainText("未开始");
-    const target = page.locator(".board-col").nth(1);
+    const card = page.locator(".bv-card").filter({ hasText: "WP-0132" });
+    await expect(page.locator('.bv-lane[data-k="not_started"] .bv-card').filter({ hasText: "WP-0132" })).toHaveCount(1);
+    const target = page.locator('.bv-lane[data-k="in_progress"]');
     await card.dragTo(target);
     await page.waitForTimeout(900);
     await page.reload();
-    await expect(page.locator(".bcard").filter({ hasText: "WP-0132" })).toContainText("进行中");
+    await expect(page.locator('.bv-lane[data-k="in_progress"] .bv-card').filter({ hasText: "WP-0132" })).toHaveCount(1);
+  });
+
+  test("搜索、按负责人筛选与隐藏已完成即时生效", async ({ page }) => {
+    await login(page);
+    await page.goto("/board");
+    const search = page.locator('input[aria-label="搜索编号或标题"]');
+    await search.fill("WP-0112");
+    await expect(page.locator(".bv-card")).toHaveCount(1);
+    await expect(page.locator(".bv-card")).toContainText("WP-0112");
+    await expect(page.locator(".bv-toolbar-right")).toContainText("筛选后 1 /");
+    await search.fill("");
+
+    // 负责人筛选：周维负责的卡片
+    await page.locator('select[aria-label="按负责人筛选"]').selectOption({ label: "周维" });
+    expect(await page.locator(".bv-card").count()).toBeGreaterThan(0);
+    for (const t of await page.locator(".bv-card").allInnerTexts()) expect(t).toContain("周维");
+
+    // 隐藏已完成：四列变三列
+    await page.locator('select[aria-label="按负责人筛选"]').selectOption("all");
+    await page.locator(".bv-check input").check();
+    await expect(page.locator(".bv-lane")).toHaveCount(3);
+    await expect(page.locator('.bv-lane[data-k="done"]')).toHaveCount(0);
+    await expect(page.locator(".bv-toolbar-right")).toContainText("筛选后");
+  });
+
+  test("卡片右上角菜单可改状态（不拖拽）", async ({ page }) => {
+    await login(page);
+    await page.goto("/board");
+    const inLane = (lane: string) => page.locator(`.bv-lane[data-k="${lane}"] .bv-card`).filter({ hasText: "WP-0142" });
+    await expect(inLane("not_started")).toHaveCount(1);
+    await inLane("not_started").getByRole("button", { name: "改状态：WP-0142" }).click();
+    await page.getByRole("menuitem", { name: "阻塞" }).click();
+    await page.waitForTimeout(900);
+    await page.reload();
+    await expect(inLane("blocked")).toHaveCount(1);
+
+    // 移回未开始，避免影响其它用例
+    await inLane("blocked").getByRole("button", { name: "改状态：WP-0142" }).click();
+    await page.getByRole("menuitem", { name: "未开始" }).click();
+    await page.waitForTimeout(900);
+    await page.reload();
+    await expect(inLane("not_started")).toHaveCount(1);
   });
 });
 
@@ -71,15 +116,15 @@ test.describe("看板拖拽权限", () => {
   test("观察者卡片不可拖动，也没有推进按钮", async ({ page }) => {
     await login(page, "viewer");
     await page.goto("/board");
-    const movable = await page.locator(".bcard.is-movable").count();
+    const movable = await page.locator(".bv-card.is-movable").count();
     expect(movable).toBe(0);
-    await expect(page.getByRole("button", { name: /推进到/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /改状态/ })).toHaveCount(0);
   });
 
   test("登记事项视图为只读看板", async ({ page }) => {
     await login(page);
     await page.goto("/board?view=reg");
-    expect(await page.locator(".bcard.is-movable").count()).toBe(0);
+    expect(await page.locator(".bv-card.is-movable").count()).toBe(0);
   });
 });
 

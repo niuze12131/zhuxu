@@ -43,11 +43,11 @@ test.describe("移动端", () => {
   test("看板列横向滑动，首列可见", async ({ page }) => {
     await login(page);
     await page.goto("/board");
-    const board = page.locator(".board-grid");
+    const board = page.locator(".bv-lanes");
     await expect(board).toBeVisible();
     const scrollable = await board.evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(scrollable).toBeTruthy();
-    await expect(page.locator(".board-col").first()).toBeVisible();
+    await expect(page.locator(".bv-lane").first()).toBeVisible();
   });
 
   test("通知面板在窄屏铺满", async ({ page }) => {

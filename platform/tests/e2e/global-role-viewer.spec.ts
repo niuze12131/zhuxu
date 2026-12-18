@@ -32,8 +32,8 @@ test.describe("全局角色（含只读观察者）", () => {
     const member = await memberCtx.newPage();
     await login(member, "member");
     await member.goto("/board");
-    const total = await member.locator(".bcard").count();
-    const movable = await member.locator(".bcard.is-movable").count();
+    const total = await member.locator(".bv-card").count();
+    const movable = await member.locator(".bv-card.is-movable").count();
     expect(total).toBeGreaterThan(0);
     expect(movable).toBe(total);
     await memberCtx.close();
@@ -42,7 +42,7 @@ test.describe("全局角色（含只读观察者）", () => {
     const viewer = await viewerCtx.newPage();
     await login(viewer, "viewer");
     await viewer.goto("/board");
-    expect(await viewer.locator(".bcard.is-movable").count()).toBe(0);
+    expect(await viewer.locator(".bv-card.is-movable").count()).toBe(0);
     await viewerCtx.close();
   });
 });
