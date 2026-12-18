@@ -94,17 +94,8 @@ export default async function OverviewPage() {
   }
   const riskTotal = o.risks.length;
 
-  // 「需要处理」= 逾期任务 + 未验收交付物 + 未关闭风险，按截止时间合并排序
+  // 「需要处理」= 未验收交付物 + 未关闭风险（逾期工作包放到「工作包」清单里展示）
   const todo: TodoItem[] = [];
-  for (const t of o.overdueTasks) {
-    if (!t.dueDate) continue;
-    todo.push({
-      key: `t-${t.id}`, tag: "逾期", tone: "is-red", title: t.subject,
-      meta: `${t.code} · ${t.assignee?.user.name ?? "未指派"} · 截止 ${fmtMD(t.dueDate)}`,
-      right: `超期 ${Math.max(1, -diffDaysCN(now, t.dueDate))} 天`, hot: true,
-      href: `/work-packages/${t.id}`, at: t.dueDate.getTime(),
-    });
-  }
   for (const d of o.deliverablesTodo) {
     const due = dueText(now, d.plannedDate);
     todo.push({
@@ -124,6 +115,30 @@ export default async function OverviewPage() {
     });
   }
   const todoList = todo.sort((a, b) => a.at - b.at).slice(0, 6);
+
+  // 在办工作包（未完成的任务）：按截止日期升序（无截止排最后），逾期优先打标签
+  const activeWps = o.activeTasks
+    .map((t) => {
+      const days = t.dueDate ? diffDaysCN(now, t.dueDate) : null;
+      const overdue = days !== null && days < 0;
+      const tag = overdue ? "逾期" : t.status.code === "blocked" ? "阻塞" : t.status.code === "in_progress" ? "进行中" : "未开始";
+      const tone = overdue ? "is-red" : t.status.code === "blocked" ? "is-amber" : t.status.code === "in_progress" ? "is-blue" : "is-muted";
+      return { ...t, days, overdue, tag, tone };
+    })
+    .sort((a, b) => {
+      const at = a.dueDate ? a.dueDate.getTime() : Number.MAX_SAFE_INTEGER;
+      const bt = b.dueDate ? b.dueDate.getTime() : Number.MAX_SAFE_INTEGER;
+      return at - bt || a.code.localeCompare(b.code);
+    });
+  const activeTotal = activeWps.length;
+  const activeWpsTop = activeWps.slice(0, 6);
+
+  // 只有真的有数据的类别才在页面上出现（避免整页空状态）
+  const showMilestones = o.milestones.length > 0;
+  const showDeliverables = delivTotal > 0;
+  const showRisks = riskTotal > 0;
+  const hasFacts = showMilestones || showDeliverables || showRisks;
+  const hasPhases = o.phases.length > 0;
 
   // 阶段：进行中的作为当前阶段；没有进行中时取第一个未完成的
   const activePhaseId =
@@ -169,7 +184,7 @@ export default async function OverviewPage() {
       <div className="ov3">
         <div className="ov3-sheet">
           {/* 主视觉：进度 × 时间 */}
-          <section className="ov3-hero" aria-label="整体进度">
+          <section className={`ov3-hero${hasFacts ? "" : " is-solo"}`} aria-label="整体进度">
             <div className="ov3-hero-main">
               <div className="ov3-label">整体进度 · 按工作包完成数计算</div>
               <div className="ov3-big"><b>{percent}</b><span>%</span><small>{o.done} / {o.total} 个已完成</small></div>
@@ -193,45 +208,53 @@ export default async function OverviewPage() {
               </div>
             </div>
 
-            <div className="ov3-facts">
-              <Link className="ov3-fact" href="/gantt">
-                <span className="ov3-fact-k">里程碑</span>
-                <span className="ov3-fact-v">{doneMilestones} <span>/ {o.milestones.length} 已完成</span></span>
-                <span className="ov3-fact-sub">
-                  {nextMilestone ? (
-                    <>
-                      下一个：{nextMilestone.subject} · <span className={nextDue?.hot ? "is-red" : undefined}>{nextDue?.text}</span>
-                    </>
-                  ) : o.milestones.length ? "全部里程碑已完成" : "还没有里程碑"}
-                </span>
-              </Link>
-              <Link className="ov3-fact" href="/deliverables">
-                <span className="ov3-fact-k">交付物</span>
-                <span className="ov3-fact-v">{dCounts.accepted} <span>/ {delivTotal} 已验收</span></span>
-                <span className="ov3-fact-sub">
-                  {delivTotal === 0 ? "暂无交付物" : `待提交 ${dCounts.pending} · 待验收 ${dCounts.submitted} · 已驳回 ${dCounts.rejected}`}
-                </span>
-              </Link>
-              <Link className="ov3-fact" href="/risks">
-                <span className="ov3-fact-k">风险与问题</span>
-                <span className="ov3-fact-v">{riskTotal} <span>条未关闭</span></span>
-                <span className="ov3-fact-sub">
-                  {riskTotal === 0 ? "无未关闭的风险与问题" : `严重 ${riskCounts.severe} · 高 ${riskCounts.high} · 中 ${riskCounts.mid}`}
-                </span>
-              </Link>
-            </div>
+            {hasFacts ? (
+              <div className="ov3-facts">
+                {showMilestones ? (
+                  <Link className="ov3-fact" href="/gantt">
+                    <span className="ov3-fact-k">里程碑</span>
+                    <span className="ov3-fact-v">{doneMilestones} <span>/ {o.milestones.length} 已完成</span></span>
+                    <span className="ov3-fact-sub">
+                      {nextMilestone ? (
+                        <>
+                          下一个：{nextMilestone.subject} · <span className={nextDue?.hot ? "is-red" : undefined}>{nextDue?.text}</span>
+                        </>
+                      ) : "全部里程碑已完成"}
+                    </span>
+                  </Link>
+                ) : null}
+                {showDeliverables ? (
+                  <Link className="ov3-fact" href="/deliverables">
+                    <span className="ov3-fact-k">交付物</span>
+                    <span className="ov3-fact-v">{dCounts.accepted} <span>/ {delivTotal} 已验收</span></span>
+                    <span className="ov3-fact-sub">
+                      待提交 {dCounts.pending} · 待验收 {dCounts.submitted} · 已驳回 {dCounts.rejected}
+                    </span>
+                  </Link>
+                ) : null}
+                {showRisks ? (
+                  <Link className="ov3-fact" href="/risks">
+                    <span className="ov3-fact-k">风险与问题</span>
+                    <span className="ov3-fact-v">{riskTotal} <span>条未关闭</span></span>
+                    <span className="ov3-fact-sub">
+                      严重 {riskCounts.severe} · 高 {riskCounts.high} · 中 {riskCounts.mid}
+                    </span>
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
           </section>
 
-          {/* 阶段轨道 */}
-          <section className="ov3-section">
-            <div className="ov3-head">
-              <h2>阶段</h2>
-              <span className="ov3-links">
-                {o.phases.length ? <span className="tiny dim">条宽 ≈ 工期</span> : null}
-                <Link className="tiny" href="/work-packages">全部工作包 →</Link>
-              </span>
-            </div>
-            {o.phases.length ? (
+          {/* 阶段轨道（只有设置了阶段才显示） */}
+          {hasPhases ? (
+            <section className="ov3-section">
+              <div className="ov3-head">
+                <h2>阶段</h2>
+                <span className="ov3-links">
+                  <span className="tiny dim">条宽 ≈ 工期</span>
+                  <Link className="tiny" href="/work-packages">全部工作包 →</Link>
+                </span>
+              </div>
               <div className="ov3-stages">
                 {o.phases.map((p) => {
                   const days = p.startDate && p.dueDate ? Math.max(1, diffDaysCN(p.startDate, p.dueDate)) : 1;
@@ -251,47 +274,86 @@ export default async function OverviewPage() {
                   );
                 })}
               </div>
-            ) : (
-              <div className="ov3-empty">还没有阶段。可在工作包详情里把分组节点的类型设为「阶段」。</div>
-            )}
-          </section>
-
-          {/* 需要处理 + 里程碑 / 最近活动 */}
-          <div className="ov3-columns">
-            <section className="ov3-section">
-              <div className="ov3-head">
-                <h2>需要处理</h2>
-                <span className="ov3-links">
-                  <Link className="tiny" href="/work-packages">逾期 {o.overdue} →</Link>
-                  <Link className="tiny" href="/risks">风险 {riskTotal} →</Link>
-                  <Link className="tiny" href="/deliverables">交付物 {delivTodo} →</Link>
-                </span>
-              </div>
-              {todoList.length ? (
-                <div className="ov3-todo">
-                  {todoList.map((t) => (
-                    <Link className="ov3-todo-row" key={t.key} href={t.href}>
-                      <span className={`ov3-tag ${t.tone}`}>{t.tag}</span>
-                      <span className="ov3-todo-main">
-                        <span className="ov3-todo-title">{t.title}</span>
-                        <span className="ov3-todo-meta">{t.meta}</span>
-                      </span>
-                      <span className={`ov3-todo-right${t.hot ? " is-red" : ""}`}>{t.right}</span>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <div className="ov3-empty">当前没有需要处理的事项。</div>
-              )}
             </section>
+          ) : null}
 
-            <div className="ov3-col is-side">
+          {/* 工作包 / 需要处理 / 里程碑 / 最近活动 */}
+          <div className="ov3-columns">
+            <div className="ov3-col">
               <section className="ov3-section">
                 <div className="ov3-head">
-                  <h2>里程碑</h2>
-                  <span className="ov3-links"><Link className="tiny" href="/gantt">时间线 →</Link></span>
+                  <h2>工作包</h2>
+                  <span className="ov3-links">
+                    <span className="tiny dim">在办 {activeTotal} 条</span>
+                    {o.overdue > 0 ? <Link className="tiny" href="/work-packages">逾期 {o.overdue} →</Link> : null}
+                    <Link className="tiny" href="/work-packages">全部工作包 →</Link>
+                  </span>
                 </div>
-                {o.milestones.length ? (
+                {activeWpsTop.length ? (
+                  <div className="ov3-jobs">
+                    {activeWpsTop.map((t) => (
+                      <Link className="ov3-job-row" key={t.id} href={`/work-packages/${t.id}`}>
+                        <span className={`ov3-tag ${t.tone}`}>{t.tag}</span>
+                        <span className="ov3-job-main">
+                          <span className="ov3-job-title">{t.subject}</span>
+                          <span className="ov3-job-meta">{t.code} · {t.assignee?.user.name ?? "未指派"}</span>
+                        </span>
+                        <span className="ov3-job-prog">
+                          <span className="ov3-job-track"><i style={{ width: `${t.progress}%` }} /></span>
+                          <span>{t.progress}%</span>
+                        </span>
+                        <span
+                          className={`ov3-job-due${t.overdue ? " is-late" : ""}`}
+                          title={t.dueDate ? `截止 ${fmtMD(t.dueDate)}` : undefined}
+                        >
+                          {t.days === null ? "—" : t.overdue ? `超期 ${-t.days} 天` : t.days === 0 ? "今天" : fmtMD(t.dueDate)}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="ov3-empty">
+                    {o.total === 0
+                      ? "还没有工作包。可在工作包页新建。"
+                      : o.done === o.total
+                        ? "所有工作包都已完成。"
+                        : "没有在办的任务。"}
+                  </div>
+                )}
+              </section>
+
+              {todoList.length ? (
+                <section className="ov3-section">
+                  <div className="ov3-head">
+                    <h2>需要处理</h2>
+                    <span className="ov3-links">
+                      {riskTotal > 0 ? <Link className="tiny" href="/risks">风险 {riskTotal} →</Link> : null}
+                      {delivTodo > 0 ? <Link className="tiny" href="/deliverables">交付物 {delivTodo} →</Link> : null}
+                    </span>
+                  </div>
+                  <div className="ov3-todo">
+                    {todoList.map((t) => (
+                      <Link className="ov3-todo-row" key={t.key} href={t.href}>
+                        <span className={`ov3-tag ${t.tone}`}>{t.tag}</span>
+                        <span className="ov3-todo-main">
+                          <span className="ov3-todo-title">{t.title}</span>
+                          <span className="ov3-todo-meta">{t.meta}</span>
+                        </span>
+                        <span className={`ov3-todo-right${t.hot ? " is-red" : ""}`}>{t.right}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+            </div>
+
+            <div className="ov3-col is-side">
+              {showMilestones ? (
+                <section className="ov3-section">
+                  <div className="ov3-head">
+                    <h2>里程碑</h2>
+                    <span className="ov3-links"><Link className="tiny" href="/gantt">时间线 →</Link></span>
+                  </div>
                   <div className="ov3-ms">
                     {o.milestones.slice(0, 4).map((m) => {
                       let right: { text: string; hot: boolean };
@@ -313,10 +375,8 @@ export default async function OverviewPage() {
                       );
                     })}
                   </div>
-                ) : (
-                  <div className="ov3-empty">还没有里程碑。可在工作包里把评审、验收等关键节点设为「里程碑」。</div>
-                )}
-              </section>
+                </section>
+              ) : null}
 
               <section className="ov3-section">
                 <div className="ov3-head"><h2>最近活动</h2></div>

@@ -41,6 +41,30 @@ test.describe("概览", () => {
     await expect(page.locator(".page-head").getByRole("link", { name: "时间线", exact: true })).toHaveCount(0);
     await expect(page.locator(".ov3-meta")).toContainText("项目经理");
     await expect(page.locator(".ov3-meta")).toContainText("编辑项目");
+    // 有数据的项目：在办工作包清单也要出现
+    await expect(page.getByRole("heading", { name: "工作包" })).toBeVisible();
+  });
+
+  test("空项目不渲染空板块，只显示工作包与动态", async ({ page }) => {
+    await login(page);
+    await page.goto("/portfolio/new");
+    await page.fill('input[name="name"]', "E2E 概览空项目");
+    await page.fill('input[name="client"]', "某甲方");
+    await page.getByRole("button", { name: "创建项目" }).click();
+    await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
+
+    await page.goto("/overview");
+    await expect(page.locator(".ov3-hero")).toBeVisible();
+    // 没有阶段 / 里程碑 / 交付物 / 风险 → 对应板块与摘要都不渲染
+    await expect(page.getByRole("heading", { name: "阶段" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "里程碑" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "需要处理" })).toHaveCount(0);
+    await expect(page.locator(".ov3-facts")).toHaveCount(0);
+    await expect(page.locator(".ov3-stages")).toHaveCount(0);
+    // 但工作包与最近活动一定在，且给出空态
+    await expect(page.getByRole("heading", { name: "工作包" })).toBeVisible();
+    await expect(page.locator(".ov3-empty")).toContainText("还没有工作包");
+    await expect(page.getByRole("heading", { name: "最近活动" })).toBeVisible();
   });
 });
 

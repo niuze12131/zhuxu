@@ -3425,3 +3425,29 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
   .bv-lane { flex: 0 0 82vw; scroll-snap-align: start; max-height: 70vh; }
   .bv-toolbar-right { margin-left: 0; }
 }
+
+/* 概览：数据自适应补充（无数据的类别不渲染；在办工作包清单） */
+.ov3-hero.is-solo { grid-template-columns: minmax(0, 1fr); }
+.ov3-tag.is-muted { color: var(--text-3); }
+.ov3-jobs { display: grid; gap: 0; }
+.ov3-job-row {
+  display: grid; grid-template-columns: 54px minmax(0, 1fr) 110px 84px; gap: 10px; align-items: center;
+  padding: 9px 0; border-bottom: 1px solid var(--line-2); text-decoration: none; color: inherit;
+}
+.ov3-job-row:last-child { border-bottom: 0; }
+.ov3-job-row:hover .ov3-job-title { color: var(--brand); }
+.ov3-job-main { display: block; min-width: 0; }
+.ov3-job-title { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov3-job-meta { display: block; font-size: 11px; color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ov3-job-prog { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ov3-job-track { flex: 1; height: 3px; border-radius: 3px; background: var(--canvas-2); overflow: hidden; }
+.ov3-job-track i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+.ov3-job-prog > span:last-child { width: 30px; flex: none; text-align: right; font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ov3-job-due { font-size: 11px; color: var(--text-3); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ov3-job-due.is-late { color: var(--red); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .ov3-job-row { grid-template-columns: 48px minmax(0, 1fr); }
+  .ov3-job-prog { grid-column: 2; }
+  .ov3-job-due { grid-column: 2; text-align: left; }
+}

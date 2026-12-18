@@ -18,7 +18,7 @@ export async function overview(projectId: number) {
     phases,
     deliverableGroups,
     deliverablesTodo,
-    overdueTasks,
+    activeTasks,
     memberCount,
   ] = await Promise.all([
     prisma.project.findUniqueOrThrow({
@@ -46,7 +46,7 @@ export async function overview(projectId: number) {
     prisma.activity.findMany({
       where: { projectId },
       orderBy: { createdAt: "desc" },
-      take: 4,
+      take: 6,
       select: { id: true, action: true, summary: true, createdAt: true, actorId: true },
     }),
     prisma.workPackage.findMany({
@@ -64,11 +64,14 @@ export async function overview(projectId: number) {
     prisma.workPackage.findMany({
       where: {
         projectId, deletedAt: null, code: { startsWith: "WP-" }, type: { code: "task" },
-        dueDate: { lt: todayStart }, status: { code: { not: "done" } },
+        status: { code: { not: "done" } },
       },
       orderBy: { dueDate: "asc" },
-      take: 3,
-      select: { id: true, code: true, subject: true, dueDate: true, assignee: { select: { user: { select: { name: true } } } } },
+      select: {
+        id: true, code: true, subject: true, dueDate: true, progress: true,
+        status: { select: { code: true, name: true } },
+        assignee: { select: { user: { select: { name: true } } } },
+      },
     }),
     prisma.projectMember.count({ where: { projectId } }),
   ]);
@@ -93,6 +96,6 @@ export async function overview(projectId: number) {
     phases,
     deliverableGroups,
     deliverablesTodo,
-    overdueTasks,
+    activeTasks,
   };
 }
