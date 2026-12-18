@@ -86,6 +86,15 @@ test.describe("P1 编辑能力", () => {
     await expect(page.locator('input[name="participants"]')).toHaveValue("周维、林岚");
     await expect(page.locator('textarea[name="conclusion"]')).toHaveValue("E2E 会议结论");
 
+    // 两个按钮在右下角水平并排：同一行，删除在左、保存在右，且都靠右
+    const saveBox = await page.getByRole("button", { name: "保存会议" }).boundingBox();
+    const delBox = await page.getByRole("button", { name: "删除会议" }).boundingBox();
+    expect(saveBox && delBox).toBeTruthy();
+    expect(Math.abs(saveBox!.y - delBox!.y)).toBeLessThan(3);
+    expect(delBox!.x).toBeLessThan(saveBox!.x);
+    const cardBox = await page.locator(".card").first().boundingBox();
+    expect(cardBox && delBox!.x > cardBox.x + cardBox.width / 2).toBeTruthy();
+
     // 删会议
     await page.getByRole("button", { name: "删除会议" }).click();
     await page.waitForURL(/\/meetings$/, { timeout: 10_000 });

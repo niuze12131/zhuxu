@@ -41,7 +41,7 @@ export function MeetingEditForm({
     <div className="card">
       <div className="card-head"><div className="card-title">会议信息</div></div>
       <div className="card-body">
-        <form action={action} className="set-form">
+        <form id={`meeting-edit-${meeting.id}`} action={action} className="set-form">
           <input type="hidden" name="id" value={meeting.id} />
           <label className="field">
             <span className="field-label">主题</span>
@@ -66,14 +66,17 @@ export function MeetingEditForm({
             <textarea className="input" name="conclusion" rows={5} defaultValue={meeting.conclusion} placeholder="会议达成了什么结论、下一步做什么…" />
           </label>
           {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}
-          <div className="set-actions">
-            <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "保存中…" : "保存会议"}</button>
-          </div>
         </form>
-        <form action={deleteMeeting} style={{ marginTop: 10 }}>
-          <input type="hidden" name="id" value={meeting.id} />
-          <button className="btn btn-ghost btn-sm" type="submit" style={{ color: "var(--red)" }}>删除会议</button>
-        </form>
+        {/* 操作按钮统一放右下角，水平并排 */}
+        <div className="set-actions" style={{ justifyContent: "flex-end", marginTop: 12 }}>
+          <form action={deleteMeeting}>
+            <input type="hidden" name="id" value={meeting.id} />
+            <button className="btn btn-ghost btn-sm" type="submit" style={{ color: "var(--red)" }}>删除会议</button>
+          </form>
+          <button className="btn btn-primary btn-sm" type="submit" form={`meeting-edit-${meeting.id}`} disabled={pending}>
+            {pending ? "保存中…" : "保存会议"}
+          </button>
+        </div>
       </div>
     </div>
   );
