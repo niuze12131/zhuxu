@@ -24,7 +24,7 @@ export default async function NewVulnPage() {
   });
 
   return (
-    <div>
+    <div className="form-shell">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title"><Link href="/vulns" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 漏洞登记</Link>登记漏洞</h1>

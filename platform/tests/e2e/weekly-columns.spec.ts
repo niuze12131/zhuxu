@@ -16,7 +16,7 @@ test.describe("周报", () => {
     // 建父包
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 周报父任务");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     const parentId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
     const parentCode = (await page.locator(".page-sub").innerText()).match(/WP-\d+/)?.[0] ?? "";
@@ -24,9 +24,9 @@ test.describe("周报", () => {
     // 子包并完成
     await page.goto(`/work-packages/new?parent=${parentId}`);
     await page.fill('input[name="subject"]', "E2E 周报子任务");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
-    await page.locator('select[name="status"]').selectOption("done");
+    await page.locator('input[name="status"][value="done"]').check();
     await page.fill('input[name="progress"]', "100");
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 5_000 });
@@ -112,16 +112,16 @@ test.describe("周报汇总", () => {
     await login(page);
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 批量父任务");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     const parentId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
 
     for (let i = 1; i <= 5; i++) {
       await page.goto(`/work-packages/new?parent=${parentId}`);
       await page.fill('input[name="subject"]', `E2E 批量完成-${i}`);
-      await page.getByRole("button", { name: "创建", exact: true }).click();
+      await page.getByRole("button", { name: "创建工作包", exact: true }).click();
       await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
-      await page.locator('select[name="status"]').selectOption("done");
+      await page.locator('input[name="status"][value="done"]').check();
       await page.fill('input[name="progress"]', "100");
       await page.getByRole("button", { name: "保存", exact: true }).click();
       await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 8_000 });
@@ -140,7 +140,7 @@ test.describe("周报汇总", () => {
     await login(page);
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 重复备注工作包");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
 
     for (const text of ["E2E 合并备注-第一条", "E2E 合并备注-第二条"]) {
@@ -166,7 +166,7 @@ test.describe("周报汇总", () => {
     await page.fill('input[name="subject"]', "E2E 逾期结转任务");
     await page.fill('input[name="startDate"]', "2026-12-01");
     await page.fill('input[name="dueDate"]', "2026-12-02");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
 
     // 以后到期的
@@ -174,7 +174,7 @@ test.describe("周报汇总", () => {
     await page.fill('input[name="subject"]', "E2E 未来任务");
     await page.fill('input[name="startDate"]', "2027-06-01");
     await page.fill('input[name="dueDate"]', "2027-06-02");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     await page.locator('textarea[name="body"]').first().fill("E2E 未来任务备注");
     await page.getByRole("button", { name: "添加备注" }).click();
@@ -183,7 +183,7 @@ test.describe("周报汇总", () => {
     // 未排期的
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 未排期任务");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
 
     await page.goto("/weekly");

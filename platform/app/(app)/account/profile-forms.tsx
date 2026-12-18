@@ -91,7 +91,8 @@ export function ProfileCard({
             {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}
             {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{state.message}</div> : null}
             <div className="set-actions">
-              <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "保存中…" : "保存资料"}</button>
+              <span className="tiny dim">修改后立即生效，登录邮箱变更需管理员填写当前密码。</span>
+              <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "保存中…" : "保存资料"}</button>
             </div>
           </form>
         </div>

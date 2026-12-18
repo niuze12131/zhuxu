@@ -31,7 +31,7 @@ export default async function NewDeliverablePage() {
   ]);
 
   return (
-    <div>
+    <div className="form-shell">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title"><Link href="/deliverables" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 交付物验收</Link>新增交付物</h1>

@@ -5,7 +5,7 @@ async function createWp(page: import("@playwright/test").Page, subject: string, 
   await page.goto(parentId ? `/work-packages/new?parent=${parentId}` : "/work-packages/new");
   await page.waitForTimeout(300);
   await page.fill('input[name="subject"]', subject);
-  await page.getByRole("button", { name: "创建", exact: true }).click();
+  await page.getByRole("button", { name: "创建工作包", exact: true }).click();
   await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
   return Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
 }
@@ -13,7 +13,7 @@ async function createWp(page: import("@playwright/test").Page, subject: string, 
 async function markDone(page: import("@playwright/test").Page, id: number) {
   await page.goto(`/work-packages/${id}`);
   await page.waitForTimeout(300);
-  await page.locator('select[name="status"]').selectOption("done");
+  await page.locator('input[name="status"][value="done"]').check();
   await page.fill('input[name="progress"]', "100");
   await page.getByRole("button", { name: "保存", exact: true }).click();
   await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 5_000 });
@@ -48,8 +48,8 @@ test.describe("子工作包与自动完成", () => {
     // 建阶段
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 阶段（关联）");
-    await page.locator('select[name="typeCode"]').selectOption("phase");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.locator('input[name="typeCode"][value="phase"]').check();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     const phaseId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
 
@@ -58,7 +58,7 @@ test.describe("子工作包与自动完成", () => {
     await page.waitForTimeout(300);
     await expect(page.locator('select[name="parentId"]')).toHaveValue(String(phaseId));
     await page.fill('input[name="subject"]', "E2E 阶段任务");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
 
     await page.goto(`/work-packages/${phaseId}`);
@@ -74,7 +74,7 @@ test.describe("子工作包与自动完成", () => {
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 直接挂阶段的任务");
     await page.locator('select[name="parentId"]').selectOption(String(phaseId));
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     await expect(page.locator(".kv-row")).toContainText("父级");
   });
@@ -89,7 +89,7 @@ test.describe("子工作包与自动完成", () => {
     await expect(select).toBeVisible();
     await select.selectOption({ label: `[任务] ${parentCode} E2E 普通父任务` });
     await page.fill('input[name="subject"]', "E2E 挂在任务下的子包");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     await expect(page.locator(".kv-row")).toContainText(parentCode);
 
@@ -102,8 +102,8 @@ test.describe("子工作包与自动完成", () => {
     // 建阶段
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 双向同步阶段");
-    await page.locator('select[name="typeCode"]').selectOption("phase");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.locator('input[name="typeCode"][value="phase"]').check();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     const phaseId = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
 
@@ -117,7 +117,7 @@ test.describe("子工作包与自动完成", () => {
     await page.getByRole("link", { name: "在此阶段下新建任务" }).click();
     await page.waitForTimeout(300);
     await page.fill('input[name="subject"]', "E2E 子包 B（同步）");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     const b = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
 
@@ -166,7 +166,7 @@ test.describe("子工作包与自动完成", () => {
 
     // 子项 B 做到 50% → 父级 (100+50)/2 = 75%
     await page.goto(`/work-packages/${b}`);
-    await page.locator('select[name="status"]').selectOption("in_progress");
+    await page.locator('input[name="status"][value="in_progress"]').check();
     await page.fill('input[name="progress"]', "50");
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 5_000 });

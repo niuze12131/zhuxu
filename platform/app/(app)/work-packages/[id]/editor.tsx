@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { ChoiceChips, statusDot } from "@/components/choice-chips";
 import { updateWorkPackage, type UpdateState } from "./actions";
 
 type Draft = {
@@ -128,86 +129,109 @@ export function WpEditor({
     );
   }
 
+  const typeOptions = types.map((t) => ({ value: t.code, label: t.name }));
+  const statusOptions = statuses.map((st) => ({ value: st.code, label: st.name, dot: statusDot(st.code) }));
+
   return (
     <form action={action} className="set-form">
       <input type="hidden" name="id" value={wp.id} />
       <input type="hidden" name="baseVersionAt" value={wp.updatedAt} />
-      <div className="set-grid">
-        <label className="field" style={{ gridColumn: "1 / -1" }}>
-          <span className="field-label">标题</span>
-          <input className="input" name="subject" value={form.subject} onChange={(e) => set("subject", e.target.value)} required />
-        </label>
 
-        <label className="field">
-          <span className="field-label">类型</span>
-          <select className="select" name="typeCode" value={form.typeCode} onChange={(e) => set("typeCode", e.target.value)}>
-            {types.map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}
-          </select>
-        </label>
+      <section className="fs-sec">
+        <div className="fs-sec-head">
+          <h2>工作包</h2>
+          <span className="fs-sec-note">标题、归属与类型</span>
+        </div>
+        <div className="set-grid">
+          <label className="field fs-span2">
+            <span className="field-label">标题<span className="req">*</span></span>
+            <input className="input" name="subject" value={form.subject} onChange={(e) => set("subject", e.target.value)} required />
+          </label>
 
-        <label className="field">
-          <span className="field-label">父级工作包</span>
-          <select className="select" name="parentId" value={form.parentId} onChange={(e) => set("parentId", e.target.value)}>
-            <option value="0">无（顶层）</option>
-            {parents.map((p) => (
-              <option key={p.id} value={p.id}>{p.code} {p.subject}</option>
-            ))}
-          </select>
-          <span className="tiny dim">{parentLabel ? `当前父级：${parentLabel}（可调整）` : "当前为顶层；可选任意其它工作包作为父级"}</span>
-        </label>
+          <label className="field fs-span2">
+            <span className="field-label">父级工作包</span>
+            <select className="select" name="parentId" value={form.parentId} onChange={(e) => set("parentId", e.target.value)}>
+              <option value="0">无（顶层）</option>
+              {parents.map((p) => (
+                <option key={p.id} value={p.id}>{p.code} {p.subject}</option>
+              ))}
+            </select>
+            <span className="tiny dim">{parentLabel ? `当前父级：${parentLabel}（可调整）` : "当前为顶层；可选任意其它工作包作为父级"}</span>
+          </label>
 
-        <label className="field">
-          <span className="field-label">状态</span>
-          <select className="select" name="status" value={form.status} onChange={(e) => set("status", e.target.value)}>
-            {statuses.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
-          </select>
-        </label>
+          <div className="field fs-span2">
+            <span className="field-label">类型</span>
+            <ChoiceChips
+              name="typeCode"
+              ariaLabel="类型"
+              options={typeOptions}
+              value={form.typeCode}
+              onChange={(v) => set("typeCode", v)}
+            />
+          </div>
+        </div>
+      </section>
 
-        <label className="field">
-          <span className="field-label">负责人</span>
-          <select className="select" name="assigneeId" value={form.assigneeId} onChange={(e) => set("assigneeId", e.target.value)}>
-            <option value="0">未指派</option>
-            {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-          </select>
-        </label>
+      <section className="fs-sec">
+        <div className="fs-sec-head">
+          <h2>计划与指派</h2>
+          <span className="fs-sec-note">日期、负责人与优先级</span>
+        </div>
+        <div className="set-grid">
+          <label className="field">
+            <span className="field-label">开始日期</span>
+            <input className="input" type="date" name="startDate" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field-label">截止日期</span>
+            <input className="input" type="date" name="dueDate" value={form.dueDate} onChange={(e) => set("dueDate", e.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field-label">负责人</span>
+            <select className="select" name="assigneeId" value={form.assigneeId} onChange={(e) => set("assigneeId", e.target.value)}>
+              <option value="0">未指派</option>
+              {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span className="field-label">优先级</span>
+            <select className="select" name="priorityCode" value={form.priority} onChange={(e) => set("priority", e.target.value)}>
+              <option value="">—</option>
+              {priorities.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span className="field-label">预估工时</span>
+            <input className="input" name="estimatedHours" type="number" min={0} max={9999} value={form.estimatedHours} onChange={(e) => set("estimatedHours", e.target.value)} />
+          </label>
+          <div className="field">
+            <span className="field-label">状态</span>
+            <ChoiceChips
+              name="status"
+              ariaLabel="状态"
+              options={statusOptions}
+              value={form.status}
+              onChange={(v) => set("status", v)}
+            />
+          </div>
+        </div>
+      </section>
 
-        <label className="field">
-          <span className="field-label">优先级</span>
-          <select className="select" name="priorityCode" value={form.priority} onChange={(e) => set("priority", e.target.value)}>
-            <option value="">—</option>
-            {priorities.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
-          </select>
-        </label>
-
-        <label className="field">
-          <span className="field-label">开始</span>
-          <input className="input" type="date" name="startDate" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} />
-        </label>
-
-        <label className="field">
-          <span className="field-label">截止</span>
-          <input className="input" type="date" name="dueDate" value={form.dueDate} onChange={(e) => set("dueDate", e.target.value)} />
-        </label>
-
-        <label className="field">
-          <span className="field-label">预估工时</span>
-          <input className="input" name="estimatedHours" type="number" min={0} max={9999} value={form.estimatedHours} onChange={(e) => set("estimatedHours", e.target.value)} />
-        </label>
-
-        <div className="field progress-editor" style={{ gridColumn: "1 / -1" }}>
+      <section className="fs-sec">
+        <div className="fs-sec-head">
+          <h2>完成进度</h2>
+          <span className="fs-sec-note">{hasChildren ? "父级进度由子项自动计算" : "拖动滑块，或输入精确值"}</span>
+        </div>
+        <div className="progress-editor">
           <div className="progress-head">
             <div className="progress-title">
-              <span className="progress-eyebrow">完成进度</span>
               <span className="progress-hint">
                 {hasChildren
                   ? "父级进度由子项自动计算（取子项进度的平均值，全部完成即 100%）"
-                  : "拖动滑块，或直接输入精确值"}
+                  : "保存后同步给团队"}
               </span>
             </div>
             <div className="progress-readout">
-              <span className={`progress-state${form.status === "done" ? " is-done" : form.status === "blocked" ? " is-blocked" : Number(form.progress) > 0 ? " is-doing" : ""}`}>
-                <i />{statuses.find((x) => x.code === form.status)?.name ?? "—"}
-              </span>
               {hasChildren ? (
                 <>
                   <span className="progress-number" aria-label="完成度百分比">
@@ -246,7 +270,7 @@ export function WpEditor({
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
       {draftAt ? (
         <div className="tiny dim" style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -263,8 +287,8 @@ export function WpEditor({
       ) : null}
 
       <div className="set-actions">
-        <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "保存中…" : "保存"}</button>
         <span className="tiny dim">草稿自动保存在本机；保存使用乐观锁（updatedAt），冲突时可覆盖保存。</span>
+        <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "保存中…" : "保存"}</button>
       </div>
     </form>
   );

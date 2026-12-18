@@ -10,7 +10,7 @@ test.describe("工作包属性编辑权限", () => {
     await expect(page.locator('textarea[name="description"]')).toHaveCount(0);
 
     // 先置为进行中，再改完成度（未开始的完成度必须为 0）
-    await page.locator('select[name="status"]').selectOption("in_progress");
+    await page.locator('input[name="status"][value="in_progress"]').check();
     await page.fill('input[name="progress"]', "36");
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.locator(".flash-toast")).toContainText("工作包已保存", { timeout: 5_000 });
@@ -72,10 +72,13 @@ test.describe("详情页单列布局", () => {
 
     await expect(page.locator(".card-title").filter({ hasText: /^属性$/ })).toHaveCount(0);
 
-    const basics = page.locator(".card").filter({ hasText: "基础信息" }).first();
+    // 统一表单页：整页收进 980 表单壳，字段直接出现在分区里，不再有「基础信息」卡头
+    await expect(page.locator(".form-shell")).toBeVisible();
+    const basics = page.locator(".card").filter({ has: page.locator('input[name="subject"]') }).first();
     await expect(basics.locator('input[name="subject"]')).toBeVisible();
-    // 单列：内容卡片占满页面宽度
+    await expect(basics.locator(".fs-sec-head").filter({ hasText: "工作包" })).toBeVisible();
     const width = await basics.evaluate((el) => el.getBoundingClientRect().width);
-    expect(width).toBeGreaterThan(1100);
+    expect(width).toBeGreaterThan(900);
+    expect(width).toBeLessThanOrEqual(1000);
   });
 });

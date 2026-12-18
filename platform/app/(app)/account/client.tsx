@@ -29,15 +29,29 @@ export function PasswordForm() {
     <div className="card">
       <div className="card-head"><div className="card-title">修改密码</div><div className="right"><span className="tiny dim">改密后其他设备立即失效</span></div></div>
       <div className="card-body">
-        <form action={pwdAction} style={{ display: "grid", gap: 8, maxWidth: 420 }}>
-          <input className="input" type="password" name="current" placeholder="当前密码" autoComplete="current-password" />
-          <input className="input" type="password" name="next" placeholder="新密码（至少 10 位，含字母与数字）" autoComplete="new-password" />
-          <input className="input" type="password" name="confirm" placeholder="确认新密码" autoComplete="new-password" />
-          <button className="btn btn-primary btn-sm" type="submit" disabled={pwdPending} style={{ justifySelf: "start" }}>
-            {pwdPending ? "更新中…" : "更新密码"}
-          </button>
+        <form action={pwdAction} className="set-form">
+          <div className="set-grid">
+            <label className="field fs-span2">
+              <span className="field-label">当前密码</span>
+              <input className="input" type="password" name="current" placeholder="输入当前密码" autoComplete="current-password" />
+            </label>
+            <label className="field">
+              <span className="field-label">新密码</span>
+              <input className="input" type="password" name="next" placeholder="至少 10 位，含字母与数字" autoComplete="new-password" />
+            </label>
+            <label className="field">
+              <span className="field-label">确认新密码</span>
+              <input className="input" type="password" name="confirm" placeholder="再次输入新密码" autoComplete="new-password" />
+            </label>
+          </div>
           {pwd.error ? <div className="state-error"><span>{pwd.error}</span></div> : null}
           {pwd.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{pwd.message}</div> : null}
+          <div className="set-actions">
+            <span className="tiny dim">密码至少 10 位、含字母与数字；改密后其他设备立即失效。</span>
+            <button className="btn btn-primary" type="submit" disabled={pwdPending}>
+              {pwdPending ? "更新中…" : "更新密码"}
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -74,21 +88,24 @@ export function NotifyMatrix({ notify }: { notify: Record<string, boolean> }) {
     <div className="card">
       <div className="card-head"><div className="card-title">通知</div><div className="right"><span className="tiny dim">站内始终开启 · 邮件/IM 按通道配置</span></div></div>
       <div className="card-body">
-        <form action={saveNotify}>
+        <form action={saveNotify} className="set-form">
           <table className="data" style={{ fontSize: 11.5 }}>
             <thead><tr><th>事件</th><th style={{ width: 60 }}>站内</th><th style={{ width: 60 }}>邮件</th><th style={{ width: 60 }}>IM</th></tr></thead>
             <tbody>
               {EVENTS.map((e) => (
                 <tr key={e.key}>
                   <td>{e.label}</td>
-                  <td><input type="checkbox" checked disabled /></td>
-                  <td><input type="checkbox" name={`email.${e.key}`} defaultChecked={notify[`${e.key}.email`] ?? e.key !== "comment"} /></td>
-                  <td><input type="checkbox" name={`im.${e.key}`} defaultChecked={notify[`${e.key}.im`] ?? e.key === "comment"} /></td>
+                  <td><input type="checkbox" checked disabled aria-label={`${e.label} 站内`} /></td>
+                  <td><input type="checkbox" name={`email.${e.key}`} defaultChecked={notify[`${e.key}.email`] ?? e.key !== "comment"} aria-label={`${e.label} 邮件`} /></td>
+                  <td><input type="checkbox" name={`im.${e.key}`} defaultChecked={notify[`${e.key}.im`] ?? e.key === "comment"} aria-label={`${e.label} IM`} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <button className="btn btn-primary btn-sm" type="submit" style={{ marginTop: 10 }}>保存通知偏好</button>
+          <div className="set-actions">
+            <span className="tiny dim">站内始终开启；邮件 / IM 按事件分别设置。</span>
+            <button className="btn btn-primary" type="submit">保存通知偏好</button>
+          </div>
         </form>
       </div>
     </div>

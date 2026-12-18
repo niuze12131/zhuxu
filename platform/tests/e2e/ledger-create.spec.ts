@@ -86,7 +86,7 @@ test.describe("周报分周", () => {
     await page.fill('input[name="subject"]', "E2E 周报归属");
     await page.fill('input[name="startDate"]', today);
     await page.fill('input[name="dueDate"]', today);
-    await submitForm(page, "创建");
+    await submitForm(page, "创建工作包");
     await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
 
     await page.goto("/weekly");

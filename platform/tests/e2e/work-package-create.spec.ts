@@ -9,11 +9,11 @@ test.describe("新建工作包", () => {
     await expect(page).toHaveURL(/\/work-packages\/new/);
 
     await page.fill('input[name="subject"]', "E2E 新建工作包");
-    await page.selectOption('select[name="typeCode"]', "task");
-    await page.selectOption('select[name="statusCode"]', "in_progress");
+    await page.locator('input[name="typeCode"][value="task"]').check();
+    await page.locator('input[name="statusCode"][value="in_progress"]').check();
     await page.fill('input[name="estimatedHours"]', "6");
     await page.fill('textarea[name="note"]', "由 E2E 创建，用于验证创建链路");
-    await submitForm(page, "创建");
+    await submitForm(page, "创建工作包");
 
     await expect(page).toHaveURL(/\/work-packages\/\d+\?created=1/, { timeout: 10_000 });
     await expect(page.locator(".page-title")).toContainText("E2E 新建工作包");
@@ -31,7 +31,7 @@ test.describe("新建工作包", () => {
     await page.fill('input[name="subject"]', "日期非法测试");
     await page.fill('input[name="startDate"]', "2026-12-20");
     await page.fill('input[name="dueDate"]', "2026-12-01");
-    await submitForm(page, "创建");
+    await submitForm(page, "创建工作包");
     await expect(page.locator(".state-error")).toContainText("截止日期不能早于开始日期");
     await expect(page).toHaveURL(/\/work-packages\/new/);
   });

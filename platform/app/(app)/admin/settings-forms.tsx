@@ -93,7 +93,8 @@ export function OrgForm({
       {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{state.message}</div> : null}
 
       <div className="set-actions">
-        <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>
+        <span className="tiny dim">保存后立即对所有成员生效。</span>
+        <button className="btn btn-primary" type="submit" disabled={pending}>
           {pending ? "保存中…" : "保存组织信息"}
         </button>
       </div>
@@ -139,10 +140,11 @@ export function AppearanceForm({ skin, pxtheme }: { skin: string; pxtheme: strin
       {state.ok ? <div className="tiny" style={{ color: "var(--brand)" }}>{state.message}</div> : null}
 
       <div className="set-actions">
-        <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>
+        <span className="tiny dim">仅影响没有在「我的账户」中自定义外观的成员。</span>
+        <a className="btn btn-ghost" href="/account">修改我自己的外观 →</a>
+        <button className="btn btn-primary" type="submit" disabled={pending}>
           {pending ? "保存中…" : "设为组织默认"}
         </button>
-        <a className="btn btn-ghost btn-sm" href="/account">修改我自己的外观 →</a>
       </div>
     </form>
   );

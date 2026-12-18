@@ -27,7 +27,7 @@ export default async function NewThreadPage({ searchParams }: { searchParams: Pr
   const countMap = new Map(counts.map((c) => [c.categoryId, c._count._all]));
 
   return (
-    <div>
+    <div className="form-shell">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">

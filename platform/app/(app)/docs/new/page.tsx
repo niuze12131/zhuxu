@@ -21,7 +21,7 @@ export default async function NewDocPage() {
   if (allowed.length === 0) redirect("/docs?denied=create");
 
   return (
-    <div>
+    <div className="form-shell">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title"><Link href="/docs" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 文档</Link>新建文档</h1>

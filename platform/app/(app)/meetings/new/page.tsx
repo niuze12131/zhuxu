@@ -21,7 +21,7 @@ export default async function NewMeetingPage() {
   if (allowed.length === 0) redirect("/meetings?denied=create");
 
   return (
-    <div>
+    <div className="form-shell">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title"><Link href="/meetings" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 会议</Link>新建会议</h1>

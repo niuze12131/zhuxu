@@ -2566,15 +2566,8 @@ table.data tbody tr {
 .embed-block { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .embed-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 
-/* ---------- 平台：表单页防溢出 / 横向铺满 ---------- */
+/* ---------- 平台：表单页防溢出 ---------- */
 .form-page { width: 100%; max-width: none; min-width: 0; }
-/* 宽屏下多列排布，避免字段过宽 */
-@media (min-width: 1400px) {
-  .form-page .set-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 1900px) {
-  .form-page .set-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 .card, .card-body, .set-form, .set-grid, .field { min-width: 0; }
 .input, .select, textarea.input { max-width: 100%; box-sizing: border-box; }
 textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 10px; line-height: 1.6; }
@@ -3450,4 +3443,80 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
   .ov3-job-row { grid-template-columns: 48px minmax(0, 1fr); }
   .ov3-job-prog { grid-column: 2; }
   .ov3-job-due { grid-column: 2; text-align: left; }
+}
+
+/* ---------- 统一表单页（2026-12）：壳、字段、分区、chip、吸底操作条 ---------- */
+.form-shell { max-width: 980px; margin: 0 auto; }
+.form-shell .card.form-page > .card-body { padding: 16px 26px 6px; }
+@media (max-width: 720px) {
+  .form-shell .card.form-page > .card-body { padding: 12px 14px 4px; }
+}
+
+.set-form { gap: 16px; }
+.set-form .set-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.set-form .field { gap: 6px; }
+.set-form .field > label,
+.set-form .field-label { font-size: 12px; font-weight: 550; color: var(--text-2); line-height: 1.4; }
+.set-form .field-hint,
+.set-form .field .tiny.dim { font-size: 11px; line-height: 1.6; color: var(--text-3); }
+.set-form .input,
+.set-form .select { height: 38px; font-size: 12.5px; }
+.set-form textarea.input { height: auto; min-height: 92px; padding-top: 9px; line-height: 1.7; }
+.set-form input.input[name="subject"],
+.set-form input.input[name="title"] { height: 46px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.form-shell .set-form input.input[name="name"] { height: 46px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+
+/* 分区 */
+.fs-sec { padding: 4px 0 18px; }
+.fs-sec + .fs-sec { border-top: 1px solid var(--line-2); padding-top: 18px; }
+.fs-sec:last-child { padding-bottom: 6px; }
+.fs-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.fs-sec-head h2 { margin: 0; font-size: 13.5px; font-weight: 650; letter-spacing: .01em; }
+.fs-sec-note { font-size: 11px; color: var(--text-3); }
+.fs-span2 { grid-column: 1 / -1; }
+
+/* 枚举 chip（原生 radio，键盘可用） */
+.fs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fs-chip { position: relative; display: inline-flex; }
+.fs-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fs-chip span {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper);
+  color: var(--text-2); font-size: 12px; line-height: 1; white-space: nowrap;
+  transition: border-color .14s, background .14s, color .14s;
+}
+.fs-chip:hover span { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.fs-chip input:checked + span {
+  border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--paper));
+  color: var(--brand-700); font-weight: 600;
+}
+.fs-chip input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.fs-chip input:disabled + span { opacity: .5; cursor: not-allowed; }
+.fs-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--c-muted); }
+.fs-dot.is-doing { background: var(--c-info); }
+.fs-dot.is-blocked { background: var(--c-late); }
+.fs-dot.is-done { background: var(--c-done); }
+
+/* 保存栏：表单内直接子级 set-actions 自动吸底；主按钮永远在最右 */
+.set-form > .set-actions {
+  position: sticky; bottom: 12px; z-index: 20;
+  display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px;
+  margin-top: 2px; padding: 8px 10px 8px 16px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 16px 36px -28px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .04);
+}
+.set-form > .set-actions > .btn { order: 1; height: 36px; padding: 0 16px; font-size: 12.5px; }
+.set-form > .set-actions > .btn-primary { order: 2; }
+.set-form > .set-actions > :not(.btn) { order: 1; }
+.set-form > .set-actions > span,
+.set-form > .set-actions > p { margin-right: auto; }
+.set-form > .set-actions > .state-error { flex-basis: 100%; }
+.set-form > .set-actions > .tiny.dim { font-size: 11px; color: var(--text-3); }
+
+@media (max-width: 720px) {
+  .set-form .set-grid { grid-template-columns: minmax(0, 1fr); }
+  .fs-span2 { grid-column: auto; }
+  .set-form > .set-actions { bottom: 8px; padding: 8px 10px; }
+  .set-form > .set-actions > span,
+  .set-form > .set-actions > p { flex-basis: 100%; margin-right: 0; }
 }

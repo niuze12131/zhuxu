@@ -57,7 +57,7 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
   const canDelete = Boolean(membership && can(membership.role, "wp.delete", { isAdmin: user?.isAdmin }));
 
   return (
-    <div>
+    <div className="form-shell">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title" style={{ fontSize: 18 }}>
@@ -74,13 +74,14 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
             负责人 {wp.assignee?.user.name ?? "未指派"}
             <span className="dim">·</span>
             <span className={`badge ${wp.status.code === "done" ? "badge-green" : wp.status.code === "blocked" ? "badge-red" : "badge-blue"}`}>{wp.status.name}</span>
+            <span className="dim">·</span>
+            更新于 {fmtDT(wp.updatedAt)}
           </div>
         </div>
         <div className="page-actions">
           {editable && !wp.code.startsWith("R-") && !wp.code.startsWith("I-") ? (
             <Link className="btn btn-primary btn-sm" href={`/work-packages/new?parent=${wp.id}`}>{wp.type.code === "phase" ? "在此阶段下新建任务" : "新建子工作包"}</Link>
           ) : null}
-          <span className="badge badge-outline">更新于 {fmtDT(wp.updatedAt)}</span>
           {collab ? <WatchButton wpId={wp.id} watching={collab.watching} /> : null}
           {canDelete ? <DeleteWp wpId={wp.id} code={wp.code} childCount={children.length} /> : null}
         </div>
@@ -88,12 +89,8 @@ export default async function WorkPackageDetail({ params }: { params: Promise<{ 
 
       <div className="stack">
           <div className="card">
-            <div className="card-head">
-              <div className="card-title">基础信息</div>
-              <div className="right"><span className="tiny dim">更新于 {fmtDT(wp.updatedAt)}</span></div>
-            </div>
             <div className="card-body">
-              <div className="kv-row tiny dim" style={{ marginBottom: 12 }}>
+              <div className="kv-row tiny dim" style={{ marginBottom: 14 }}>
                 <span className="mono">{wp.code}</span>
                 <span>·</span>
                 <span>{wp.type.name}</span>

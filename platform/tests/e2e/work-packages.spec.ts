@@ -29,7 +29,7 @@ test.describe("工作包", () => {
   test("详情页可用乐观锁保存完成度", async ({ page }) => {
     await login(page);
     await page.goto("/work-packages/2");
-    await page.selectOption('select[name="status"]', "in_progress");
+    await page.locator('input[name="status"][value="in_progress"]').check();
     await page.fill('input[name="progress"]', "55");
     await page.click('button[type="submit"]:has-text("保存")');
     await expect(page.getByText("已保存")).toBeVisible();
@@ -52,7 +52,7 @@ test.describe("工作包", () => {
     await expect(b.locator('input[name="progress"]')).toBeVisible();
     await b.waitForTimeout(700);
     // 先设为进行中：避免命中「已完成必须 100%」的校验
-    await b.selectOption('select[name="status"]', "in_progress");
+    await b.locator('input[name="status"][value="in_progress"]').check();
     await b.fill('input[name="progress"]', "72");
     await b.click('button[type="submit"]:has-text("保存")');
     await b.waitForTimeout(1200);
@@ -64,7 +64,7 @@ test.describe("工作包", () => {
 
     // A 页用旧版本号提交 → 冲突
     await page.bringToFront();
-    await page.selectOption('select[name="status"]', "in_progress");
+    await page.locator('input[name="status"][value="in_progress"]').check();
     await page.fill('input[name="progress"]', "66");
     await page.click('button[type="submit"]:has-text("保存")');
     await expect(page.locator(".state-error")).toContainText("已被他人修改");

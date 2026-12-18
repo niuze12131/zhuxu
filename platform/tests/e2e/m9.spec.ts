@@ -60,7 +60,7 @@ test.describe("详情浮层", () => {
     await login(page);
     await page.goto("/work-packages/new");
     await page.fill('input[name="subject"]', "E2E 浮层备注全部");
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
     const id = Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
 

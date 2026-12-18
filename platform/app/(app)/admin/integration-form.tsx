@@ -28,7 +28,7 @@ export function IntegrationForm({ cfg }: { cfg: IntegrationView }) {
         </div>
       </div>
       <div className="card-body">
-        <form action={action} style={{ display: "grid", gap: 10 }}>
+        <form action={action} className="set-form">
           <label className="field">
             <span className="field-label">通道类型</span>
             <select className="select" name="channel" value={channel} onChange={(e) => { const next = e.target.value as typeof channel; setChannel(next); setEnabled(next !== "simulated"); }}>
@@ -86,9 +86,10 @@ export function IntegrationForm({ cfg }: { cfg: IntegrationView }) {
             </div>
           ) : null}
 
-          <div className="row" style={{ display: "flex", gap: 8 }}>
-            <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "保存中…" : "保存配置"}</button>
-            <button className="btn btn-ghost btn-sm" type="button" onClick={runTest} disabled={testing}>{testing ? "测试中…" : "发送测试消息"}</button>
+          <div className="set-actions">
+            <span className="tiny dim">密钥只回显「已配置」，不会返明文。</span>
+            <button className="btn btn-ghost" type="button" onClick={runTest} disabled={testing}>{testing ? "测试中…" : "发送测试消息"}</button>
+            <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "保存中…" : "保存配置"}</button>
           </div>
 
           {state.error ? <div className="state-error"><span>{state.error}</span></div> : null}

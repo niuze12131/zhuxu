@@ -16,7 +16,7 @@ export default async function NewRiskPage() {
   if (!m || !can(m.role, "risk.manage", { isAdmin: user.isAdmin })) redirect("/risks?denied=create");
 
   return (
-    <div>
+    <div className="form-shell">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title"><Link href="/risks" style={{ color: "var(--text-3)", fontSize: 12, marginRight: 8 }}>← 风险登记</Link>登记风险</h1>

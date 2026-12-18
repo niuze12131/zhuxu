@@ -53,7 +53,7 @@ test.describe("工作包附件 / 工时 / 父级", () => {
     const createWp = async (subject: string, parentId?: number) => {
       await page.goto(parentId ? `/work-packages/new?parent=${parentId}` : "/work-packages/new");
       await page.fill('input[name="subject"]', subject);
-      await page.getByRole("button", { name: "创建", exact: true }).click();
+      await page.getByRole("button", { name: "创建工作包", exact: true }).click();
       await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
       return Number(page.url().match(/work-packages\/(\d+)/)?.[1]);
     };
@@ -83,14 +83,14 @@ test.describe("工作包附件 / 工时 / 父级", () => {
     await expect(page.locator('select[name="parentId"]')).toHaveValue(String(parentB));
 
     // 类型也可以改：任务 → 里程碑
-    await page.locator('select[name="typeCode"]').selectOption("milestone");
+    await page.locator('input[name="typeCode"][value="milestone"]').check();
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page.locator(".flash-toast")).toContainText("已保存", { timeout: 8_000 });
     // 类型同理：不刷新也应保持里程碑
-    await expect(page.locator('select[name="typeCode"]')).toHaveValue("milestone");
+    await expect(page.locator('input[name="typeCode"][value="milestone"]')).toBeChecked();
     await page.reload();
     await expect(page.locator(".page-sub").first()).toContainText("里程碑");
-    await expect(page.locator('select[name="typeCode"]')).toHaveValue("milestone");
+    await expect(page.locator('input[name="typeCode"][value="milestone"]')).toBeChecked();
 
     // 移回顶层
     await page.locator('select[name="parentId"]').selectOption("0");

@@ -21,7 +21,7 @@ test.describe("工作台与到期提醒一致", () => {
     await page.fill('input[name="subject"]', "E2E 提醒任务");
     await page.fill('input[name="startDate"]', cnDate(0));
     await page.fill('input[name="dueDate"]', cnDate(4));
-    await page.getByRole("button", { name: "创建", exact: true }).click();
+    await page.getByRole("button", { name: "创建工作包", exact: true }).click();
     await page.waitForURL(/\/work-packages\/\d+/, { timeout: 10_000 });
 
     // 再建一个空项目，把「当前项目」切走：提醒仍应显示上一个项目的条目

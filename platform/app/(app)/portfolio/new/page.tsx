@@ -23,7 +23,7 @@ export default async function NewProjectPage() {
   const plusDays = (n: number) => plusDaysCN(n);
 
   return (
-    <div>
+    <div className="form-shell">
       <div className="page-head">
         <div className="titles">
           <h1 className="page-title">
@@ -35,7 +35,6 @@ export default async function NewProjectPage() {
       </div>
 
       <div className="card form-page">
-        <div className="card-head"><div className="card-title">基本信息</div></div>
         <div className="card-body">
           <CreateProjectForm
             users={users}
