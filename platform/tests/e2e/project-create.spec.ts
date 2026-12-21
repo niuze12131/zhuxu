@@ -18,7 +18,7 @@ test.describe("新建项目", () => {
       await page.waitForURL(/\/portfolio\?created=\d+/, { timeout: 10_000 });
       await expect(page.locator(".nav-group").filter({ hasText: "当前项目" }).locator(".switch-name")).toContainText(name);
       await page.goto("/portfolio");
-      const code = await page.locator("tbody tr").filter({ hasText: name }).locator("td").first().innerText();
+      const code = await page.locator("tbody tr").filter({ hasText: name }).locator(".pf-project-sub .mono").innerText();
       return code.trim();
     };
 
@@ -50,7 +50,7 @@ test.describe("新建项目", () => {
 
     await page.goto("/portfolio");
     const row = page.locator("tbody tr").filter({ hasText: "伪造编号测试项目" });
-    const code = (await row.locator("td").first().innerText()).trim();
+    const code = (await row.locator(".pf-project-sub .mono").innerText()).trim();
     expect(code).toMatch(/^PRJ-\d{4}-\d{3}$/);
     expect(code).not.toBe("PRJ-1999-001");
   });
