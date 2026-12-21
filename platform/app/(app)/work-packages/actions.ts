@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { syncAncestors, syncParentChain } from "@/lib/domain/wp-hierarchy";
+import { notifyWorkPackage } from "@/lib/notify/work-packages";
 
 export type ViewState = { ok?: boolean; error?: string };
 
@@ -63,7 +64,7 @@ export async function bulkSetStatus(_prev: BulkState, formData: FormData): Promi
 
   const rows = await prisma.workPackage.findMany({
     where: { id: { in: ids }, deletedAt: null },
-    select: { id: true, projectId: true, statusId: true, progress: true, code: true },
+    select: { id: true, projectId: true, statusId: true, progress: true, code: true, subject: true, status: { select: { name: true } } },
   });
   if (!rows.length) return { error: "没有可更新的工作包" };
 
@@ -96,6 +97,20 @@ export async function bulkSetStatus(_prev: BulkState, formData: FormData): Promi
       await syncParentChain(tx, r.id, user.id);
     }
   });
+
+  for (const r of rows) {
+    const nextProgress = statusCode === "done" ? 100 : statusCode === "not_started" ? 0 : r.progress;
+    if (r.statusId === status.id && nextProgress === r.progress) continue;
+    const parts = [`状态：${r.status.name} → ${status.name}`];
+    if (nextProgress !== r.progress) parts.push(`进度：${r.progress}% → ${nextProgress}%`);
+    await notifyWorkPackage({
+      wpId: r.id,
+      actorId: user.id,
+      kind: "status",
+      title: `工作包更新：${r.code} ${r.subject}`,
+      body: parts.join("\n"),
+    });
+  }
 
   revalidatePath("/work-packages");
   return { ok: true, undo: { ids: rows.map((r) => r.id), prev } };

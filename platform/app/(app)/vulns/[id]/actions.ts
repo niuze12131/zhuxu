@@ -48,6 +48,7 @@ export async function closeVuln(_prev: CloseState, formData: FormData): Promise<
     title: `漏洞已关闭：${vuln.code}`,
     body: `${vuln.title}\n复测结论：${retestResult}`,
     link: `/vulns/${id}`,
+    excludeUserId: user.id,
   });
 
   revalidatePath(`/vulns/${id}`);

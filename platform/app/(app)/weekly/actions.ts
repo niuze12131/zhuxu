@@ -62,6 +62,7 @@ export async function sendWeekly(projectId: number): Promise<{ ok?: boolean; err
       title: `周报：${title}`,
       body: body.slice(0, 400),
       link: `/docs/${doc.id}`,
+      excludeUserId: user.id,
     });
   }
 

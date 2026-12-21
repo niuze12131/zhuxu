@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { setFlash } from "@/lib/flash";
+import { fmtMD } from "@/lib/format";
+import { notifyWorkPackage } from "@/lib/notify/work-packages";
 
 export type RiskEditState = { ok?: boolean; error?: string };
 
@@ -31,7 +33,7 @@ export async function updateRisk(_prev: RiskEditState, formData: FormData): Prom
 
   const risk = await prisma.riskDetail.findUnique({
     where: { id: d.riskId },
-    select: { wpId: true, category: true, status: true, wp: { select: { projectId: true, subject: true, code: true } } },
+    select: { wpId: true, category: true, status: true, wp: { select: { id: true, projectId: true, subject: true, code: true, dueDate: true } } },
   });
   if (!risk) return { error: "风险记录不存在" };
 
@@ -64,6 +66,22 @@ export async function updateRisk(_prev: RiskEditState, formData: FormData): Prom
     }),
     prisma.auditLog.create({ data: { actorId: user.id, action: "update_risk", targetType: "risk", targetId: d.riskId, detail: d.subject } }),
   ]);
+
+  // 风险编辑会同步改工作包标题/截止日期；有实际变化时通知关注者与负责人
+  const changes: string[] = [];
+  if (d.subject !== risk.wp.subject) changes.push(`标题：${risk.wp.subject} → ${d.subject}`);
+  if (due && (risk.wp.dueDate?.getTime() ?? null) !== due.getTime()) {
+    changes.push(`截止日期：${fmtMD(risk.wp.dueDate)} → ${fmtMD(due)}`);
+  }
+  if (changes.length) {
+    await notifyWorkPackage({
+      wpId: risk.wp.id,
+      actorId: user.id,
+      kind: "status",
+      title: `工作包更新：${risk.wp.code} ${d.subject}`,
+      body: changes.join("\n"),
+    });
+  }
 
   await setFlash("ok", "风险已更新");
   revalidatePath(`/risks/${d.riskId}`);

@@ -77,7 +77,7 @@ services:
     volumes:
       - ./platform/data:/app/data
 
-  # 周报定时生成（每分钟检查一次组织配置，东八区）
+  # 定时任务：周报生成 + 到期摘要（每分钟检查一次，东八区；到期摘要 08:00 后每天每人一条）
   scheduler:
     image: ${APP_IMAGE:-zhuxu-platform:latest}
     pull_policy: missing

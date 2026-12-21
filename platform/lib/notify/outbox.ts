@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 
-type NotifyKind = "assign" | "due" | "comment" | "status" | "weekly";
+export type NotifyKind = "assign" | "due" | "comment" | "status" | "weekly";
 
 /** 站内必发；按 UserPreference.notify 的 15 键决定是否进发件箱（email / im） */
 export async function enqueueNotify(opts: {
@@ -10,8 +10,10 @@ export async function enqueueNotify(opts: {
   title: string;
   body: string;
   link?: string;
+  /** 操作者本人默认不接收自己触发的通知 */
+  excludeUserId?: number;
 }) {
-  const uniq = [...new Set(opts.recipients)].filter((id) => Number.isFinite(id));
+  const uniq = [...new Set(opts.recipients)].filter((id) => Number.isFinite(id) && id !== opts.excludeUserId);
   if (!uniq.length) return { notified: 0, queued: 0 };
 
   const [prefs, users] = await Promise.all([

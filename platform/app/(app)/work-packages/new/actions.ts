@@ -8,6 +8,7 @@ import { can } from "@/lib/domain/permissions";
 import { formatWpCode, maxWpSeq, wpCreateSchema } from "@/lib/domain/work-package";
 import { syncAncestors } from "@/lib/domain/wp-hierarchy";
 import { currentProject } from "@/lib/data/work-packages";
+import { notifyWorkPackage } from "@/lib/notify/work-packages";
 
 export type CreateWpState = { error?: string };
 
@@ -97,5 +98,15 @@ export async function createWorkPackage(_prev: CreateWpState, formData: FormData
   }
 
   if (!created) return { error: "编号分配失败，请重试" };
+
+  // 指派通知：新负责人收到；创建人如果是负责人则自动排除
+  await notifyWorkPackage({
+    wpId: created.id,
+    actorId: user.id,
+    kind: "assign",
+    title: `工作包指派：${created.code} ${d.subject}`,
+    body: `项目：${project.name}\n创建人：${user.name}`,
+  });
+
   redirect(`/work-packages/${created.id}?created=1`);
 }

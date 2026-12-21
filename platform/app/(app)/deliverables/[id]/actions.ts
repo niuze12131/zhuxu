@@ -84,6 +84,7 @@ export async function acceptDeliverable(_prev: ActionState, formData: FormData):
     title: `交付物验收结果：${result === "pass" ? "通过" : result === "conditional" ? "有条件通过" : "不通过"}`,
     body: `${d.title}${issues ? "\n遗留问题：" + issues : ""}`,
     link: `/deliverables/${id}`,
+    excludeUserId: user.id,
   });
 
   revalidatePath(`/deliverables/${id}`);

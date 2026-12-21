@@ -8,6 +8,8 @@ import { can } from "@/lib/domain/permissions";
 import { setFlash } from "@/lib/flash";
 import { syncAncestors, syncParentChain } from "@/lib/domain/wp-hierarchy";
 import { getParentCandidates } from "@/lib/data/work-packages";
+import { fmtMD } from "@/lib/format";
+import { mentionedUserIds, notifyWorkPackage } from "@/lib/notify/work-packages";
 import { MAX_SIZE, asFile, isAllowedType, removeStored, saveFile } from "@/lib/storage";
 
 export type UpdateState = { ok?: boolean; error?: string; conflict?: boolean };
@@ -40,7 +42,13 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
 
   const wp = await prisma.workPackage.findUnique({
     where: { id: d.id },
-    select: { projectId: true, assigneeId: true, code: true, parentId: true, typeId: true, type: { select: { code: true } } },
+    select: {
+      projectId: true, assigneeId: true, code: true, subject: true, parentId: true, typeId: true,
+      statusId: true, progress: true, startDate: true, dueDate: true,
+      status: { select: { name: true } },
+      assignee: { select: { userId: true, user: { select: { name: true } } } },
+      type: { select: { code: true } },
+    },
   });
   if (!wp || !wp.code.startsWith("WP-")) return { error: "工作包不存在" };
 
@@ -116,6 +124,46 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     completedAt: effectiveStatus === "done" ? new Date() : null,
   };
 
+  const oldWp = wp;
+  const actor = user;
+
+  async function notifyChanges() {
+    const final = await prisma.workPackage.findUnique({
+      where: { id: d.id },
+      select: {
+        code: true, subject: true, statusId: true, progress: true, startDate: true, dueDate: true,
+        status: { select: { name: true } },
+        assignee: { select: { userId: true, user: { select: { name: true } } } },
+      },
+    });
+    if (!final) return;
+
+    const changes: string[] = [];
+    if (final.statusId !== oldWp.statusId) changes.push(`状态：${oldWp.status.name} → ${final.status.name}`);
+    if (final.progress !== oldWp.progress) changes.push(`进度：${oldWp.progress}% → ${final.progress}%`);
+    if ((final.startDate?.getTime() ?? null) !== (oldWp.startDate?.getTime() ?? null)) {
+      changes.push(`开始日期：${fmtMD(oldWp.startDate)} → ${fmtMD(final.startDate)}`);
+    }
+    if ((final.dueDate?.getTime() ?? null) !== (oldWp.dueDate?.getTime() ?? null)) {
+      changes.push(`截止日期：${fmtMD(oldWp.dueDate)} → ${fmtMD(final.dueDate)}`);
+    }
+    const assigneeChanged = (final.assignee?.userId ?? null) !== (oldWp.assignee?.userId ?? null);
+    if (assigneeChanged) {
+      changes.push(`负责人：${oldWp.assignee?.user.name ?? "未指派"} → ${final.assignee?.user.name ?? "未指派"}`);
+    }
+    if (changes.length === 0) return;
+
+    await notifyWorkPackage({
+      wpId: d.id,
+      actorId: actor.id,
+      kind: assigneeChanged ? "assign" : "status",
+      title: assigneeChanged
+        ? `工作包指派：${final.code} ${final.subject}`
+        : `工作包更新：${final.code} ${final.subject}`,
+      body: changes.join("\n"),
+    });
+  }
+
   const updated = await prisma.workPackage.updateMany({
     where: { id: d.id, updatedAt: new Date(d.baseVersionAt), deletedAt: null },
     data,
@@ -132,6 +180,7 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
         await syncParentChain(tx, d.id, user.id);
         if (nextParentId !== undefined) await syncParentChain(tx, wp.parentId ?? null, user.id);
       });
+      await notifyChanges();
       revalidatePath(`/work-packages/${d.id}`);
       await setFlash("ok", "已覆盖保存");
       return { ok: true };
@@ -159,6 +208,7 @@ export async function updateWorkPackage(_prev: UpdateState, formData: FormData):
     });
   });
 
+  await notifyChanges();
   revalidatePath(`/work-packages/${d.id}`);
   revalidatePath("/work-packages");
   await setFlash("ok", "工作包已保存");
@@ -289,7 +339,10 @@ export async function addWpNote(_prev: NoteState, formData: FormData): Promise<N
   const parsed = noteSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "参数不合法" };
 
-  const wp = await prisma.workPackage.findUnique({ where: { id: parsed.data.wpId }, select: { projectId: true, note: true } });
+  const wp = await prisma.workPackage.findUnique({
+    where: { id: parsed.data.wpId },
+    select: { projectId: true, note: true, code: true, subject: true },
+  });
   if (!wp) return { error: "工作包不存在" };
 
   const m = await projectRole(user.id, wp.projectId);
@@ -308,6 +361,18 @@ export async function addWpNote(_prev: NoteState, formData: FormData): Promise<N
   if (isFirst) {
     await prisma.workPackage.update({ where: { id: parsed.data.wpId }, data: { note: null } });
   }
+
+  // 评论通知：关注者 + 负责人 + 评论里 @ 到的项目成员；作者本人排除
+  const mentioned = await mentionedUserIds(wp.projectId, parsed.data.body);
+  const preview = stripNoteImages(parsed.data.body).replace(/\s+/g, " ").trim().slice(0, 300);
+  await notifyWorkPackage({
+    wpId: parsed.data.wpId,
+    actorId: user.id,
+    kind: "comment",
+    title: `${user.name} 评论了工作包：${wp.code} ${wp.subject}`,
+    body: preview || parsed.data.body.slice(0, 300),
+    extraUserIds: mentioned,
+  });
 
   revalidatePath(`/work-packages/${parsed.data.wpId}`);
   return { ok: true };

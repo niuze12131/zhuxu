@@ -50,6 +50,7 @@ export async function decideReqbug(_prev: DecideState, formData: FormData): Prom
     title: `${rec.kind === "requirement" ? "需求" : "缺陷"}${decision === "released" ? "已上线" : decision === "rejected" ? "已拒绝" : decision === "closed" ? "已关闭" : "不予修复"}：${rec.code}`,
     body: `${rec.title}\n版本：${version}\n结论：${reason}`,
     link: `/reqbug/${id}`,
+    excludeUserId: user.id,
   });
 
   revalidatePath(`/reqbug/${id}`);

@@ -6,6 +6,8 @@ import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
 import { createBaseline } from "@/lib/domain/baseline";
 import { setFlash } from "@/lib/flash";
+import { fmtMD } from "@/lib/format";
+import { notifyWorkPackage } from "@/lib/notify/work-packages";
 
 export async function setBaseline(formData: FormData): Promise<void> {
   const user = await getSessionUser();
@@ -78,6 +80,14 @@ export async function shiftWorkPackageDates(
       },
     }),
   ]);
+
+  await notifyWorkPackage({
+    wpId: wp.id,
+    actorId: user.id,
+    kind: "status",
+    title: `工作包更新：${wp.code} ${wp.subject}`,
+    body: `开始日期：${fmtMD(wp.startDate)} → ${fmtMD(startDate)}\n截止日期：${fmtMD(wp.dueDate)} → ${fmtMD(dueDate)}`,
+  });
 
   revalidatePath("/gantt");
   revalidatePath("/work-packages");

@@ -243,12 +243,13 @@ Windows / macOS 的 Docker Desktop 对 bind mount 权限做了映射，一般不
 
 | 项 | 说明 |
 |---|---|
-| 入箱 | 业务动作（关闭漏洞/需求、验收）调用 `enqueueNotify`，按 `UserPreference.notify` 的 15 键决定是否进 `Outbox` |
+| 入箱 | 业务动作（工作包指派/变更/评论 @、关闭漏洞/需求、验收、周报、到期摘要）调用 `enqueueNotify`/发件箱逻辑，按 `UserPreference.notify` 的 15 键决定是否进 `Outbox`；站内通知始终写入 |
 | 投递 | `POST /api/outbox/dispatch`，管理员会话或 `OUTBOX_TOKEN` 头 |
 | 钉钉关键词 | 自定义关键词填 **筑序**（所有出站消息以「【筑序】」开头），或改用「加签 / IP 白名单」 |
 | 通道配置 | **平台设置 → 通知通道**：选「模拟 / Webhook / Resend」，填地址与密钥并勾选启用；密钥 AES-256-GCM 加密存 `IntegrationConfig`，页面只显示「已配置」 |
 | 通道 | 启用且配置完整时真实投递（Webhook POST / Resend API）；否则标记 `simulated`；失败记 `failed` + 原因 |
 | 自动投递 | `npm run worker`（常驻，每 60 秒一轮）；或 compose 的 `worker` 服务；手动补发 `OUTBOX_ONCE=1 node scripts/outbox-worker.mjs` |
+| 到期摘要 | compose 的 `scheduler` 服务（`scripts/weekly-cron.mjs`）每天 08:00 后按用户生成一条 `due` 摘要；同一用户同一自然日去重 |
 | 查看 | 平台设置 → 通知发件箱（最近 10 条 + 待投递数） |
 
 ## 6.6 会话与登录安全

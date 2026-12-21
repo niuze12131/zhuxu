@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { syncAncestors, syncParentChain } from "@/lib/domain/wp-hierarchy";
+import { notifyWorkPackage } from "@/lib/notify/work-packages";
 
 /** 拖拽改状态：目标列即目标状态 */
 export async function moveCard(id: number, statusCode: string): Promise<{ ok?: boolean; error?: string }> {
@@ -12,7 +13,7 @@ export async function moveCard(id: number, statusCode: string): Promise<{ ok?: b
 
   const wp = await prisma.workPackage.findUnique({
     where: { id },
-    select: { projectId: true, code: true, assigneeId: true, progress: true, status: { select: { code: true, name: true } } },
+    select: { projectId: true, code: true, subject: true, assigneeId: true, progress: true, status: { select: { code: true, name: true } } },
   });
   if (!wp || !wp.code.startsWith("WP-")) return { error: "工作包不存在" };
   if (wp.status.code === statusCode) return { ok: true };
@@ -40,6 +41,16 @@ export async function moveCard(id: number, statusCode: string): Promise<{ ok?: b
     });
     await syncAncestors(tx, id, user.id);
     await syncParentChain(tx, id, user.id);
+  });
+
+  const parts = [`状态：${wp.status.name} → ${next.name}`];
+  if (progress !== wp.progress) parts.push(`进度：${wp.progress}% → ${progress}%`);
+  await notifyWorkPackage({
+    wpId: id,
+    actorId: user.id,
+    kind: "status",
+    title: `工作包更新：${wp.code} ${wp.subject}`,
+    body: parts.join("\n"),
   });
 
   revalidatePath("/board");

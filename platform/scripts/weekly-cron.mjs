@@ -1,6 +1,8 @@
 /**
- * 周报定时生成：每分钟检查组织配置（东八区），命中则给所有未归档项目生成周报快照。
- * 幂等：同一项目同一周区间只生成一份；生成后写审计、活动，并给项目经理发站内通知。
+ * 定时任务（scheduler）：
+ *   1. 周报定时生成：每分钟检查组织配置（东八区），命中则给所有未归档项目生成周报快照。
+ *   2. 到期/逾期/即将到期站内通知：每天 08:00 后生成一次按用户汇总的摘要。
+ * 幂等：同一项目同一周区间只生成一份周报；同一用户同一自然日只生成一条到期摘要。
  * 用法：node scripts/weekly-cron.mjs（容器里由 docker-compose 的 scheduler 服务常驻）
  */
 import { PrismaClient } from "@prisma/client";
@@ -89,6 +91,147 @@ async function buildWeeklyReport(prisma, projectId, now = new Date()) {
   return { title, body };
 }
 
+/** 东八区当天 00:00 对应的 UTC 时间 */
+export function cnDayStart(now = new Date()) {
+  const cn = new Date(now.getTime() + 8 * 3600_000);
+  return new Date(Date.UTC(cn.getUTCFullYear(), cn.getUTCMonth(), cn.getUTCDate()) - 8 * 3600_000);
+}
+
+/** 到期分桶：overdue（已逾期）/ today（今天）/ soon（3 天内）/ null（更晚或已无效） */
+export function dueBucket(dueDate, now = new Date()) {
+  const start = cnDayStart(now).getTime();
+  const end = start + DAY;
+  const soonEnd = end + 3 * DAY;
+  const t = dueDate.getTime();
+  if (t < start) return "overdue";
+  if (t < end) return "today";
+  if (t < soonEnd) return "soon";
+  return null;
+}
+
+/** 把同一用户的到期事项合成一条摘要；items 至少包含 code/subject/dueDate/projectName。 */
+export function buildDueDigest(items, now = new Date()) {
+  const start = cnDayStart(now).getTime();
+  const buckets = { overdue: [], today: [], soon: [] };
+  for (const item of items) {
+    const bucket = item.bucket ?? dueBucket(item.dueDate, now);
+    if (bucket) buckets[bucket].push({ ...item, bucket });
+  }
+  const ordered = [...buckets.overdue, ...buckets.today, ...buckets.soon];
+  if (!ordered.length) return null;
+  const parts = [];
+  if (buckets.overdue.length) parts.push(`${buckets.overdue.length} 项已逾期`);
+  if (buckets.today.length) parts.push(`${buckets.today.length} 项今天到期`);
+  if (buckets.soon.length) parts.push(`${buckets.soon.length} 项 3 天内到期`);
+  const title = `到期提醒：${parts.join(" · ")}`;
+  const lines = ordered.slice(0, 8).map((item) => {
+    const label = item.bucket === "overdue"
+      ? `已逾期 ${Math.max(1, Math.ceil((start - item.dueDate.getTime()) / DAY))} 天`
+      : item.bucket === "today" ? "今天到期" : `${fmt(item.dueDate)} 到期`;
+    return `${item.code} ${item.subject}（${item.projectName} · ${label}）`;
+  });
+  if (ordered.length > lines.length) lines.push(`……另有 ${ordered.length - lines.length} 项，请到到期提醒查看`);
+  return { title, body: lines.join("\n").slice(0, 500) };
+}
+
+/**
+ * 生成到期摘要：每天 08:00（东八区）后运行；每个用户每天最多一条 kind=due 的站内通知。
+ * 收件人 = 工作包负责人 + 关注者（仅当前项目成员，未停用）；并尊重 due.email / due.im 偏好进发件箱。
+ */
+export async function runDueNotifications(prisma, now = new Date()) {
+  const cn = new Date(now.getTime() + 8 * 3600_000);
+  if (cn.getUTCHours() < 8) return 0;
+
+  const todayStart = cnDayStart(now);
+  const todayEnd = new Date(todayStart.getTime() + DAY);
+  const soonEnd = new Date(todayEnd.getTime() + 3 * DAY);
+
+  const wps = await prisma.workPackage.findMany({
+    where: {
+      deletedAt: null,
+      code: { startsWith: "WP-" },
+      dueDate: { not: null, lt: soonEnd },
+      status: { code: { not: "done" } },
+      project: { archivedAt: null },
+    },
+    orderBy: { dueDate: "asc" },
+    select: {
+      code: true, subject: true, dueDate: true, projectId: true,
+      project: { select: { name: true } },
+      assignee: { select: { userId: true } },
+      watchers: { select: { userId: true } },
+    },
+  });
+  if (!wps.length) return 0;
+
+  const projectIds = [...new Set(wps.map((w) => w.projectId))];
+  const members = await prisma.projectMember.findMany({
+    where: { projectId: { in: projectIds } },
+    select: { projectId: true, userId: true, user: { select: { disabledAt: true } } },
+  });
+  const allowed = new Set(
+    members.filter((m) => !m.user.disabledAt).map((m) => `${m.projectId}:${m.userId}`)
+  );
+
+  const byUser = new Map();
+  for (const wp of wps) {
+    if (!wp.dueDate) continue;
+    const bucket = dueBucket(wp.dueDate, now);
+    if (!bucket) continue;
+    const recipients = new Set();
+    if (wp.assignee) recipients.add(wp.assignee.userId);
+    for (const w of wp.watchers) recipients.add(w.userId);
+    for (const userId of recipients) {
+      if (!allowed.has(`${wp.projectId}:${userId}`)) continue;
+      let list = byUser.get(userId);
+      if (!list) {
+        list = [];
+        byUser.set(userId, list);
+      }
+      list.push({ code: wp.code, subject: wp.subject, dueDate: wp.dueDate, projectName: wp.project.name, bucket });
+    }
+  }
+  if (!byUser.size) return 0;
+
+  const userIds = [...byUser.keys()];
+  const existing = await prisma.notification.findMany({
+    where: { userId: { in: userIds }, kind: "due", createdAt: { gte: todayStart } },
+    select: { userId: true },
+  });
+  const already = new Set(existing.map((n) => n.userId));
+  const targets = [...byUser.entries()].filter(([userId]) => !already.has(userId));
+  if (!targets.length) return 0;
+
+  const targetIds = targets.map(([userId]) => userId);
+  const [prefs, users] = await Promise.all([
+    prisma.userPreference.findMany({ where: { userId: { in: targetIds } }, select: { userId: true, notify: true } }),
+    prisma.user.findMany({ where: { id: { in: targetIds } }, select: { id: true, email: true, name: true } }),
+  ]);
+  const prefMap = new Map(prefs.map((p) => [p.userId, (p.notify ?? {})]));
+  const userMap = new Map(users.map((u) => [u.id, u]));
+
+  const notifications = [];
+  const outbox = [];
+  for (const [userId, items] of targets) {
+    const digest = buildDueDigest(items, now);
+    if (!digest) continue;
+    notifications.push({ userId, kind: "due", title: digest.title, body: digest.body, link: "/reminders" });
+    const pref = prefMap.get(userId) ?? {};
+    const user = userMap.get(userId);
+    if (user) {
+      if (pref["due.email"]) outbox.push({ channel: "email", to: user.email, subject: digest.title, body: digest.body });
+      if (pref["due.im"]) outbox.push({ channel: "im", to: user.name, subject: digest.title, body: digest.body });
+    }
+  }
+  if (!notifications.length) return 0;
+
+  await prisma.$transaction([
+    prisma.notification.createMany({ data: notifications }),
+    ...(outbox.length ? [prisma.outbox.createMany({ data: outbox })] : []),
+  ]);
+  return notifications.length;
+}
+
 async function tick(prisma, now = new Date()) {
   const org = await prisma.organization.findUnique({ where: { id: 1 } });
   if (!org) return 0;
@@ -129,7 +272,9 @@ async function tick(prisma, now = new Date()) {
 
 async function runOnce(now = new Date(), prismaClient = new PrismaClient()) {
   try {
-    return await tick(prismaClient, now);
+    const weekly = await tick(prismaClient, now);
+    const due = await runDueNotifications(prismaClient, now);
+    return { weekly, due };
   } finally {
     await prismaClient.$disconnect();
   }
@@ -147,6 +292,7 @@ if (isMain) {
     if (key !== lastKey) {
       lastKey = key;
       await tick(prisma, now).catch((e) => console.error("[weekly-cron]", e));
+      await runDueNotifications(prisma, now).catch((e) => console.error("[due-cron]", e));
     }
   };
   await loop();
