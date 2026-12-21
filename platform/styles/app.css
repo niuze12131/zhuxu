@@ -3636,3 +3636,77 @@ textarea.input { resize: vertical; height: auto; min-height: 76px; padding: 8px 
   .auth3-brand { padding: 20px 22px 18px; }
   .auth3-panel { padding: 22px 22px 22px; }
 }
+
+/* ---------- 项目总览（2026-12） ---------- */
+.pf-sheet { overflow: hidden; }
+.pf-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line-2);
+}
+.pf-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 15px 18px 14px;
+  border-left: 1px solid var(--line-2);
+}
+.pf-stat:first-child { border-left: 0; }
+.pf-stat span { font-size: 11px; color: var(--text-3); letter-spacing: .02em; }
+.pf-stat b { font-size: 24px; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.pf-table { min-width: 1000px; }
+.pf-table thead th {
+  background: transparent;
+  color: var(--text-3);
+  font-size: 10.5px;
+  letter-spacing: .04em;
+  font-weight: 600;
+}
+.pf-table tbody td { padding-top: 12px; padding-bottom: 12px; vertical-align: middle; }
+.pf-project-sub {
+  display: flex; align-items: center; gap: 5px;
+  margin-top: 3px; font-size: 10.5px; color: var(--text-3);
+}
+.pf-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.pf-work { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.pf-work-num { font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.pf-work-num b { color: var(--text); font-weight: 650; }
+.pf-work-bar { display: block; height: 4px; border-radius: 4px; background: var(--canvas-2); overflow: hidden; }
+.pf-work-bar i { display: block; height: 100%; border-radius: 4px; background: var(--brand); }
+.pf-issues { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pf-issues b { color: var(--text-2); font-weight: 600; }
+.pf-issues .is-open b { color: var(--text); }
+.pf-arch-table { min-width: 720px; }
+@media (max-width: 800px) {
+  .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-stat:nth-child(3) { border-left: 0; }
+  .pf-stat:nth-child(n + 3) { border-top: 1px solid var(--line-2); }
+}
+
+.pf-sheet table.pf-table thead th { background: transparent; }
+
+/* ---------- 工作台：KPI 摘要栏（2026-12） ---------- */
+.dash-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.dash-kpi { padding: 15px 18px 14px; border-left: 1px solid var(--line-2); min-width: 0; }
+.dash-kpi:first-child { border-left: 0; }
+.dash-kpi .kpi-label { font-size: 11px; }
+.dash-kpi .kpi-value { margin-top: 5px; }
+.dash-kpi .kpi-value b { font-size: 28px; }
+@media (max-width: 1100px) {
+  .dash-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dash-kpi:nth-child(4) { border-left: 0; }
+  .dash-kpi:nth-child(n + 4) { border-top: 1px solid var(--line-2); }
+}
+@media (max-width: 760px) {
+  .dash-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-kpi:nth-child(odd) { border-left: 0; }
+  .dash-kpi:nth-child(n + 3) { border-top: 1px solid var(--line-2); }
+  .dash-kpi:nth-child(4) { border-left: 1px solid var(--line-2); }
+}

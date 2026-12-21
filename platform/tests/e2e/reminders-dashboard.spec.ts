@@ -33,6 +33,7 @@ test.describe("工作台与到期提醒一致", () => {
 
     // 工作台：趋势图 + 日历 + 我的待办，不再铺到期明细
     await page.goto("/dashboard");
+    await expect(page.locator(".dash-summary")).toBeVisible();
     await expect(page.locator(".trend-svg")).toBeVisible();
     await expect(page.locator(".cal-grid")).toHaveCount(2);
     await expect(page.locator(".donut-wrap")).toBeVisible();

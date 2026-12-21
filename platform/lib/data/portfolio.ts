@@ -13,13 +13,15 @@ export async function portfolio(projectIds?: number[]) {
     },
   });
 
-  const [wps, risks, vulns] = await Promise.all([
+  const [wps, doneWps, risks, vulns] = await Promise.all([
     prisma.workPackage.groupBy({ by: ["projectId"], where: { deletedAt: null, code: { startsWith: "WP-" }, ...(inScope ? { projectId: { in: inScope } } : {}) }, _count: { _all: true } }),
+    prisma.workPackage.groupBy({ by: ["projectId"], where: { deletedAt: null, code: { startsWith: "WP-" }, status: { code: "done" }, ...(inScope ? { projectId: { in: inScope } } : {}) }, _count: { _all: true } }),
     prisma.riskDetail.findMany({ where: { wp: { deletedAt: null, ...(inScope ? { projectId: { in: inScope } } : {}) } }, select: { wp: { select: { projectId: true } }, status: true } }),
     prisma.vulnRecord.findMany({ where: { deletedAt: null, ...(inScope ? { projectId: { in: inScope } } : {}) }, select: { projectId: true, status: true } }),
   ]);
 
   const wpCount = new Map(wps.map((w) => [w.projectId, w._count._all]));
+  const doneCount = new Map(doneWps.map((w) => [w.projectId, w._count._all]));
   const riskOpen = new Map<number, number>();
   for (const r of risks) {
     if (["closed", "mitigated"].includes(r.status)) continue;
@@ -42,6 +44,7 @@ export async function portfolio(projectIds?: number[]) {
       ...p,
       manager: managerName.get(p.managerId) ?? "—",
       wps: wpCount.get(p.id) ?? 0,
+      done: doneCount.get(p.id) ?? 0,
       risks: riskOpen.get(p.id) ?? 0,
       vulns: vulnOpen.get(p.id) ?? 0,
       warranty,

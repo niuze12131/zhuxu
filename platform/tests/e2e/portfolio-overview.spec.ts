@@ -7,6 +7,8 @@ test.describe("项目总览", () => {
     await page.goto("/portfolio");
     // 其它用例会新建项目，这里只校验计数存在且不少于种子的 8 个
     await expect(page.locator(".page-title")).toContainText(/\d+ 个项目/);
+    await expect(page.locator(".pf-stats")).toBeVisible();
+    await expect(page.locator(".pf-table")).toBeVisible();
     const projectCount = Number((await page.locator(".page-title").innerText()).match(/(\d+) 个项目/)?.[1] ?? 0);
     expect(projectCount).toBeGreaterThanOrEqual(8);
     // 行数应与标题里的项目数一致（其它用例可能新增项目）

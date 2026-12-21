@@ -127,9 +127,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
 
 
-      <div className="kpi-grid-5 mb-3">
+      <div className="dash-summary mb-3">
         {kpis.map((k) => (
-          <div key={k.label} className="card kpi">
+          <div key={k.label} className="dash-kpi">
             <div className="kpi-label">{k.label}</div>
             <div className="kpi-value">
               <b style={k.tone === "red" ? { color: "var(--red)" } : k.tone === "amber" ? { color: "var(--amber)" } : undefined}>{k.value}</b>
