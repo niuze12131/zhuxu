@@ -3,6 +3,7 @@ import "./globals.css";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { normalizeLook, readLookCookie, DEFAULT_LOOK } from "@/lib/theme";
+import { NoelSnow } from "@/components/noel-snow";
 
 export const metadata: Metadata = {
   title: "筑序 · 项目管理",
@@ -34,7 +35,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="zh-CN" data-skin={skin} data-pxtheme={skin === "pixel" ? pxtheme : undefined}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {skin === "noel" ? <NoelSnow /> : null}
+      </body>
     </html>
   );
 }

@@ -55,37 +55,58 @@ test.describe("账号设置", () => {
     const motion = await page.evaluate(() => {
       const topbar = document.querySelector(".topbar");
       const treeLight = document.querySelector(".noel-tree-light");
+      const flake = document.querySelector(".noel-snow-flake");
+      const inner = flake?.firstElementChild;
+      const flakes = Array.from(document.querySelectorAll<HTMLElement>(".noel-snow-flake"));
       return {
-        snow: getComputedStyle(document.body).animationName,
+        snow: flake ? getComputedStyle(flake).animationName : "",
+        sway: inner ? getComputedStyle(inner).animationName : "",
         lights: topbar ? getComputedStyle(topbar, "::after").animationName : "",
         tree: treeLight ? getComputedStyle(treeLight).animationName : "",
+        count: flakes.length,
+        sizes: flakes.map((el) => parseFloat(getComputedStyle(el).width)),
+        durations: flakes.map((el) => parseFloat(getComputedStyle(el).animationDuration)),
+        drifts: flakes.map((el) => parseFloat(el.style.getPropertyValue("--dx"))),
       };
     });
-    expect(motion.snow).toContain("noel-snow");
+    expect(motion.snow).toContain("noel-particle-fall");
+    expect(motion.sway).toContain("noel-particle-sway");
     expect(motion.lights).toContain("noel-twinkle");
     expect(motion.tree).toContain("noel-bulb");
+    expect(motion.count).toBe(84);
+    expect(new Set(motion.sizes).size).toBeGreaterThan(3);
+    expect(new Set(motion.durations).size).toBeGreaterThan(3);
+    expect(motion.drifts.some((v) => v < 0)).toBe(true);
+    expect(motion.drifts.some((v) => v > 0)).toBe(true);
+
+    // 冬青装饰已移除（侧栏页脚）
+    const holly = await page.evaluate(() => getComputedStyle(document.querySelector(".sidebar-foot")!, "::after").content);
+    expect(holly).toBe("none");
 
     // 减少动态偏好下全部关闭
     await page.emulateMedia({ reducedMotion: "reduce" });
     const reduced = await page.evaluate(() => {
       const topbar = document.querySelector(".topbar");
       const treeLight = document.querySelector(".noel-tree-light");
+      const snow = document.querySelector(".noel-snow");
       return {
-        snow: getComputedStyle(document.body).animationName,
+        snowDisplay: snow ? getComputedStyle(snow).display : "",
         lights: topbar ? getComputedStyle(topbar, "::after").animationName : "",
         tree: treeLight ? getComputedStyle(treeLight).animationName : "",
       };
     });
-    expect(reduced.snow).toBe("none");
+    expect(reduced.snowDisplay).toBe("none");
     expect(reduced.lights).toBe("none");
     expect(reduced.tree).toBe("none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
 
-    // 退出后登录页沿用 noel，并显示圣诞树
+    // 退出后登录页沿用 noel，并显示圣诞树；表单右上角不再有冬青
     await page.getByRole("button", { name: "退出" }).click();
     await page.waitForURL(/\/login/, { timeout: 10_000 });
     await expect(page.locator("html")).toHaveAttribute("data-skin", "noel");
     await expect(page.locator(".auth3-tree")).toBeVisible();
+    await expect(page.locator(".noel-snow")).toBeVisible();
+    await expect(page.locator(".auth3-panel")).toHaveCSS("background-image", "none");
 
     // 恢复默认
     await login(page);

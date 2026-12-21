@@ -1863,3 +1863,105 @@ html[data-skin="noel"] .sidebar-tree {
 @media (max-width: 900px) {
   html[data-skin="noel"] .brand-tree { display: none; }
 }
+
+
+/* ==========================================================================
+   圣诞 · 灯火 — 真实飘雪（粒子）+ 去掉冬青装饰（2026-12-21）
+   静态雪片底纹全部撤掉；雪由 app/layout 里的 <NoelSnow /> 粒子层负责。
+   ========================================================================== */
+html[data-skin="noel"] body {
+  background:
+    radial-gradient(980px 660px at 6% -12%, rgba(240, 184, 74, 0.34), transparent 64%),
+    radial-gradient(820px 620px at 102% -2%, rgba(181, 35, 49, 0.14), transparent 62%),
+    radial-gradient(900px 720px at 50% 112%, rgba(15, 92, 67, 0.13), transparent 62%),
+    var(--canvas);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: none;
+}
+html[data-skin="noel"] .auth3 {
+  background:
+    radial-gradient(820px 620px at 12% 6%, rgba(240, 184, 74, 0.35), transparent 62%),
+    radial-gradient(760px 640px at 90% 100%, rgba(181, 35, 49, 0.16), transparent 62%),
+    radial-gradient(700px 600px at 88% 0%, rgba(15, 92, 67, 0.14), transparent 62%),
+    var(--canvas);
+  animation: none;
+}
+html[data-skin="noel"] .sidebar {
+  background:
+    radial-gradient(380px 300px at 86% 2%, rgba(229, 183, 95, 0.18), transparent 64%),
+    radial-gradient(360px 340px at 8% 100%, rgba(181, 35, 49, 0.20), transparent 64%),
+    linear-gradient(180deg, #0f3f31 0%, #0a2e24 48%, #061d17 100%);
+  background-repeat: no-repeat;
+  animation: none;
+}
+html[data-skin="noel"] .auth3-brand {
+  background:
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMTAiIGhlaWdodD0iMjMwIiB2aWV3Qm94PSIwIDAgMjEwIDIzMCI+PGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImdSZWQiIGN4PSIzMiUiIGN5PSIyNyUiIHI9Ijc4JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZDZjMiIvPjxzdG9wIG9mZnNldD0iLjE2IiBzdG9wLWNvbG9yPSIjZjQ1YzY2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjYzAyNjM3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2MxMzIyIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJnR29sZCIgY3g9IjMyJSIgY3k9IjI3JSIgcj0iNzglIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmNmQyIi8+PHN0b3Agb2Zmc2V0PSIuMTgiIHN0b3AtY29sb3I9IiNmNGNmNzYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI2M5OTUzNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhjNjIxYyIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZ0dyZWVuIiBjeD0iMzIlIiBjeT0iMjclIiByPSI3OCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkOWY1ZGEiLz48c3RvcCBvZmZzZXQ9Ii4yIiBzdG9wLWNvbG9yPSIjNThiOTgzIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMxYTc0NTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjNjMmEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPjxjaXJjbGUgY3g9IjUyIiBjeT0iNzYiIHI9IjI3IiBmaWxsPSIjZmZkNzdjIiBvcGFjaXR5PSIuMTAiLz48bGluZSB4MT0iNTIiIHkxPSIwIiB4Mj0iNTIiIHkyPSI0OSIgc3Ryb2tlPSIjZjJkMDhhIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHJlY3QgeD0iNDYuMCIgeT0iNDguMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iNy4yIiByeD0iMS42IiBmaWxsPSIjZThiYTYxIi8+PGNpcmNsZSBjeD0iNTIiIGN5PSI3NiIgcj0iMjQiIGZpbGw9InVybCgjZ1JlZCkiLz48ZWxsaXBzZSBjeD0iNDMuOCIgY3k9IjY2LjkiIHJ4PSI1LjMiIHJ5PSI3LjIiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjYwLjQiIGN5PSI4Ni4xIiByPSIzLjgiIGZpbGw9IiMwMDAwMDAiIG9wYWNpdHk9Ii4xMyIvPjxjaXJjbGUgY3g9IjEyOCIgY3k9IjUwIiByPSIxOCIgZmlsbD0iI2ZmZDc3YyIgb3BhY2l0eT0iLjEwIi8+PGxpbmUgeDE9IjEyOCIgeTE9IjAiIHgyPSIxMjgiIHkyPSIzMiIgc3Ryb2tlPSIjZjJkMDhhIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHJlY3QgeD0iMTI0LjAiIHk9IjMxLjAiIHdpZHRoPSI4LjAiIGhlaWdodD0iNC41IiByeD0iMS42IiBmaWxsPSIjZThiYTYxIi8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iNTAiIHI9IjE1IiBmaWxsPSJ1cmwoI2dHb2xkKSIvPjxlbGxpcHNlIGN4PSIxMjIuOSIgY3k9IjQ0LjMiIHJ4PSIzLjMiIHJ5PSI0LjUiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjEzMy4yIiBjeT0iNTYuMyIgcj0iMi40IiBmaWxsPSIjMDAwMDAwIiBvcGFjaXR5PSIuMTMiLz48Y2lyY2xlIGN4PSIxNzAiIGN5PSI4OCIgcj0iMzAiIGZpbGw9IiNmZmQ3N2MiIG9wYWNpdHk9Ii4xMCIvPjxsaW5lIHgxPSIxNzAiIHkxPSIwIiB4Mj0iMTcwIiB5Mj0iNTgiIHN0cm9rZT0iI2YyZDA4YSIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjE2My41IiB5PSI1Ny4wIiB3aWR0aD0iMTMuMCIgaGVpZ2h0PSI4LjEiIHJ4PSIxLjYiIGZpbGw9IiNlOGJhNjEiLz48Y2lyY2xlIGN4PSIxNzAiIGN5PSI4OCIgcj0iMjciIGZpbGw9InVybCgjZ0dyZWVuKSIvPjxlbGxpcHNlIGN4PSIxNjAuOCIgY3k9Ijc3LjciIHJ4PSI1LjkiIHJ5PSI4LjEiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE3OS40IiBjeT0iOTkuMyIgcj0iNC4zIiBmaWxsPSIjMDAwMDAwIiBvcGFjaXR5PSIuMTMiLz48bGluZSB4MT0iMTAwIiB5MT0iMCIgeDI9IjEwMCIgeTI9IjM4IiBzdHJva2U9IiNmMmQwOGEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuODUiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDAgNDYuMjUpIHNjYWxlKDAuNzUwKSIgZD0iTTAgLTExIEwzLjQgLTMuNCAxMS44IC0yLjUgNS42IDMgNy4zIDExIC0wIDYuNiAtNy4zIDExIC01LjYgMyAtMTEuOCAtMi41IC0zLjQgLTMuNCBaIiBmaWxsPSIjZjRjZjc2Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNDYuMiIgcj0iMTIuMCIgZmlsbD0iI2ZmZDc3YyIgb3BhY2l0eT0iLjEyIi8+PC9zdmc+") right 12px top 0 / 190px auto no-repeat,
+    radial-gradient(380px 320px at 86% 6%, rgba(240, 190, 92, 0.30), transparent 62%),
+    radial-gradient(360px 360px at 12% 100%, rgba(181, 35, 49, 0.35), transparent 62%),
+    linear-gradient(160deg, #124b3a 0%, #0a3026 48%, #061d17 100%);
+}
+html[data-skin="noel"] .auth3::after {
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMzEwIiB2aWV3Qm94PSIwIDAgMjQwIDMxMCI+PGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImdSZWQiIGN4PSIzMiUiIGN5PSIyNyUiIHI9Ijc4JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZDZjMiIvPjxzdG9wIG9mZnNldD0iLjE2IiBzdG9wLWNvbG9yPSIjZjQ1YzY2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjYzAyNjM3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2MxMzIyIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJnR29sZCIgY3g9IjMyJSIgY3k9IjI3JSIgcj0iNzglIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmNmQyIi8+PHN0b3Agb2Zmc2V0PSIuMTgiIHN0b3AtY29sb3I9IiNmNGNmNzYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI2M5OTUzNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhjNjIxYyIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZ0dyZWVuIiBjeD0iMzIlIiBjeT0iMjclIiByPSI3OCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkOWY1ZGEiLz48c3RvcCBvZmZzZXQ9Ii4yIiBzdG9wLWNvbG9yPSIjNThiOTgzIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMxYTc0NTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjNjMmEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPjxjaXJjbGUgY3g9IjUyIiBjeT0iMTAwIiByPSIzNyIgZmlsbD0iI2ZmZDc3YyIgb3BhY2l0eT0iLjEwIi8+PGxpbmUgeDE9IjUyIiB5MT0iMCIgeDI9IjUyIiB5Mj0iNjMiIHN0cm9rZT0iI2YyZDA4YSIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjQzLjUiIHk9IjYyLjAiIHdpZHRoPSIxNy4wIiBoZWlnaHQ9IjEwLjIiIHJ4PSIxLjYiIGZpbGw9IiNlOGJhNjEiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjEwMCIgcj0iMzQiIGZpbGw9InVybCgjZ1JlZCkiLz48ZWxsaXBzZSBjeD0iNDAuNCIgY3k9Ijg3LjEiIHJ4PSI3LjUiIHJ5PSIxMC4yIiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI2My45IiBjeT0iMTE0LjMiIHI9IjUuNCIgZmlsbD0iIzAwMDAwMCIgb3BhY2l0eT0iLjEzIi8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjQiIHI9IjI0IiBmaWxsPSIjZmZkNzdjIiBvcGFjaXR5PSIuMTAiLz48bGluZSB4MT0iMTQwIiB5MT0iMCIgeDI9IjE0MCIgeTI9IjQwIiBzdHJva2U9IiNmMmQwOGEiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSIxMzQuNSIgeT0iMzkuMCIgd2lkdGg9IjExLjAiIGhlaWdodD0iNi4zIiByeD0iMS42IiBmaWxsPSIjZThiYTYxIi8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjQiIHI9IjIxIiBmaWxsPSJ1cmwoI2dHb2xkKSIvPjxlbGxpcHNlIGN4PSIxMzIuOSIgY3k9IjU2LjAiIHJ4PSI0LjYiIHJ5PSI2LjMiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjE0Ny4zIiBjeT0iNzIuOCIgcj0iMy40IiBmaWxsPSIjMDAwMDAwIiBvcGFjaXR5PSIuMTMiLz48Y2lyY2xlIGN4PSIxOTgiIGN5PSIxMTYiIHI9IjM5IiBmaWxsPSIjZmZkNzdjIiBvcGFjaXR5PSIuMTAiLz48bGluZSB4MT0iMTk4IiB5MT0iMCIgeDI9IjE5OCIgeTI9Ijc3IiBzdHJva2U9IiNmMmQwOGEiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cmVjdCB4PSIxODkuMCIgeT0iNzYuMCIgd2lkdGg9IjE4LjAiIGhlaWdodD0iMTAuOCIgcng9IjEuNiIgZmlsbD0iI2U4YmE2MSIvPjxjaXJjbGUgY3g9IjE5OCIgY3k9IjExNiIgcj0iMzYiIGZpbGw9InVybCgjZ0dyZWVuKSIvPjxlbGxpcHNlIGN4PSIxODUuOCIgY3k9IjEwMi4zIiByeD0iNy45IiByeT0iMTAuOCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iMjEwLjYiIGN5PSIxMzEuMSIgcj0iNS44IiBmaWxsPSIjMDAwMDAwIiBvcGFjaXR5PSIuMTMiLz48bGluZSB4MT0iMTA0IiB5MT0iMCIgeDI9IjEwNCIgeTI9IjQ2IiBzdHJva2U9IiNmMmQwOGEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuODUiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDQgNTcuMCkgc2NhbGUoMS4wMDApIiBkPSJNMCAtMTEgTDMuNCAtMy40IDExLjggLTIuNSA1LjYgMyA3LjMgMTEgLTAgNi42IC03LjMgMTEgLTUuNiAzIC0xMS44IC0yLjUgLTMuNCAtMy40IFoiIGZpbGw9IiNmNGNmNzYiLz48Y2lyY2xlIGN4PSIxMDQiIGN5PSI1Ny4wIiByPSIxNi4wIiBmaWxsPSIjZmZkNzdjIiBvcGFjaXR5PSIuMTIiLz48L3N2Zz4=") right 24px top 0 / 210px auto no-repeat;
+}
+html[data-skin="noel"] .auth3-panel { background: var(--paper); }
+html[data-skin="noel"] .sidebar-foot { padding-right: 12px; }
+html[data-skin="noel"] .sidebar-foot::after { content: none; }
+@media (max-width: 900px) {
+  html[data-skin="noel"] .auth3-brand {
+    background:
+      radial-gradient(300px 240px at 86% 6%, rgba(240, 190, 92, 0.24), transparent 62%),
+      linear-gradient(160deg, #124b3a 0%, #0a3026 48%, #061d17 100%);
+  }
+}
+
+/* ---------- 真实飘雪：56 片、远近三层、大小/速度/方向/摆动各不相同 ---------- */
+@keyframes noel-particle-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(var(--dx), 125vh, 0); }
+}
+@keyframes noel-particle-sway {
+  from { transform: translateX(calc(var(--sway) * -1)) rotate(calc(var(--rot) * -1)); }
+  to   { transform: translateX(var(--sway)) rotate(var(--rot)); }
+}
+html[data-skin="noel"] .noel-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+html[data-skin="noel"] .noel-snow-flake {
+  position: absolute;
+  top: -12vh;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  opacity: var(--o);
+  filter: blur(var(--b));
+  animation: noel-particle-fall var(--d) linear var(--delay) infinite;
+  will-change: transform;
+}
+html[data-skin="noel"] .noel-snow-flake > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: noel-particle-sway var(--sd) ease-in-out var(--sdelay) infinite alternate;
+  will-change: transform;
+}
+html[data-skin="noel"] .noel-snow-flake:not(.is-crystal) > i {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0 34%, #eef6ff 56%, rgba(217, 232, 247, 0.55) 72%, transparent 80%);
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.75), 0 1px 2px rgba(80, 60, 40, 0.12);
+}
+html[data-skin="noel"] .noel-snow-flake.is-crystal > i {
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmOGZiZmYiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii45NiI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHJvdGF0ZSgwKSI+PHBhdGggZD0iTTAgMFYtMjUiLz48cGF0aCBkPSJNMCAtMTIuNTAgTDQuNjAgLTE1Ljg0IE0wIC0xMi41MCBMLTQuNjAgLTE1Ljg0Ii8+PHBhdGggZD0iTTAgLTE5LjUwIEwzLjAwIC0yMS42OCBNMCAtMTkuNTAgTC0zLjAwIC0yMS42OCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMiAzMikgcm90YXRlKDYwKSI+PHBhdGggZD0iTTAgMFYtMjUiLz48cGF0aCBkPSJNMCAtMTIuNTAgTDQuNjAgLTE1Ljg0IE0wIC0xMi41MCBMLTQuNjAgLTE1Ljg0Ii8+PHBhdGggZD0iTTAgLTE5LjUwIEwzLjAwIC0yMS42OCBNMCAtMTkuNTAgTC0zLjAwIC0yMS42OCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMiAzMikgcm90YXRlKDEyMCkiPjxwYXRoIGQ9Ik0wIDBWLTI1Ii8+PHBhdGggZD0iTTAgLTEyLjUwIEw0LjYwIC0xNS44NCBNMCAtMTIuNTAgTC00LjYwIC0xNS44NCIvPjxwYXRoIGQ9Ik0wIC0xOS41MCBMMy4wMCAtMjEuNjggTTAgLTE5LjUwIEwtMy4wMCAtMjEuNjgiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHJvdGF0ZSgxODApIj48cGF0aCBkPSJNMCAwVi0yNSIvPjxwYXRoIGQ9Ik0wIC0xMi41MCBMNC42MCAtMTUuODQgTTAgLTEyLjUwIEwtNC42MCAtMTUuODQiLz48cGF0aCBkPSJNMCAtMTkuNTAgTDMuMDAgLTIxLjY4IE0wIC0xOS41MCBMLTMuMDAgLTIxLjY4Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyIDMyKSByb3RhdGUoMjQwKSI+PHBhdGggZD0iTTAgMFYtMjUiLz48cGF0aCBkPSJNMCAtMTIuNTAgTDQuNjAgLTE1Ljg0IE0wIC0xMi41MCBMLTQuNjAgLTE1Ljg0Ii8+PHBhdGggZD0iTTAgLTE5LjUwIEwzLjAwIC0yMS42OCBNMCAtMTkuNTAgTC0zLjAwIC0yMS42OCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMiAzMikgcm90YXRlKDMwMCkiPjxwYXRoIGQ9Ik0wIDBWLTI1Ii8+PHBhdGggZD0iTTAgLTEyLjUwIEw0LjYwIC0xNS44NCBNMCAtMTIuNTAgTC00LjYwIC0xNS44NCIvPjxwYXRoIGQ9Ik0wIC0xOS41MCBMMy4wMCAtMjEuNjggTTAgLTE5LjUwIEwtMy4wMCAtMjEuNjgiLz48L2c+PC9nPjwvc3ZnPg==") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(70, 50, 30, 0.25));
+}
+@media (max-width: 640px) {
+  html[data-skin="noel"] .noel-snow-flake:nth-child(n + 49) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="noel"] .noel-snow { display: none; }
+}
