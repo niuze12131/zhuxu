@@ -108,7 +108,7 @@ export default async function AdminPage({
               <section className="card">
                 <div className="card-head">
                   <div className="card-title">全局外观</div>
-                  <div className="right"><span className="tiny dim">9 套皮肤</span></div>
+                  <div className="right"><span className="tiny dim">10 套皮肤</span></div>
                 </div>
                 <div className="card-body">
                   <AppearanceForm skin={org?.defaultSkin ?? "pixel"} pxtheme={org?.defaultPxTheme ?? "paper"} />

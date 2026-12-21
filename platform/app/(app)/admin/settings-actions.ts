@@ -53,7 +53,7 @@ export async function saveOrganization(_prev: SettingsState, formData: FormData)
   return { ok: true, message: "组织信息已保存" };
 }
 
-const SKINS = ["default", "neon", "candy", "pop", "hud", "pixel", "matrix", "famicom", "paper", "snes"] as const;
+const SKINS = ["default", "neon", "candy", "pop", "hud", "pixel", "noel", "matrix", "famicom", "paper", "snes"] as const;
 
 export async function saveOrgAppearance(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const user = await requireAdmin();
@@ -61,7 +61,7 @@ export async function saveOrgAppearance(_prev: SettingsState, formData: FormData
 
   const skin = String(formData.get("skin") ?? "pixel");
   const pxtheme = String(formData.get("pxtheme") ?? "paper");
-  const allowedSkins = ["default", "neon", "candy", "pop", "hud", "pixel"];
+  const allowedSkins = ["default", "neon", "candy", "pop", "hud", "pixel", "noel"];
   if (!allowedSkins.includes(skin)) return { error: "皮肤不存在" };
   const allowedPx = ["matrix", "famicom", "paper", "snes"];
   if (skin === "pixel" && !allowedPx.includes(pxtheme)) return { error: "像素主题不存在" };

@@ -9,6 +9,7 @@ const SKINS: { skin: string; pxtheme: string; name: string }[] = [
   { skin: "candy", pxtheme: "", name: "糖果" },
   { skin: "pop", pxtheme: "", name: "新粗野" },
   { skin: "hud", pxtheme: "", name: "指挥舱" },
+  { skin: "noel", pxtheme: "", name: "圣诞 · 灯火" },
   { skin: "pixel", pxtheme: "matrix", name: "像素·矩阵绿" },
   { skin: "pixel", pxtheme: "famicom", name: "像素·红白机" },
   { skin: "pixel", pxtheme: "paper", name: "像素·复古纸张" },
@@ -61,7 +62,7 @@ export function PasswordForm() {
 export function AppearancePicker({ skin, pxtheme }: { skin: string; pxtheme: string }) {
   return (
     <div className="card">
-      <div className="card-head"><div className="card-title">外观</div><div className="right"><span className="tiny dim">9 套 · 存 UserPreference</span></div></div>
+      <div className="card-head"><div className="card-title">外观</div><div className="right"><span className="tiny dim">10 套 · 存 UserPreference</span></div></div>
       <div className="card-body">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
           {SKINS.map((s) => {

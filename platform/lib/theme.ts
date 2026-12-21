@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-export const SKIN_IDS = ["default", "neon", "candy", "pop", "hud", "pixel"] as const;
+export const SKIN_IDS = ["default", "neon", "candy", "pop", "hud", "pixel", "noel"] as const;
 export const PX_IDS = ["paper", "matrix", "famicom", "snes"] as const;
 export const DEFAULT_LOOK = { skin: "pixel", pxtheme: "paper" } as const;
 

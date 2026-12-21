@@ -66,7 +66,7 @@ const base = {
 };
 
 const targets = [{ name: "default", ...base }];
-for (const skin of ["neon", "candy", "pop", "hud"]) {
+for (const skin of ["neon", "candy", "pop", "hud", "noel"]) {
   const b = blockOf(skins, `html[data-skin="${skin}"] {`) ?? blockOf(skins, `html[data-skin="${skin}"]`);
   targets.push({
     name: skin,

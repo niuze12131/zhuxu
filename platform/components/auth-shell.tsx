@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { IconSprite } from "@/components/icons";
+import { NoelTree } from "@/components/noel-tree";
 
 /** 认证页共用外壳：左侧品牌、右侧表单。表单区域保留 .auth2-head / .auth2-form-body 等既有类。 */
 export function AuthShell({
@@ -51,6 +52,7 @@ export function AuthShell({
           {footer ? <footer className="auth2-foot">{footer}</footer> : null}
         </section>
       </div>
+      <NoelTree className="auth3-tree" idPrefix="auth" />
     </main>
   );
 }

@@ -16,6 +16,7 @@ const COMBOS = [
   ["candy", ""],
   ["pop", ""],
   ["hud", ""],
+  ["noel", ""],
   ["pixel", "matrix"],
   ["pixel", "famicom"],
   ["pixel", "paper"],

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { ProjectSwitcher } from "@/components/project-switcher";
+import { NoelTree } from "@/components/noel-tree";
 
 type Props = {
   user: { name: string; isAdmin: boolean; id: number; avatarKey: string | null };
@@ -59,6 +60,7 @@ export function Sidebar({ user, projects, currentProject }: Props) {
           <strong>筑序</strong>
           <span>ZHUXU · PM</span>
         </span>
+        <NoelTree className="brand-tree" idPrefix="brand" />
       </div>
       <nav className="nav">
         {GROUPS.map((g) => (
@@ -77,6 +79,7 @@ export function Sidebar({ user, projects, currentProject }: Props) {
           </div>
         ))}
       </nav>
+      <NoelTree className="sidebar-tree" idPrefix="sidebar" />
       <Link className="sidebar-foot" href="/account" title="我的账户：改密码、外观、通知偏好">
         {user.avatarKey ? (
           // eslint-disable-next-line @next/next/no-img-element

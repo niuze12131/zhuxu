@@ -58,7 +58,7 @@ export async function saveSkin(formData: FormData): Promise<void> {
   if (!user) return;
   const skin = String(formData.get("skin") ?? "pixel");
   const pxtheme = String(formData.get("pxtheme") ?? "");
-  const allowed = ["default", "neon", "candy", "pop", "hud", "pixel"];
+  const allowed = ["default", "neon", "candy", "pop", "hud", "pixel", "noel"];
   if (!allowed.includes(skin)) { await setFlash("error", "未知皮肤，未保存"); return; }
   const theme = skin === "pixel" ? (pxtheme || "paper") : "";
   await prisma.userPreference.upsert({

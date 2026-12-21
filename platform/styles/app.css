@@ -2492,6 +2492,7 @@ table.data tbody tr {
 .sw-candy { background: linear-gradient(135deg, #fef3f8 50%, #f065a4 50%); }
 .sw-pop { background: linear-gradient(135deg, #fffdf6 50%, #ff4d2e 50%); }
 .sw-hud { background: linear-gradient(135deg, #0a1520 50%, #35d0c0 50%); }
+.sw-noel { background: linear-gradient(135deg, #0b2e24 0 33%, #b52331 33% 66%, #e3b053 66% 100%); }
 
 @media (max-width: 900px) {
   .settings { grid-template-columns: minmax(0, 1fr); }

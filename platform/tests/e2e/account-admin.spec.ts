@@ -44,6 +44,57 @@ test.describe("账号设置", () => {
     await expect(page.locator("html")).toHaveAttribute("data-skin", "pixel");
   });
 
+  test("圣诞 · 灯火外观：飘雪、闪灯与圣诞树", async ({ page }) => {
+    await login(page);
+    await page.goto("/account?tab=appearance");
+    await page.getByRole("button", { name: "圣诞 · 灯火" }).click();
+    await page.waitForTimeout(900);
+    await expect(page.locator("html")).toHaveAttribute("data-skin", "noel");
+    await expect(page.locator(".brand-tree")).toBeVisible();
+
+    const motion = await page.evaluate(() => {
+      const topbar = document.querySelector(".topbar");
+      const treeLight = document.querySelector(".noel-tree-light");
+      return {
+        snow: getComputedStyle(document.body).animationName,
+        lights: topbar ? getComputedStyle(topbar, "::after").animationName : "",
+        tree: treeLight ? getComputedStyle(treeLight).animationName : "",
+      };
+    });
+    expect(motion.snow).toContain("noel-snow");
+    expect(motion.lights).toContain("noel-twinkle");
+    expect(motion.tree).toContain("noel-bulb");
+
+    // 减少动态偏好下全部关闭
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const reduced = await page.evaluate(() => {
+      const topbar = document.querySelector(".topbar");
+      const treeLight = document.querySelector(".noel-tree-light");
+      return {
+        snow: getComputedStyle(document.body).animationName,
+        lights: topbar ? getComputedStyle(topbar, "::after").animationName : "",
+        tree: treeLight ? getComputedStyle(treeLight).animationName : "",
+      };
+    });
+    expect(reduced.snow).toBe("none");
+    expect(reduced.lights).toBe("none");
+    expect(reduced.tree).toBe("none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    // 退出后登录页沿用 noel，并显示圣诞树
+    await page.getByRole("button", { name: "退出" }).click();
+    await page.waitForURL(/\/login/, { timeout: 10_000 });
+    await expect(page.locator("html")).toHaveAttribute("data-skin", "noel");
+    await expect(page.locator(".auth3-tree")).toBeVisible();
+
+    // 恢复默认
+    await login(page);
+    await page.goto("/account?tab=appearance");
+    await page.getByRole("button", { name: "像素·复古纸张" }).click();
+    await page.waitForTimeout(700);
+    await expect(page.locator("html")).toHaveAttribute("data-skin", "pixel");
+  });
+
   test("通知偏好保存后回显", async ({ page }) => {
     await login(page);
     await page.goto("/account?tab=notify");
