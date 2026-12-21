@@ -6,6 +6,7 @@ test.describe("到期提醒", () => {
     await login(page);
     await page.goto("/reminders");
     await expect(page.locator(".page-title")).toContainText("共");
+    await expect(page.locator(".dash-summary")).toBeVisible();
     const buckets = page.locator(".rem-bucket");
     await expect(buckets.first()).toBeVisible();
     expect(await buckets.count()).toBeGreaterThanOrEqual(3);

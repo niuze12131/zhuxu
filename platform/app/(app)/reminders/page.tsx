@@ -55,6 +55,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
     ["今天到期", today, "var(--amber)"],
     ["7 天内", week, "var(--text)"],
     ["30 天内", month, "var(--text)"],
+    ["已忽略", ignoredCount, "var(--text-3)"],
   ] as const;
 
   return (
@@ -84,9 +85,9 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
         </form>
       </div>
 
-      <div className="grid-4 mb-3">
+      <div className="dash-summary mb-3">
         {kpis.map(([label, value, color]) => (
-          <div className="card kpi" key={label}>
+          <div className="dash-kpi" key={label}>
             <div className="kpi-label">{label}</div>
             <div className="kpi-value"><b style={{ color }}>{value}</b><span>条</span></div>
           </div>

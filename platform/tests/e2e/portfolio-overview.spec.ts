@@ -97,6 +97,7 @@ test.describe("成员 / 文档 / 维保", () => {
     await login(page);
     await page.goto("/warranty");
     await expect(page.locator(".page-title")).toContainText("维保管理");
+    await expect(page.locator(".dash-summary")).toBeVisible();
     await expect(page.locator("tbody").first()).toContainText(/过保|临期|在保/);
     // 「维保工单」已移除，页面不再出现工单区块
     await expect(page.locator(".card-title").filter({ hasText: "维保工单" })).toHaveCount(0);

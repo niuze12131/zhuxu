@@ -24,10 +24,9 @@ export default async function WarrantyPage() {
     select: { id: true, code: true, name: true, warrantyEnd: true, serviceEndDate: true, warrantySla: true, warrantyOwnerId: true },
   });
 
-  const expiring = projects.filter((p) => {
-    const s = warrantyState(p.warrantyEnd);
-    return s.key === "expiring" || s.key === "expired";
-  }).length;
+  const counts = { active: 0, expiring: 0, expired: 0, none: 0 };
+  for (const p of projects) counts[warrantyState(p.warrantyEnd).key as keyof typeof counts] += 1;
+  const expiring = counts.expiring + counts.expired;
 
   return (
     <div>
@@ -36,6 +35,14 @@ export default async function WarrantyPage() {
           <h1 className="page-title">维保管理 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{projects.length} 个项目</span></h1>
           <div className="page-sub">质保台账 · 临期/过保 {expiring} 个 · 状态由质保到期日推导</div>
         </div>
+      </div>
+
+      <div className="dash-summary mb-3">
+        <div className="dash-kpi"><div className="kpi-label">质保项目</div><div className="kpi-value"><b>{projects.length}</b><span>个</span></div></div>
+        <div className="dash-kpi"><div className="kpi-label">在保</div><div className="kpi-value"><b>{counts.active}</b><span>个</span></div></div>
+        <div className="dash-kpi"><div className="kpi-label">临期</div><div className="kpi-value"><b style={{ color: counts.expiring > 0 ? "var(--amber)" : undefined }}>{counts.expiring}</b><span>个</span></div></div>
+        <div className="dash-kpi"><div className="kpi-label">已过保</div><div className="kpi-value"><b style={{ color: counts.expired > 0 ? "var(--red)" : undefined }}>{counts.expired}</b><span>个</span></div></div>
+        <div className="dash-kpi"><div className="kpi-label">未进入质保</div><div className="kpi-value"><b>{counts.none}</b><span>个</span></div></div>
       </div>
 
       <div className="card">
