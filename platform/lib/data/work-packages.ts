@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { resolveCurrentProject } from "@/lib/data/projects";
 import { fmtDT } from "@/lib/format";
-import { ymdCN } from "@/lib/date";
+import { isOverdueCN, ymdCN } from "@/lib/date";
 
 export type WpFilters = {
   projectId: number;
@@ -90,7 +90,16 @@ export async function listWorkPackages(f: WpFilters) {
   };
   for (const r of pageRoots) walk(r, 0);
 
-  return { page, size, total: rows.length, pageCount, rows: flat, statuses, members };
+  // 当前筛选集的状态统计（用于列表摘要条；与分页无关）
+  const summary = {
+    total: rows.length,
+    inProgress: rows.filter((r) => r.status.code === "in_progress").length,
+    blocked: rows.filter((r) => r.status.code === "blocked").length,
+    overdue: rows.filter((r) => r.status.code !== "done" && isOverdueCN(r.dueDate)).length,
+    done: rows.filter((r) => r.status.code === "done").length,
+  };
+
+  return { page, size, total: rows.length, pageCount, rows: flat, statuses, members, summary };
 }
 
 export async function getWorkPackage(id: number) {

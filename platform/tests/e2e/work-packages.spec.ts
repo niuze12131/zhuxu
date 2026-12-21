@@ -6,6 +6,7 @@ test.describe("工作包", () => {
     await login(page);
     await page.goto("/work-packages");
     await expect(page.locator(".page-title")).toContainText(/共 \d+ 条/);
+    await expect(page.locator(".wp-summary")).toBeVisible();
     const rows = await page.locator("tbody tr").count();
     expect(rows).toBeGreaterThanOrEqual(19);
     await expect(page.locator(".table-foot")).toContainText(/第 1 \/ \d+ 页/);

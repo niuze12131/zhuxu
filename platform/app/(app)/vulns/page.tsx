@@ -31,15 +31,15 @@ export default async function VulnsPage({ searchParams }: { searchParams: Promis
           <h1 className="page-title">漏洞登记 <span className="badge badge-outline" style={{ fontWeight: 500 }}>{rows.length} 条</span></h1>
           <div className="page-sub">未关闭 {open} · 逾期 {overdue} · 关闭需复测结论</div>
         </div>
-      </div>
-      <div className="page-actions">
-        <div className="seg">
-          <Link className={`seg-item${view === "list" ? " is-on" : ""}`} href="/vulns">列表</Link>
-          <Link className={`seg-item${view === "trend" ? " is-on" : ""}`} href="/vulns?view=trend">趋势</Link>
+        <div className="page-actions">
+          <div className="seg">
+            <Link className={`seg-item${view === "list" ? " is-on" : ""}`} href="/vulns">列表</Link>
+            <Link className={`seg-item${view === "trend" ? " is-on" : ""}`} href="/vulns?view=trend">趋势</Link>
+          </div>
+          {canCreate ? <Link className="btn btn-primary btn-sm" href="/vulns/new">登记漏洞</Link> : null}
+          <PrintButton />
+          <ExportMenu type="vuln" />
         </div>
-        {canCreate ? <Link className="btn btn-primary btn-sm" href="/vulns/new">登记漏洞</Link> : null}
-        <PrintButton />
-        <ExportMenu type="vuln" />
       </div>
       {view === "trend" && trend ? (
         <div className="stack">

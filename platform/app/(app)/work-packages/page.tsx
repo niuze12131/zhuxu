@@ -79,7 +79,14 @@ export default async function WorkPackagesPage({
       <BulkBar />
 
       <div className="table-card">
-        <table className="data">
+        <div className="wp-summary">
+          <div className="wp-stat"><span>当前结果</span><b>{data.summary.total}</b></div>
+          <div className="wp-stat"><span>进行中</span><b>{data.summary.inProgress}</b></div>
+          <div className="wp-stat"><span>阻塞</span><b>{data.summary.blocked}</b></div>
+          <div className="wp-stat"><span>逾期</span><b className={data.summary.overdue > 0 ? "is-late" : undefined}>{data.summary.overdue}</b></div>
+          <div className="wp-stat"><span>已完成</span><b>{data.summary.done}</b></div>
+        </div>
+        <table className="data wp-table">
           <thead>
             <tr>
               <th style={{ width: 34 }}></th>
