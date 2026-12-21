@@ -3,12 +3,12 @@ import { expect, test } from "@playwright/test";
 test.describe("登录页", () => {
   test("是平台登录入口，不绑定具体项目", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.locator(".auth2-box")).toBeVisible();
+    await expect(page.locator(".auth3-sheet")).toBeVisible();
     await expect(page.locator(".auth2-head h1")).toHaveText("登录");
     await expect(page.locator(".auth2-head p")).toContainText("项目管理平台");
     // 不应出现单个项目的名字或数据卡
     await expect(page.locator("body")).not.toContainText("滨江智慧园区");
-    await expect(page.locator(".auth2")).not.toContainText("在建项目");
+    await expect(page.locator(".auth3")).not.toContainText("在建项目");
   });
 
   test("字段与操作用 OpenProject 式排布", async ({ page }) => {
@@ -62,7 +62,7 @@ test.describe("登录页移动端", () => {
 
   test("窄屏单列、无横向溢出", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.locator(".auth2-box")).toBeVisible();
+    await expect(page.locator(".auth3-sheet")).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
