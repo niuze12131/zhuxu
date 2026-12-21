@@ -1,4 +1,4 @@
-import { IconSprite } from "@/components/icons";
+import { AuthShell } from "@/components/auth-shell";
 import { LoginForm } from "./login-form";
 
 export default async function LoginPage({
@@ -14,32 +14,13 @@ export default async function LoginPage({
       : null;
 
   return (
-    <main className="auth2">
-      <IconSprite />
-
-
-      <div className="auth2-box">
-        <header className="auth2-head">
-          <div className="auth2-lockup">
-            <span className="brand-mark auth2-mark">筑</span>
-            <span className="brand-text">
-              <strong>筑序</strong>
-              <span>ZHUXU · PM</span>
-            </span>
-          </div>
-          <h1>登录</h1>
-          <p>使用用户名或工作邮箱登录项目管理平台</p>
-        </header>
-
-        {notice ? <div className="auth2-notice">{notice}</div> : null}
-        <LoginForm next={sp.next ?? "/dashboard"} error={sp.error} defaultEmail={sp.email} />
-
-        <footer className="auth2-foot">
-          <span>没有账号？<a href="/register">注册</a></span>
-          <a href="/register" className="tiny" style={{ display: "none" }}>注册</a>
-          <span className="dim">v1.0</span>
-        </footer>
-      </div>
-    </main>
+    <AuthShell
+      title="登录"
+      subtitle="使用用户名或工作邮箱登录项目管理平台"
+      footer={<span>没有账号？<a href="/register">注册</a></span>}
+    >
+      {notice ? <div className="auth2-notice">{notice}</div> : null}
+      <LoginForm next={sp.next ?? "/dashboard"} error={sp.error} defaultEmail={sp.email} />
+    </AuthShell>
   );
 }

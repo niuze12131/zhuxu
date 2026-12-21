@@ -54,3 +54,19 @@ test.describe("登录后跳转", () => {
     await expect(page).toHaveURL(/\/dashboard/);
   });
 });
+
+test.describe("登录页布局", () => {
+  test("品牌分栏 + 表单可见，窄屏无横向溢出", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.locator(".auth3-sheet")).toBeVisible();
+    await expect(page.locator(".auth3-brand")).toContainText("把项目");
+    await expect(page.locator(".auth3-panel .auth2-head h1")).toHaveText("登录");
+    await expect(page.locator(".auth3-panel .auth2-form-body")).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/login");
+    await expect(page.locator(".auth3-sheet")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+});
