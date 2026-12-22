@@ -54,7 +54,7 @@ export function ThreadForm({
         <button className="btn btn-primary btn-sm" type="submit" disabled={pending}>{pending ? "发布中…" : "发布帖子"}</button>
         <Link className="btn btn-ghost btn-sm" href="/forum">取消</Link>
       </div>
-      <p className="tiny dim">发布后会进入帖子详情，作者可编辑；项目经理可置顶或关闭。</p>
+      <p className="tiny dim">发布后会进入帖子详情，作者可编辑；项目经理可置顶或关闭。输入 <b>@姓名</b> 可提及本项目成员，被 @ 的成员会收到站内通知。</p>
     </form>
   );
 }

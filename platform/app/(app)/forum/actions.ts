@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { setFlash } from "@/lib/flash";
 import { getSessionUser, projectRole } from "@/lib/auth";
 import { can } from "@/lib/domain/permissions";
+import { notifyForumNewThread, notifyForumReply } from "@/lib/notify/forum";
 
 export type ThreadState = { error?: string };
 
@@ -27,6 +28,10 @@ export async function createThread(_prev: ThreadState, formData: FormData): Prom
   if (!cat) return { error: "分类不存在" };
 
   const t = await prisma.forumThread.create({ data: { projectId, categoryId: cat.id, title, body, authorId: user.id } });
+  await notifyForumNewThread({
+    projectId, threadId: t.id, threadTitle: title,
+    actorId: user.id, actorName: user.name, body,
+  });
   revalidatePath("/forum");
   redirect(`/forum/${t.id}`);
 }
@@ -37,12 +42,18 @@ export async function reply(formData: FormData): Promise<void> {
   const threadId = Number(formData.get("threadId"));
   const body = String(formData.get("body") ?? "").trim();
   if (body.length < 2) return;
-  const t = await prisma.forumThread.findUnique({ where: { id: threadId }, select: { projectId: true } });
+  const t = await prisma.forumThread.findUnique({ where: { id: threadId }, select: { projectId: true, title: true, authorId: true } });
   if (!t) return;
   const m = await projectRole(user.id, t.projectId);
   if (!m || !can(m.role, "forum.post", { isAdmin: user.isAdmin })) return;
-  await prisma.forumPost.create({ data: { threadId, authorId: user.id, body } });
-  await prisma.forumThread.update({ where: { id: threadId }, data: { updatedAt: new Date() } });
+  await prisma.$transaction([
+    prisma.forumPost.create({ data: { threadId, authorId: user.id, body } }),
+    prisma.forumThread.update({ where: { id: threadId }, data: { updatedAt: new Date() } }),
+  ]);
+  await notifyForumReply({
+    projectId: t.projectId, threadId, threadTitle: t.title, threadAuthorId: t.authorId,
+    actorId: user.id, actorName: user.name, body,
+  });
   revalidatePath(`/forum/${threadId}`);
 }
 

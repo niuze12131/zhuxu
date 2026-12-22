@@ -96,7 +96,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
                   <textarea className="input" name="body" rows={4} placeholder="补充信息、给出方案或 @ 相关同事…" />
                   <div className="set-actions">
                     <button className="btn btn-primary btn-sm" type="submit">发布回复</button>
-                    <span className="tiny dim">支持多段文字；发布后作者或项目经理可删除。</span>
+                    <span className="tiny dim">支持多段文字；输入 @姓名 可提及本项目成员，被 @ 的成员会收到站内通知；发布后作者或项目经理可删除。</span>
                   </div>
                 </form>
               </div>

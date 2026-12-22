@@ -9,7 +9,8 @@ import { setFlash } from "@/lib/flash";
 import { syncAncestors, syncParentChain } from "@/lib/domain/wp-hierarchy";
 import { getParentCandidates } from "@/lib/data/work-packages";
 import { fmtMD } from "@/lib/format";
-import { mentionedUserIds, notifyWorkPackage } from "@/lib/notify/work-packages";
+import { notifyWorkPackage } from "@/lib/notify/work-packages";
+import { mentionedUserIds } from "@/lib/notify/mentions";
 import { MAX_SIZE, asFile, isAllowedType, removeStored, saveFile } from "@/lib/storage";
 
 export type UpdateState = { ok?: boolean; error?: string; conflict?: boolean };
