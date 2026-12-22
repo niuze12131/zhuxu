@@ -73,8 +73,8 @@ function decodeWebhookUrl(stored) {
 async function loadConfig() {
   const cfg = await prisma.integrationConfig.findUnique({ where: { id: 1 } });
   return {
-    channel: cfg?.channel ?? "simulated",
-    enabled: cfg?.enabled ?? false,
+    // 历史 simulated 按未配置处理；只投递正式通道
+    channel: cfg?.channel === "webhook" || cfg?.channel === "resend" ? cfg.channel : null,
     // 必须解密后再投递：库里存的是 enc:v1: 信封
     webhookUrl: decodeWebhookUrl(cfg?.webhookUrl),
     resendKey: decryptSecret(cfg?.resendKeyEnc),
@@ -107,17 +107,16 @@ async function alertFailures(failed, lastError) {
 
 async function runOnce() {
   const cfg = await loadConfig();
-  const live = cfg.enabled && (cfg.channel === "webhook" ? !!cfg.webhookUrl : cfg.channel === "resend" ? !!cfg.resendKey : false);
+  const live = cfg.channel === "webhook" ? !!cfg.webhookUrl : cfg.channel === "resend" ? !!cfg.resendKey : false;
+  if (!live) {
+    const pending = await prisma.outbox.count({ where: { status: "pending" } });
+    return { processed: 0, sent: 0, failed: 0, pending, channel: cfg.channel ?? "none" };
+  }
   const pending = await prisma.outbox.findMany({ where: { status: "pending" }, take: 50, orderBy: { createdAt: "asc" } });
-  let sent = 0, simulated = 0, failed = 0;
+  let sent = 0, failed = 0;
   let lastError = null;
 
   for (const item of pending) {
-    if (!live) {
-      await prisma.outbox.update({ where: { id: item.id }, data: { status: "simulated", attempts: { increment: 1 }, sentAt: new Date(), error: "未启用真实通道，模拟投递" } });
-      simulated++;
-      continue;
-    }
     try {
       await deliver(cfg.channel, cfg, item);
       await prisma.outbox.update({ where: { id: item.id }, data: { status: "sent", attempts: { increment: 1 }, sentAt: new Date(), error: null } });
@@ -129,7 +128,7 @@ async function runOnce() {
     }
   }
   if (failed) await alertFailures(failed, lastError);
-  return { processed: pending.length, sent, simulated, failed, channel: live ? cfg.channel : "simulated" };
+  return { processed: pending.length, sent, failed, channel: cfg.channel };
 }
 
 async function main() {

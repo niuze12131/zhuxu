@@ -2,14 +2,13 @@
 
 import { useActionState, useState } from "react";
 import { saveIntegration, testIntegration, type IntegrationState } from "./integration-actions";
-import type { IntegrationView } from "@/lib/integrations";
+import type { DeliveryChannel, IntegrationView } from "@/lib/integrations";
 
 export function IntegrationForm({ cfg }: { cfg: IntegrationView }) {
   const [state, action, pending] = useActionState<IntegrationState, FormData>(saveIntegration, {});
   const [test, setTest] = useState<IntegrationState | null>(null);
   const [testing, setTesting] = useState(false);
-  const [channel, setChannel] = useState(cfg.channel);
-  const [enabled, setEnabled] = useState(cfg.enabled);
+  const [channel, setChannel] = useState<DeliveryChannel | "">(cfg.channel ?? "");
 
   async function runTest() {
     setTesting(true);
@@ -22,17 +21,17 @@ export function IntegrationForm({ cfg }: { cfg: IntegrationView }) {
       <div className="card-head">
         <div className="card-title">通知通道</div>
         <div className="right">
-          <span className={`badge ${cfg.enabled && cfg.channel !== "simulated" ? "badge-green" : cfg.channel !== "simulated" ? "badge-amber" : "badge-gray"}`}>
-            {cfg.channel === "simulated" ? "模拟投递" : cfg.enabled ? `已启用 · ${cfg.channel}` : "已保存 · 未启用"}
+          <span className={`badge ${cfg.channel ? "badge-green" : "badge-gray"}`}>
+            {cfg.channel ? `已启用 · ${cfg.channel}` : "未配置通道"}
           </span>
         </div>
       </div>
       <div className="card-body">
         <form action={action} className="set-form">
           <label className="field">
-            <span className="field-label">通道类型</span>
-            <select className="select" name="channel" value={channel} onChange={(e) => { const next = e.target.value as typeof channel; setChannel(next); setEnabled(next !== "simulated"); }}>
-              <option value="simulated">模拟（只记录不发）</option>
+            <span className="field-label">发送类型</span>
+            <select className="select" name="channel" value={channel} onChange={(e) => setChannel(e.target.value as DeliveryChannel | "")}>
+              <option value="" disabled>请选择发送方式</option>
               <option value="webhook">Webhook（钉钉 / 企业微信 / Slack）</option>
               <option value="resend">Resend（邮件 API）</option>
             </select>
@@ -70,19 +69,9 @@ export function IntegrationForm({ cfg }: { cfg: IntegrationView }) {
             </>
           ) : null}
 
-          {channel === "simulated" ? (
+          {!cfg.channel ? (
             <div className="tiny dim" style={{ lineHeight: 1.8 }}>
-              模拟通道不对外发送，只把消息写进「通知发件箱」，用于演示与联调。
-            </div>
-          ) : null}
-
-          <label className="pop-col" style={{ paddingLeft: 0 }}>
-            <input type="checkbox" name="enabled" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> 启用真实投递（关闭则只记录到发件箱）
-          </label>
-
-          {channel !== "simulated" && !enabled ? (
-            <div className="state-error">
-              <span>通道已保存但<b>未启用</b>：不勾选「启用真实投递」，后台仍按模拟通道处理（只写发件箱、不发送）。</span>
+              未配置发送方式时不会对外发送，消息会留在「通知发件箱」；保存 Webhook 或 Resend 后才会开始投递。
             </div>
           ) : null}
 

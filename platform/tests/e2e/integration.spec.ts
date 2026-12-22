@@ -6,13 +6,13 @@ test.describe("通知通道配置", () => {
     await login(page);
     await page.goto("/admin?tab=notify");
     const card = page.locator(".card").filter({ hasText: "通知通道" });
+    // 只有正式发送类型，不再有模拟选项和启用开关
+    await expect(card.locator('select[name="channel"]')).not.toContainText("模拟");
+    await expect(card.locator('input[name="enabled"]')).toHaveCount(0);
     await card.locator('select[name="channel"]').selectOption("webhook");
     // Webhook 通道不应出现 API Key 字段
     await expect(card.locator('input[name="resendKey"]')).toHaveCount(0);
-    // 选真实通道时自动勾选启用
-    await expect(card.locator('input[name="enabled"]')).toBeChecked();
     await card.locator('input[name="webhookUrl"]').fill("http://127.0.0.1:9/hook");
-    await card.locator('input[name="enabled"]').check();
     await card.getByRole("button", { name: "保存配置" }).click();
     await expect(card).toContainText("通道配置已保存", { timeout: 8000 });
     await page.reload();
@@ -42,7 +42,7 @@ test.describe("通知通道配置", () => {
     await page.goto("/admin?tab=notify");
     const card = page.locator(".card").filter({ hasText: "通知通道" });
     await card.getByRole("button", { name: "发送测试消息" }).click();
-    await expect(card.locator(".state-error")).toContainText(/测试失败|未启用|未启用真实/, { timeout: 10000 });
+    await expect(card.locator(".state-error")).toContainText(/测试失败|请先保存/, { timeout: 10000 });
   });
 
   test("非管理员不能保存通道配置", async ({ page }) => {

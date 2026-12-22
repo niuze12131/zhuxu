@@ -9,7 +9,6 @@ type DispatchResult = {
   live: boolean;
   processed: number;
   sent: number;
-  simulated: number;
   failed: number;
 };
 
@@ -35,28 +34,23 @@ async function deliver(channel: string, cfg: Awaited<ReturnType<typeof getIntegr
   throw new Error(`unknown channel ${channel}`);
 }
 
-/** 投递一批待发消息；webhook / resend 真实发送，未启用时标记 simulated */
+/** 投递一批待发消息；只走 Webhook / Resend。未配置通道时不改发件箱状态，等配置后再投递。 */
 export async function dispatchPending(limit = 50): Promise<DispatchResult> {
   const cfg = await getIntegrationSecrets();
-  const live = cfg.enabled && cfg.channel !== "simulated" && (cfg.channel === "webhook" ? !!cfg.webhookUrl : !!cfg.resendKey);
+  const channel = cfg.channel;
+  const live = Boolean(channel && (channel === "webhook" ? cfg.webhookUrl : cfg.resendKey));
+  if (!live || !channel) {
+    return { channel: channel ?? "none", live: false, processed: 0, sent: 0, failed: 0 };
+  }
 
   const pending = await prisma.outbox.findMany({ where: { status: "pending" }, take: limit, orderBy: { createdAt: "asc" } });
   let sent = 0;
-  let simulated = 0;
   let failed = 0;
   let lastError: string | null = null;
 
   for (const item of pending) {
-    if (!live) {
-      await prisma.outbox.update({
-        where: { id: item.id },
-        data: { status: "simulated", attempts: { increment: 1 }, sentAt: new Date(), error: "未启用真实通道，模拟投递" },
-      });
-      simulated++;
-      continue;
-    }
     try {
-      await deliver(cfg.channel, cfg, item);
+      await deliver(channel, cfg, item);
       await prisma.outbox.update({ where: { id: item.id }, data: { status: "sent", attempts: { increment: 1 }, sentAt: new Date(), error: null } });
       sent++;
     } catch (err) {
@@ -68,5 +62,5 @@ export async function dispatchPending(limit = 50): Promise<DispatchResult> {
 
   if (failed) await alertDeliveryFailures({ failed, lastError });
 
-  return { channel: live ? cfg.channel : "simulated", live, processed: pending.length, sent, simulated, failed };
+  return { channel, live: true, processed: pending.length, sent, failed };
 }

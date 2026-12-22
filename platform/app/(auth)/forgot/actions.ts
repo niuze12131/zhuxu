@@ -31,8 +31,8 @@ export async function requestReset(_prev: ForgotState, formData: FormData): Prom
         prisma.auditLog.create({ data: { actorId: user.id, action: "request_reset", targetType: "user", targetId: user.id } }),
       ]);
       // 有邮件通道时投递链接；没有则依赖管理员线下发送
-      const cfg = await prisma.integrationConfig.findUnique({ where: { id: 1 }, select: { enabled: true, channel: true } });
-      if (cfg?.enabled && cfg.channel !== "simulated") {
+      const cfg = await prisma.integrationConfig.findUnique({ where: { id: 1 }, select: { channel: true } });
+      if (cfg?.channel === "webhook" || cfg?.channel === "resend") {
         await prisma.outbox.create({
           data: {
             channel: "email",

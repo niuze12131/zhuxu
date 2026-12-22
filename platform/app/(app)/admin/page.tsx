@@ -255,7 +255,7 @@ function DictCard({
 const OUTBOX_STATUS: Record<string, { label: string; badge: string }> = {
   pending: { label: "待投递", badge: "badge-amber" },
   sent: { label: "已发送", badge: "badge-green" },
-  simulated: { label: "模拟投递", badge: "badge-blue" },
+  simulated: { label: "未发送（历史）", badge: "badge-gray" },
   failed: { label: "失败", badge: "badge-red" },
 };
 
@@ -272,12 +272,11 @@ async function OutboxCard() {
   const byStatus = new Map(counts.map((c) => [c.status, c._count._all]));
   const pending = byStatus.get("pending") ?? 0;
   const failed = byStatus.get("failed") ?? 0;
-  const channelLabel =
-    !integration.enabled || integration.channel === "simulated"
-      ? "未启用真实通道（模拟投递）"
-      : integration.channel === "webhook"
-        ? "Webhook（真实发送）"
-        : "Resend 邮件（真实发送）";
+  const channelLabel = !integration.channel
+    ? "未配置通道"
+    : integration.channel === "webhook"
+      ? "Webhook（真实发送）"
+      : "Resend 邮件（真实发送）";
 
   return (
     <section className="card">
@@ -286,7 +285,7 @@ async function OutboxCard() {
         <div className="right" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span className="tiny dim">待投递 {pending} · 失败 {failed} · 最近 {outbox.length}</span>
           <form action={dispatchOutboxNow}>
-            <button className="btn btn-ghost btn-sm" type="submit" disabled={pending === 0}>立即投递</button>
+            <button className="btn btn-ghost btn-sm" type="submit" disabled={pending === 0 || !integration.channel}>立即投递</button>
           </form>
           <form action={retryFailedOutbox}>
             <button className="btn btn-ghost btn-sm" type="submit" disabled={failed === 0}>重试失败</button>
@@ -297,7 +296,7 @@ async function OutboxCard() {
         <div className="toolbar" style={{ border: 0, borderBottom: "1px solid var(--line-2)", borderRadius: 0 }}>
           <span className="tiny dim">通道：{channelLabel}</span>
           <span className="tiny dim" style={{ marginLeft: "auto" }}>
-            已发送 {byStatus.get("sent") ?? 0} · 模拟 {byStatus.get("simulated") ?? 0} · 待投递 {pending} · 失败 {failed}
+            已发送 {byStatus.get("sent") ?? 0} · 待投递 {pending} · 失败 {failed}
           </span>
         </div>
         {outbox.length ? (

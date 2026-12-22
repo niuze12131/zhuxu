@@ -10,8 +10,7 @@ import { formatOutbound } from "@/lib/notify/format";
 export type IntegrationState = { ok?: boolean; error?: string; message?: string };
 
 const schema = z.object({
-  channel: z.enum(["simulated", "webhook", "resend"]),
-  enabled: z.string().optional(),
+  channel: z.enum(["webhook", "resend"]),
   webhookUrl: z.string().trim().optional(),
   resendKey: z.string().trim().optional(),
   resendFrom: z.string().trim().optional(),
@@ -23,7 +22,7 @@ export async function saveIntegration(_prev: IntegrationState, formData: FormDat
 
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "参数不合法" };
-  const { channel, enabled, webhookUrl, resendKey, resendFrom } = parsed.data;
+  const { channel, webhookUrl, resendKey, resendFrom } = parsed.data;
 
   const existing = await prisma.integrationConfig.findUnique({ where: { id: 1 } });
   if (channel === "webhook" && !webhookUrl && !existing?.webhookUrl) return { error: "选择 Webhook 时必须填写地址" };
@@ -33,7 +32,8 @@ export async function saveIntegration(_prev: IntegrationState, formData: FormDat
 
   const data = {
     channel,
-    enabled: enabled === "on",
+    // 只保留正式发送通道：保存即启用，不再有“模拟 / 启用真实投递”开关
+    enabled: true,
     // Webhook 地址含 access_token，等同密钥：加密落库；留空表示沿用已保存的地址
     ...(webhookUrl ? { webhookUrl: encodeWebhookUrl(webhookUrl) } : {}),
     resendFrom: resendFrom || null,
@@ -43,7 +43,7 @@ export async function saveIntegration(_prev: IntegrationState, formData: FormDat
   };
 
   await prisma.integrationConfig.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
-  await prisma.auditLog.create({ data: { actorId: user.id, action: "update_integration", targetType: "integration", targetId: 1, detail: `通道=${channel} 启用=${data.enabled}` } });
+  await prisma.auditLog.create({ data: { actorId: user.id, action: "update_integration", targetType: "integration", targetId: 1, detail: `通道=${channel}` } });
   revalidatePath("/admin");
   return { ok: true, message: "通道配置已保存" };
 }
@@ -52,7 +52,7 @@ export async function testIntegration(): Promise<IntegrationState> {
   const user = await getSessionUser();
   if (!user?.isAdmin) return { error: "仅平台管理员可测试通道" };
   const cfg = await getIntegrationSecrets();
-  if (!cfg.enabled || cfg.channel === "simulated") return { error: "当前为模拟通道，未启用真实投递" };
+  if (!cfg.channel) return { error: "请先保存 Webhook 或 Resend 通道配置" };
 
   let ok = false;
   let msg = "";

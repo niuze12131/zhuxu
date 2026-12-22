@@ -74,7 +74,7 @@ export async function dispatchOutboxNow(): Promise<void> {
     "ok",
     res.live
       ? `已通过 ${res.channel} 投递 ${res.processed} 条：成功 ${res.sent} · 失败 ${res.failed}`
-      : `未启用真实通道，已把 ${res.processed} 条标记为模拟投递`
+      : "未配置通知通道，消息保留在发件箱"
   );
   revalidatePath("/admin");
 }

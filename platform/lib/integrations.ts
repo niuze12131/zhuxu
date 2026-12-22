@@ -57,9 +57,14 @@ export function decryptSecret(payload: string | null | undefined): string | null
   }
 }
 
+export type DeliveryChannel = "webhook" | "resend";
+
+export function isDeliveryChannel(value: unknown): value is DeliveryChannel {
+  return value === "webhook" || value === "resend";
+}
+
 export type IntegrationView = {
-  channel: "simulated" | "webhook" | "resend";
-  enabled: boolean;
+  channel: DeliveryChannel | null;
   webhookUrl: string | null;
   webhookConfigured: boolean;
   resendFrom: string | null;
@@ -73,8 +78,8 @@ export type IntegrationView = {
 export async function getIntegration(): Promise<IntegrationView> {
   const cfg = await prisma.integrationConfig.findUnique({ where: { id: 1 } });
   return {
-    channel: (cfg?.channel as IntegrationView["channel"]) ?? "simulated",
-    enabled: cfg?.enabled ?? false,
+    // 历史数据中的 simulated 视为「未配置通道」；只向页面暴露正式通道
+    channel: isDeliveryChannel(cfg?.channel) ? cfg.channel : null,
     webhookUrl: maskWebhookUrl(decodeWebhookUrl(cfg?.webhookUrl)),
     webhookConfigured: Boolean(cfg?.webhookUrl),
     resendFrom: cfg?.resendFrom ?? null,
@@ -88,8 +93,8 @@ export async function getIntegration(): Promise<IntegrationView> {
 export async function getIntegrationSecrets() {
   const cfg = await prisma.integrationConfig.findUnique({ where: { id: 1 } });
   return {
-    channel: (cfg?.channel ?? "simulated") as IntegrationView["channel"],
-    enabled: cfg?.enabled ?? false,
+    // 历史数据中的 simulated / 空值都按未配置处理；正式通道不再看 enabled 开关
+    channel: isDeliveryChannel(cfg?.channel) ? cfg.channel : null,
     // 这里是给投递用的真值：不能掩码，否则 webhook 会发到错误地址
     webhookUrl: decodeWebhookUrl(cfg?.webhookUrl),
     resendKey: decryptSecret(cfg?.resendKeyEnc),

@@ -665,7 +665,7 @@ model Draft {
 model IntegrationConfig {
   id           Int       @id @default(1)
   // 通知通道
-  channel      String    @default("simulated") // simulated | webhook | resend
+  channel      String    @default("simulated") // webhook | resend；历史 simulated 按未配置处理
   webhookUrl   String?
   resendKeyEnc String?
   resendFrom   String?

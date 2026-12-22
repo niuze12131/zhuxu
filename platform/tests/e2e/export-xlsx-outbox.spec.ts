@@ -22,7 +22,7 @@ test.describe("XLSX 导出", () => {
 });
 
 test.describe("通知发件箱", () => {
-  test("关闭漏洞后产生站内通知与发件箱记录，投递后变 simulated", async ({ page }) => {
+  test("关闭漏洞后产生站内通知与发件箱记录；未配置通道时保持待投递", async ({ page }) => {
     await login(page);
     // 关闭一条未关闭漏洞（VUL-03）
     await page.goto("/vulns/2");
@@ -39,13 +39,14 @@ test.describe("通知发件箱", () => {
     expect(res.status()).toBe(200);
     const body = await res.json();
     expect(body.ok).toBe(true);
-    expect(body.processed).toBeGreaterThanOrEqual(1);
+    expect(body.live).toBe(false);
+    expect(body.processed).toBe(0);
 
     await page.reload();
-    // 面板把状态渲染为中文标签（simulated → 模拟投递）
-    await expect(
-      page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "通知发件箱" }) }).locator("tbody")
-    ).toContainText("模拟投递");
+    const card = page.locator(".card").filter({ has: page.locator(".card-title", { hasText: "通知发件箱" }) });
+    await expect(card).toContainText("未配置通道");
+    await expect(card.locator("tbody")).toContainText("待投递");
+    await expect(card).not.toContainText("模拟");
   });
 
   test("非管理员不能触发投递", async ({ page }) => {
