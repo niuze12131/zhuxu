@@ -35,7 +35,7 @@ async function openBell(page: Page) {
 }
 
 test.describe("工作包通知链路", () => {
-  test("指派、状态变化、评论与 @ 都会通知到正确的人；关注者收到变更", async ({ page, browser }) => {
+  test("指派、状态变化、进展备注与 @ 都会通知到正确的人；关注者收到变更", async ({ page, browser }) => {
     const subject = `E2E 通知链路 ${Date.now()}`;
     await login(page);
     const id = await createWp(page, subject, "周维");
@@ -72,7 +72,7 @@ test.describe("工作包通知链路", () => {
     await expect(member.locator(".notify-panel")).toContainText(subject, { timeout: 8_000 });
     await expect(member.locator(".notify-item").filter({ hasText: subject })).toHaveCount(1);
 
-    // 周维评论并 @ 陈默 → 林岚（关注者/负责人）与陈默（被 @ 的成员）收到评论通知
+    // 周维添加进展备注并 @ 陈默 → 林岚（关注者/负责人）与陈默（被 @ 的成员）收到备注通知
     await page.goto(`/work-packages/${id}`);
     await page.waitForLoadState("networkidle");
     await page.fill('textarea[name="body"]', `@林岚 @陈默 请确认 ${subject}`);
@@ -80,17 +80,25 @@ test.describe("工作包通知链路", () => {
     await expect(page.getByText(`请确认 ${subject}`)).toBeVisible({ timeout: 8_000 });
 
     await openBell(member);
-    await member.locator(".np-kinds").getByRole("tab", { name: "评论" }).click();
+    await member.locator(".np-kinds").getByRole("tab", { name: "备注" }).click();
     await expect(member.locator(".notify-panel")).toContainText(subject, { timeout: 8_000 });
     await expect(member.locator(".notify-item").filter({ hasText: subject })).toHaveCount(1);
+    const memberCommentTab = member.locator(".np-kinds").getByRole("tab", { name: "评论" });
+    await memberCommentTab.click();
+    await expect(memberCommentTab).toHaveAttribute("aria-selected", "true");
+    await expect(member.locator(".notify-panel")).not.toContainText(subject, { timeout: 8_000 });
 
     const otherCtx = await browser.newContext();
     const other = await otherCtx.newPage();
     await loginEmail(other, "chen.mo@zhuxu.cn");
     await openBell(other);
-    await other.locator(".np-kinds").getByRole("tab", { name: "评论" }).click();
+    await other.locator(".np-kinds").getByRole("tab", { name: "备注" }).click();
     await expect(other.locator(".notify-panel")).toContainText(subject, { timeout: 8_000 });
     await expect(other.locator(".notify-item").filter({ hasText: subject })).toHaveCount(1);
+    const otherCommentTab = other.locator(".np-kinds").getByRole("tab", { name: "评论" });
+    await otherCommentTab.click();
+    await expect(otherCommentTab).toHaveAttribute("aria-selected", "true");
+    await expect(other.locator(".notify-panel")).not.toContainText(subject, { timeout: 8_000 });
 
     await deleteWp(page, id);
     await memberCtx.close();

@@ -10,6 +10,7 @@ const KINDS: { key: string; label: string }[] = [
   { key: "assign", label: "指派" },
   { key: "due", label: "到期" },
   { key: "comment", label: "评论" },
+  { key: "note", label: "备注" },
   { key: "status", label: "状态" },
   { key: "weekly", label: "周报" },
   { key: "delivery", label: "投递" },

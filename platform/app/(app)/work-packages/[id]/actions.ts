@@ -368,8 +368,8 @@ export async function addWpNote(_prev: NoteState, formData: FormData): Promise<N
   await notifyWorkPackage({
     wpId: parsed.data.wpId,
     actorId: user.id,
-    kind: "comment",
-    title: `${user.name} 评论了工作包：${wp.code} ${wp.subject}`,
+    kind: "note",
+    title: `${user.name} 添加了进展备注：${wp.code} ${wp.subject}`,
     body: preview || parsed.data.body.slice(0, 300),
     extraUserIds: mentioned,
   });

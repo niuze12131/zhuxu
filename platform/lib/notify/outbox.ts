@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 
-export type NotifyKind = "assign" | "due" | "comment" | "status" | "weekly";
+export type NotifyKind = "assign" | "due" | "comment" | "note" | "status" | "weekly";
 
 /** 站内必发；按 UserPreference.notify 的 15 键决定是否进发件箱（email / im） */
 export async function enqueueNotify(opts: {
